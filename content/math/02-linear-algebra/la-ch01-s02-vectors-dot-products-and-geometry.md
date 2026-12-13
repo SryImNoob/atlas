@@ -1,5 +1,5 @@
 ---
-title: "向量、线性组合、点积与高维几何直觉"
+title: "1.2 向量、点积与高维几何"
 book: linear-algebra
 part: "Part I"
 chapter: "01"
@@ -42,11 +42,18 @@ updated: 2026-12-10
 今天你在任何物理或机器学习教材里都能随手看到的**点积（Dot Product）** $u \cdot v$，其实是从 19 世纪末一场火药味十足的学术“内战”里杀出来的胜利者。
 
 1843 年 10 月 16 日，爱尔兰天才数学家**哈密顿（William Rowan Hamilton）**苦苦思索了十几年“如何把二维复数乘法推广到三维空间”而不得。那天他和妻子沿着都柏林皇家运河散步，走到布鲁姆桥（Brougham Bridge）下时突然灵光乍现：三维不行，必须升到**四维**！兴奋到极点的哈密顿掏出小刀，当场把那组著名关系式
-$$i^2 = j^2 = k^2 = ijk = -1$$
+
+$$
+i^2 = j^2 = k^2 = ijk = -1
+$$
+
 刻在了桥石上——这就是**四元数（Quaternions）**。
 
 哈密顿把一个标量和一根三维向量捆绑在一起写成 $q = a + bi + cj + dk$。神奇的是，两个纯向量四元数 $u = u_1 i + u_2 j + u_3 k$ 与 $v = v_1 i + v_2 j + v_3 k$ 相乘，结果同时混出了两块：
-$$uv = \underbrace{-(u_1 v_1 + u_2 v_2 + u_3 v_3)}_{\text{负点积 } -(u \cdot v)} + \underbrace{(u_2 v_3 - u_3 v_2)i + (u_3 v_1 - u_1 v_3)j + (u_1 v_2 - u_2 v_1)k}_{\text{叉积 } u \times v}.$$
+
+$$
+uv = \underbrace{-(u_1 v_1 + u_2 v_2 + u_3 v_3)}_{\text{负点积 } -(u \cdot v)} + \underbrace{(u_2 v_3 - u_3 v_2)i + (u_3 v_1 - u_1 v_3)j + (u_1 v_2 - u_2 v_1)k}_{\text{叉积 } u \times v}.
+$$
 
 哈密顿与他的忠实弟子、苏格兰物理学家**泰特（Peter Guthrie Tait）**坚信四元数是宇宙的终极语言。然而，面对麦克斯韦（James Clerk Maxwell）写下的 20 个极其繁琐的标量电磁方程，耶鲁物理学家**吉布斯（Josiah Willard Gibbs，1881）**与英国自学成才的电信工程师**亥维赛（Oliver Heaviside，1880s）**干了一件让四元数派暴跳如雷的事：他们把四元数一刀劈成两半，丢掉四元数代数外壳，单独提炼出**点积（标量积）**与**叉积（向量积）**，一口气把麦克斯韦方程组压缩成了今天物理学殿堂里闪闪发光的 4 条向量方程！
 
@@ -61,11 +68,23 @@ $$uv = \underbrace{-(u_1 v_1 + u_2 v_2 + u_3 v_3)}_{\text{负点积 } -(u \cdot 
 > [!info]- 背景补给（基础代数与三角恒等式速查）：本节用到的 4 个工具
 > 1. **列向量与分量记号**：对 $u, v \in \mathbb{R}^n$，我们记第 $i$ 个分量为 $u_i, v_i \in \mathbb{R}$。零向量记作 $0 = (0, 0, \dots, 0)^T$，注意区分标量 $0 \in \mathbb{R}$ 与零向量 $0 \in \mathbb{R}^n$。
 > 2. **求和符号 $\sum$ 的线性性质**：对任意常数 $c$ 与数列 $a_i, b_i$：
->    $$\sum_{i=1}^n (a_i + b_i) = \sum_{i=1}^n a_i + \sum_{i=1}^n b_i, \qquad \sum_{i=1}^n (c a_i) = c \sum_{i=1}^n a_i.$$
+>
+> $$
+> \sum_{i=1}^n (a_i + b_i) = \sum_{i=1}^n a_i + \sum_{i=1}^n b_i, \qquad \sum_{i=1}^n (c a_i) = c \sum_{i=1}^n a_i.
+> $$
+>
 > 3. **平面余弦定理（Law of Cosines）**：在二维或三维欧氏空间中，以非零向量 $u, v$ 为两邻边（夹角为 $\theta \in [0, \pi]$）作三角形，第三边对应向量 $u - v$，其边长满足：
->    $$\|u - v\|_2^2 = \|u\|_2^2 + \|v\|_2^2 - 2\|u\|_2\|v\|_2\cos\theta.$$
+>
+> $$
+> \|u - v\|_2^2 = \|u\|_2^2 + \|v\|_2^2 - 2\|u\|_2\|v\|_2\cos\theta.
+> $$
+>
 > 4. **恒非负二次函数的判别式**：设实二次函数 $f(t) = a t^2 + b t + c$ 满足 $a > 0$。如果对**一切实数** $t \in \mathbb{R}$ 都有 $f(t) \ge 0$，则抛物线开口向上且至多与横轴相切，故判别式必满足
->    $$\Delta = b^2 - 4ac \le 0,$$
+>
+> $$
+> \Delta = b^2 - 4ac \le 0,
+> $$
+>
 >    且 $\Delta = 0$ 当且仅当存在唯一实根 $t_0 = -\frac{b}{2a}$ 使得 $f(t_0) = 0$。（这正是下面证明 Cauchy-Schwarz 不等式的神来之笔！）
 
 ---
@@ -76,16 +95,26 @@ $$uv = \underbrace{-(u_1 v_1 + u_2 v_2 + u_3 v_3)}_{\text{负点积 } -(u \cdot 
 
 线性代数大厦建立在两种最朴素的原子操作上——**向量加法**与**标量乘法**：
 * 给定 $u = (u_1, \dots, u_n)^T,\; v = (v_1, \dots, v_n)^T \in \mathbb{R}^n$ 和标量 $c \in \mathbb{R}$，逐分量定义
-  $$u + v = \begin{pmatrix} u_1 + v_1 \\ \vdots \\ u_n + v_n \end{pmatrix}, \qquad c u = \begin{pmatrix} c u_1 \\ \vdots \\ c u_n \end{pmatrix}.$$
+
+$$
+u + v = \begin{pmatrix} u_1 + v_1 \\ \vdots \\ u_n + v_n \end{pmatrix}, \qquad c u = \begin{pmatrix} c u_1 \\ \vdots \\ c u_n \end{pmatrix}.
+$$
 
 把这两种运算拧在一起，就得到整门学科的绝对主角：
 
 > [!note] 定义 1.2.1（线性组合与张成空间 / Linear Combination & Span）
 > 1. 给定向量 $v_1, v_2, \dots, v_k \in \mathbb{R}^n$ 与任意实标量（权重）$c_1, c_2, \dots, c_k \in \mathbb{R}$，和式
->    $$w = c_1 v_1 + c_2 v_2 + \dots + c_k v_k = \sum_{j=1}^k c_j v_j$$
+>
+> $$
+> w = c_1 v_1 + c_2 v_2 + \dots + c_k v_k = \sum_{j=1}^k c_j v_j
+> $$
+>
 >    称为 $v_1, \dots, v_k$ 的一个**线性组合（Linear Combination）**。
 > 2. 所有可能的线性组合构成的集合，称为这组向量的**张成空间（Span）**：
->    $$\operatorname{span}\{v_1, \dots, v_k\} = \left\{ \sum_{j=1}^k c_j v_j : c_1, \dots, c_k \in \mathbb{R} \right\}.$$
+>
+> $$
+> \operatorname{span}\{v_1, \dots, v_k\} = \left\{ \sum_{j=1}^k c_j v_j : c_1, \dots, c_k \in \mathbb{R} \right\}.
+> $$
 
 **几何直觉**：把 $v_1, \dots, v_k$ 想象成你手里的“交通工具方向”：
 * 在 $\mathbb{R}^3$ 中，1 个非零向量 $v_1$ 的所有线性组合 $c_1 v_1$ 填满一条**过原点的直线**；
@@ -99,9 +128,17 @@ $$uv = \underbrace{-(u_1 v_1 + u_2 v_2 + u_3 v_3)}_{\text{负点积 } -(u \cdot 
 > [!note] 定义 1.2.2（欧氏内积与欧氏范数 / Euclidean Dot Product & Norm）
 > 设 $u = (u_1, \dots, u_n)^T$ 与 $v = (v_1, \dots, v_n)^T$ 是 $\mathbb{R}^n$ 中任意两个向量。
 > 1. 它们的**欧氏内积 / 点积（Dot Product）**定义为一个**实数**：
->    $$u \cdot v = u^T v = \sum_{i=1}^n u_i v_i = u_1 v_1 + u_2 v_2 + \dots + u_n v_n.$$
+>
+> $$
+> u \cdot v = u^T v = \sum_{i=1}^n u_i v_i = u_1 v_1 + u_2 v_2 + \dots + u_n v_n.
+> $$
+>
 > 2. 向量 $v$ 的**欧氏范数 / 长度（Euclidean Norm / $\ell_2$-Norm）**定义为：
->    $$\|v\|_2 = \sqrt{v \cdot v} = \sqrt{v_1^2 + v_2^2 + \dots + v_n^2}.$$
+>
+> $$
+> \|v\|_2 = \sqrt{v \cdot v} = \sqrt{v_1^2 + v_2^2 + \dots + v_n^2}.
+> $$
+>
 >    两点 $u, v$ 之间的**欧氏距离**为 $d(u, v) = \|u - v\|_2$。满足 $\|u\|_2 = 1$ 的向量称为**单位向量（Unit Vector）**；对任意非零向量 $v$，将其**归一化（Normalize）**得到同方向的单位向量 $\hat{v} = \frac{v}{\|v\|_2}$。
 
 点积满足四条朴素却极其根本的代数公理（在 [[la-ch07-s01-inner-products-norms-and-riesz|第 7.1 节]] 中，我们将直接用它们定义任意抽象空间甚至函数空间里的内积！）：
@@ -113,12 +150,22 @@ $$uv = \underbrace{-(u_1 v_1 + u_2 v_2 + u_3 v_3)}_{\text{负点积 } -(u \cdot 
 ### 3.3 夹角怎么定义到 1000 维？以及正交性
 
 在 2D 和 3D 中，把余弦定理 $\|u - v\|_2^2 = \|u\|_2^2 + \|v\|_2^2 - 2\|u\|_2\|v\|_2\cos\theta$ 与代数展开
-$$\|u - v\|_2^2 = (u - v) \cdot (u - v) = \|u\|_2^2 - 2(u \cdot v) + \|v\|_2^2$$
+
+$$
+\|u - v\|_2^2 = (u - v) \cdot (u - v) = \|u\|_2^2 - 2(u \cdot v) + \|v\|_2^2
+$$
+
 一对比，立刻出现那个耳熟能详的几何公式：
-$$u \cdot v = \|u\|_2 \|v\|_2 \cos\theta.$$
+
+$$
+u \cdot v = \|u\|_2 \|v\|_2 \cos\theta.
+$$
 
 **可是，到了 4 维、100 维乃至 1536 维空间，你根本拿不出物理量角器去量两个向量的夹角！** 怎么办？现代数学采取了一个极其高明的策略——**倒过来用代数公式定义高维夹角**：对任意两个非零向量 $u, v \in \mathbb{R}^n$，定义它们的夹角 $\theta \in [0, \pi]$ 为
-$$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
+
+$$
+\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).
+$$
 
 **等等——这里藏着一个生死攸关的合法性问题！** $\arccos$ 只接受 $[-1, 1]$ 里的实数。在 1000 维空间里，谁敢担保分数 $\dfrac{u \cdot v}{\|u\|_2 \|v\|_2}$ 永远老老实实待在 $[-1, 1]$ 之间，绝不会某天蹦出个 $1.23$ 来让夹角定义彻底崩溃？！
 
@@ -128,7 +175,11 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 
 > [!note] 定义 1.2.3（正交性 / Orthogonality）
 > 称两个向量 $u, v \in \mathbb{R}^n$ 互相**正交（Orthogonal）**，记作 $u \perp v$，当且仅当
-> $$u \cdot v = 0.$$
+>
+> $$
+> u \cdot v = 0.
+> $$
+>
 > *(按照该定义，零向量 $0$ 与一切向量正交。立刻可验高维**勾股定理（Pythagorean Theorem）**：因为 $\|u + v\|_2^2 = \|u\|_2^2 + 2(u \cdot v) + \|v\|_2^2$，所以 $u \perp v \iff \|u + v\|_2^2 = \|u\|_2^2 + \|v\|_2^2$！)*
 
 ---
@@ -139,7 +190,11 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 
 > [!abstract] 定理 1.2.4（Cauchy-Schwarz 不等式 / Cauchy-Schwarz Inequality）
 > 对任意 $u, v \in \mathbb{R}^n$，恒有
-> $$|u \cdot v| \le \|u\|_2 \|v\|_2.$$
+>
+> $$
+> |u \cdot v| \le \|u\|_2 \|v\|_2.
+> $$
+>
 > 并且**等号成立当且仅当 $u$ 与 $v$ 线性相关**（即 $v = 0$，或存在实数 $\lambda \in \mathbb{R}$ 使得 $u = \lambda v$）。
 
 *(历史注记：柯西 Augustin-Louis Cauchy 于 1821 年证明了有限和版本；布尼亚科夫斯基 Viktor Bunyakovsky 于 1859 年、施瓦茨 Hermann Schwarz 于 1885 年先后独立证明了函数积分版本，因此俄国文献常称其为 Cauchy-Bunyakovsky-Schwarz 不等式。)*
@@ -149,12 +204,24 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 >
 > 怎样把 $n$ 维难题瞬间降维成**中学生都会的一元二次方程**？
 > **神来之笔**：拿一个自由实参数 $t \in \mathbb{R}$，沿着向量 $v$ 的方向去滑动 $u + tv$，考察它到原点的距离平方：
-> $$f(t) = \|u + tv\|_2^2 = (u + tv) \cdot (u + tv).$$
+>
+> $$
+> f(t) = \|u + tv\|_2^2 = (u + tv) \cdot (u + tv).
+> $$
+>
 > 无论 $t$ 取什么实数，长度的平方绝不可能是负数，所以 $f(t) \ge 0$ 对**一切** $t \in \mathbb{R}$ 恒成立！
 > 把它按双线性展开成 $t$ 的二次多项式：
-> $$f(t) = \|v\|_2^2\, t^2 + 2(u \cdot v)\, t + \|u\|_2^2 \ge 0.$$
+>
+> $$
+> f(t) = \|v\|_2^2\, t^2 + 2(u \cdot v)\, t + \|u\|_2^2 \ge 0.
+> $$
+>
 > 当 $v \ne 0$ 时，这是一条开口向上的抛物线，且永远不落到横轴下方——那它的判别式必然 $\Delta \le 0$：
-> $$\Delta = \bigl(2(u \cdot v)\bigr)^2 - 4 \|v\|_2^2 \|u\|_2^2 \le 0 \implies (u \cdot v)^2 \le \|u\|_2^2 \|v\|_2^2!$$
+>
+> $$
+> \Delta = \bigl(2(u \cdot v)\bigr)^2 - 4 \|v\|_2^2 \|u\|_2^2 \le 0 \implies (u \cdot v)^2 \le \|u\|_2^2 \|v\|_2^2!
+> $$
+>
 > **更绝的是等号条件几乎是白送的**：判别式 $\Delta = 0$，当且仅当抛物线刚好**擦到**横轴，即存在实根 $t_0$ 使 $f(t_0) = \|u + t_0 v\|_2^2 = 0$；由正定性，这等价于 $u + t_0 v = 0$，即 $u = (-t_0) v$！
 >
 > *(几何剧透：这条抛物线的最低点 $t^* = -\frac{u \cdot v}{\|v\|_2^2}$ 让 $u + t^* v = u - \frac{u \cdot v}{\|v\|_2^2} v$ 取得最短长度——减掉的那一项 $\frac{u \cdot v}{\|v\|_2^2} v$，正是 $u$ 在 $v$ 方向上的**正交投影**！参见 [[la-ch06-s01-orthogonal-complements-and-projections|第 6.1 节]]。)*
@@ -165,18 +232,37 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 >
 > **情况 2：$v \ne 0$（即 $\|v\|_2^2 > 0$）。**
 > 对任意 $t \in \mathbb{R}$，构造实函数
-> $$f(t) = \|u + tv\|_2^2 = (u + tv) \cdot (u + tv) = \|v\|_2^2\, t^2 + 2(u \cdot v)\, t + \|u\|_2^2.$$
+>
+> $$
+> f(t) = \|u + tv\|_2^2 = (u + tv) \cdot (u + tv) = \|v\|_2^2\, t^2 + 2(u \cdot v)\, t + \|u\|_2^2.
+> $$
+>
 > 由内积的非负性，对一切 $t \in \mathbb{R}$ 均有 $f(t) \ge 0$。令 $a = \|v\|_2^2 > 0$，$b = 2(u \cdot v)$，$c = \|u\|_2^2$，通过配方可得：
-> $$f(t) = a\!\left(t + \frac{b}{2a}\right)^2 + \frac{4ac - b^2}{4a} \ge 0 \quad (\forall t \in \mathbb{R}).$$
+>
+> $$
+> f(t) = a\!\left(t + \frac{b}{2a}\right)^2 + \frac{4ac - b^2}{4a} \ge 0 \quad (\forall t \in \mathbb{R}).
+> $$
+>
 > 特别地，取 $t = t^* = -\frac{b}{2a} = -\frac{u \cdot v}{\|v\|_2^2}$，得到最小值
-> $$f(t^*) = \frac{4ac - b^2}{4a} = \frac{\|u\|_2^2 \|v\|_2^2 - (u \cdot v)^2}{\|v\|_2^2} \ge 0.$$
+>
+> $$
+> f(t^*) = \frac{4ac - b^2}{4a} = \frac{\|u\|_2^2 \|v\|_2^2 - (u \cdot v)^2}{\|v\|_2^2} \ge 0.
+> $$
+>
 > 因 $\|v\|_2^2 > 0$，两边同乘 $\|v\|_2^2$ 得 $(u \cdot v)^2 \le \|u\|_2^2 \|v\|_2^2$，两边开非负平方根即证
-> $$|u \cdot v| \le \|u\|_2 \|v\|_2.$$
+>
+> $$
+> |u \cdot v| \le \|u\|_2 \|v\|_2.
+> $$
 >
 > **等号成立的充要条件（$v \ne 0$ 情形）**：
 > * （$\Rightarrow$）若 $|u \cdot v| = \|u\|_2 \|v\|_2$，则 $(u \cdot v)^2 = \|u\|_2^2 \|v\|_2^2$，代入上式得 $f(t^*) = \|u + t^* v\|_2^2 = 0$。由内积正定性，必有 $u + t^* v = 0$，即 $u = \lambda v$（取 $\lambda = -t^* = \frac{u \cdot v}{\|v\|_2^2}$）。
 > * （$\Leftarrow$）若存在 $\lambda \in \mathbb{R}$ 使 $u = \lambda v$，则直接计算得
->   $$|u \cdot v| = |(\lambda v) \cdot v| = |\lambda|\,\|v\|_2^2 = (\,|\lambda|\,\|v\|_2\,)\,\|v\|_2 = \|\lambda v\|_2 \|v\|_2 = \|u\|_2 \|v\|_2.$$
+>
+> $$
+> |u \cdot v| = |(\lambda v) \cdot v| = |\lambda|\,\|v\|_2^2 = (\,|\lambda|\,\|v\|_2\,)\,\|v\|_2 = \|\lambda v\|_2 \|v\|_2 = \|u\|_2 \|v\|_2.
+> $$
+>
 > 证毕。 $\blacksquare$
 
 有了 Cauchy-Schwarz，对任意非零 $u, v \in \mathbb{R}^n$ 都有 $-1 \le \frac{u \cdot v}{\|u\|_2 \|v\|_2} \le 1$，高维夹角定义从此**坚如磐石**！
@@ -190,11 +276,18 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 > [!abstract] 定理 1.2.5（三角不等式与平行四边形恒等式 / Triangle Inequality & Parallelogram Law）
 > 对任意 $u, v \in \mathbb{R}^n$：
 > 1. **（三角不等式 / Triangle Inequality）**
->    $$\|u + v\|_2 \le \|u\|_2 + \|v\|_2,$$
+>
+> $$
+> \|u + v\|_2 \le \|u\|_2 + \|v\|_2,
+> $$
+>
 >    等号成立当且仅当 $u = 0$ 或 $v = 0$，或者存在**正实数** $\lambda > 0$ 使 $u = \lambda v$（即两者同向）。
 >    由此立得**反三角不等式**：$\bigl|\|u\|_2 - \|v\|_2\bigr| \le \|u - v\|_2$。
 > 2. **（平行四边形恒等式 / Parallelogram Law）**
->    $$\|u + v\|_2^2 + \|u - v\|_2^2 = 2\|u\|_2^2 + 2\|v\|_2^2.$$
+>
+> $$
+> \|u + v\|_2^2 + \|u - v\|_2^2 = 2\|u\|_2^2 + 2\|v\|_2^2.
+> $$
 
 > [!tip] 草稿思维（Scratchwork）
 > 证明带根号的不等式 $\|u + v\|_2 \le \|u\|_2 + \|v\|_2$，经典起手式是**两边平方消根号**：
@@ -205,7 +298,11 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 > [!example]- 正式证明（点击展开自测）
 > **1. 三角不等式**：
 > 展开左端平方，并应用 Cauchy-Schwarz 不等式 $u \cdot v \le |u \cdot v| \le \|u\|_2 \|v\|_2$：
-> $$\|u + v\|_2^2 = (u + v) \cdot (u + v) = \|u\|_2^2 + 2(u \cdot v) + \|v\|_2^2 \le \|u\|_2^2 + 2\|u\|_2 \|v\|_2 + \|v\|_2^2 = (\|u\|_2 + \|v\|_2)^2.$$
+>
+> $$
+> \|u + v\|_2^2 = (u + v) \cdot (u + v) = \|u\|_2^2 + 2(u \cdot v) + \|v\|_2^2 \le \|u\|_2^2 + 2\|u\|_2 \|v\|_2 + \|v\|_2^2 = (\|u\|_2 + \|v\|_2)^2.
+> $$
+>
 > 因两端均非负，开平方即得 $\|u + v\|_2 \le \|u\|_2 + \|v\|_2$。
 >
 > *等号条件*：等号成立 $\iff u \cdot v = \|u\|_2 \|v\|_2$。若 $u = 0$ 或 $v = 0$，显然成立；若 $u, v$ 均非零，则需同时满足 $|u \cdot v| = \|u\|_2 \|v\|_2$（由定理 1.2.4 得 $u = \lambda v$，$\lambda \ne 0$）且 $u \cdot v = \lambda \|v\|_2^2 > 0$，即 $\lambda > 0$。
@@ -214,7 +311,11 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
 >
 > **2. 平行四边形恒等式**：
 > 直接展开相加：
-> $$\begin{aligned} \|u + v\|_2^2 + \|u - v\|_2^2 &= \bigl(\|u\|_2^2 + 2(u \cdot v) + \|v\|_2^2\bigr) + \bigl(\|u\|_2^2 - 2(u \cdot v) + \|v\|_2^2\bigr) \\ &= 2\|u\|_2^2 + 2\|v\|_2^2. \end{aligned}$$
+>
+> $$
+> \begin{aligned} \|u + v\|_2^2 + \|u - v\|_2^2 &= \bigl(\|u\|_2^2 + 2(u \cdot v) + \|v\|_2^2\bigr) + \bigl(\|u\|_2^2 - 2(u \cdot v) + \|v\|_2^2\bigr) \\ &= 2\|u\|_2^2 + 2\|v\|_2^2. \end{aligned}
+> $$
+>
 > 证毕。 $\blacksquare$
 
 > [!tip] 跨书深层共鸣：为什么平行四边形恒等式是“欧氏几何的 DNA”？
@@ -234,10 +335,16 @@ $$\theta = \arccos\!\left(\frac{u \cdot v}{\|u\|_2 \|v\|_2}\right).$$
   1. **分母（长度之积）**：$\mathbb{E}[\|u\|_2^2] = \sum_{i=1}^d \mathbb{E}[u_i^2] = d$，所以 $\|u\|_2 \approx \sqrt{d}$，$\|v\|_2 \approx \sqrt{d}$，分母 $\|u\|_2 \|v\|_2 \approx d$；
   2. **分子（内积的随机游走）**：$u \cdot v = \sum_{i=1}^d u_i v_i$ 是 $d$ 个独立随机项之和，每一项均值为 $0$（正负抵消！）、方差为 $\mathbb{E}[u_i^2]\mathbb{E}[v_i^2] = 1$。因此总方差为 $d$，典型波动幅度（标准差）只有 $\sqrt{d}$！
   3. **两者一除**：
-     $$\cos\theta = \frac{u \cdot v}{\|u\|_2 \|v\|_2} \approx \frac{\pm \sqrt{d}}{d} = \pm \frac{1}{\sqrt{d}} \xrightarrow{d \to \infty} 0!$$
+
+$$
+\cos\theta = \frac{u \cdot v}{\|u\|_2 \|v\|_2} \approx \frac{\pm \sqrt{d}}{d} = \pm \frac{1}{\sqrt{d}} \xrightarrow{d \to \infty} 0!
+$$
 
 因为 $\cos\theta = \sin\!\left(\frac{\pi}{2} - \theta\right) \approx \frac{\pi}{2} - \theta$，当 $d = 1000$ 时，夹角偏离 $90^\circ$ 的标准差只有
-$$\frac{1}{\sqrt{1000}}\text{ rad} \approx 1.81^\circ!$$
+
+$$
+\frac{1}{\sqrt{1000}}\text{ rad} \approx 1.81^\circ!
+$$
 
 这就是高维几何中最震撼的**测度集中现象（Concentration of Measure）**：**在高维球面上，绝大部分面积都紧贴在任何一条赤道附近！随便抓出两个随机向量，它们几乎必然彼此正交（夹角死死锁定在 $90^\circ$ 附近）！**
 
@@ -252,7 +359,10 @@ $$\frac{1}{\sqrt{1000}}\text{ rad} \approx 1.81^\circ!$$
 ### 5.1 为什么向量数据库偏爱“余弦相似度”而非欧氏距离？
 
 在搜索引擎与 RAG（检索增强生成）系统中，文档与用户查询被表示成高维词频或语义嵌入向量 $u, v \in \mathbb{R}^d$。衡量它们有多相关，最经典的指标正是直接从点积公式提炼出的**余弦相似度（Cosine Similarity）**：
-$$\operatorname{sim}_{\cos}(u, v) = \frac{u \cdot v}{\|u\|_2 \|v\|_2} = \hat{u} \cdot \hat{v} \in [-1, 1].$$
+
+$$
+\operatorname{sim}_{\cos}(u, v) = \frac{u \cdot v}{\|u\|_2 \|v\|_2} = \hat{u} \cdot \hat{v} \in [-1, 1].
+$$
 
 它相比欧氏距离 $\|u - v\|_2$ 有一个致命优势——**尺度不变性（Scale Invariance）**：如果一篇文章把所有内容原样重复 4 遍（或者写得更长、词频按比例放大 4 倍），它的向量变成 $4u$，在欧氏距离下可能离查询十万八千里，甚至比一篇毫不相干的短文还“远”；但余弦相似度只看**方向**，不受篇幅长短干扰，精准识别出它们主题完全一致！
 
@@ -362,15 +472,27 @@ d=1000 | 夹角均值= 90.02° | 标准差= 1.81° (渐近理论 1/√d ≈  1.8
 3. **（用 Cauchy-Schwarz 秒杀两大经典不等式）** 巧妙选取向量 $u, v \in \mathbb{R}^n$，仅用一行 Cauchy-Schwarz 证明：
    * (a) **算术-平方平均不等式**：对任意实数 $a_1, \dots, a_n$，有 $\frac{a_1 + \dots + a_n}{n} \le \sqrt{\frac{a_1^2 + \dots + a_n^2}{n}}$；
    * (b) 对任意正实数 $x_1, \dots, x_n > 0$，有
-     $$\left(\sum_{i=1}^n x_i\right)\left(\sum_{i=1}^n \frac{1}{x_i}\right) \ge n^2,$$
+
+$$
+\left(\sum_{i=1}^n x_i\right)\left(\sum_{i=1}^n \frac{1}{x_i}\right) \ge n^2,
+$$
+
      并指出等号何时成立。
    > [!tip]- 思路提示
    > (a) 取 $u = (a_1, \dots, a_n)^T$，$v = (1, \dots, 1)^T$！(b) 取 $u = (\sqrt{x_1}, \dots, \sqrt{x_n})^T$，$v = (1/\sqrt{x_1}, \dots, 1/\sqrt{x_n})^T$！等号成立当且仅当 $x_1 = x_2 = \dots = x_n$。
 4. **（极化恒等式 / Polarization Identity）** 证明对任意 $u, v \in \mathbb{R}^n$，欧氏内积可以完全由欧氏范数还原出来：
-   $$u \cdot v = \frac{1}{4}\bigl(\|u + v\|_2^2 - \|u - v\|_2^2\bigr).$$
+
+$$
+u \cdot v = \frac{1}{4}\bigl(\|u + v\|_2^2 - \|u - v\|_2^2\bigr).
+$$
+
    *(几何意义：只要一个变换保持所有向量的长度不变，它就必然自动保持所有向量的夹角与内积不变！)*
 5. **（Lagrange 恒等式：Cauchy-Schwarz 的精确代数余项）** 证明对任意 $u, v \in \mathbb{R}^n$，
-   $$\left(\sum_{i=1}^n u_i^2\right)\left(\sum_{i=1}^n v_i^2\right) - \left(\sum_{i=1}^n u_i v_i\right)^2 = \sum_{1 \le i < j \le n} (u_i v_j - u_j v_i)^2.$$
+
+$$
+\left(\sum_{i=1}^n u_i^2\right)\left(\sum_{i=1}^n v_i^2\right) - \left(\sum_{i=1}^n u_i v_i\right)^2 = \sum_{1 \le i < j \le n} (u_i v_j - u_j v_i)^2.
+$$
+
    说明这如何直接给出了 Cauchy-Schwarz 不等式及其等号成立条件的**第二种纯代数证明**！（附注：当 $n = 3$ 时，右端正好是三维叉积长度的平方 $\|u \times v\|_2^2$！）
 
 ### C. Python 建模实验

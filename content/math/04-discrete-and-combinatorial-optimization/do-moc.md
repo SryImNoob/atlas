@@ -1,5 +1,5 @@
 ---
-title: "《离散与组合优化：网络、多面体、整数规划与算法》全书总目录"
+title: "00 总目录（离散优化）"
 type: moc
 aliases:
   - "Discrete Optimization MOC"

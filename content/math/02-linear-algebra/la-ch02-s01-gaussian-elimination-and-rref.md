@@ -1,5 +1,5 @@
 ---
-title: "高斯消元、行最简阶梯形（RREF）与通解结构"
+title: "2.1 高斯消元与 RREF 唯一性"
 book: linear-algebra
 part: "Part I"
 chapter: "02"
@@ -69,7 +69,11 @@ updated: 2026-12-11
 
 > [!info]- 背景补给（线性方程组记号与几何直觉速查）：阅读本节前确认这 4 个约定
 > 1. **矩阵形式与增广矩阵（Augmented Matrix）**：含有 $m$ 个线性方程、$n$ 个未知数 $x_1, \dots, x_n$ 的方程组
->    $$\begin{cases} a_{11}x_1 + a_{12}x_2 + \dots + a_{1n}x_n = b_1, \\ \qquad\vdots \\ a_{m1}x_1 + a_{m2}x_2 + \dots + a_{mn}x_n = b_m \end{cases}$$
+>
+> $$
+> \begin{cases} a_{11}x_1 + a_{12}x_2 + \dots + a_{1n}x_n = b_1, \\ \qquad\vdots \\ a_{m1}x_1 + a_{m2}x_2 + \dots + a_{mn}x_n = b_m \end{cases}
+> $$
+>
 >    简记为 $Ax = b$（$A \in \mathbb{R}^{m \times n},\; x \in \mathbb{R}^n,\; b \in \mathbb{R}^m$）。把右端向量 $b$ 并排贴在系数矩阵 $A$ 右侧，得到 $m \times (n+1)$ 的**增广矩阵** $[A \mid b]$——从此我们只需对数字表格做行操作，不必一遍遍抄写 $x_1, x_2, \dots, x_n$ 和等号。
 > 2. **行视图 vs 列视图（呼应 [[la-ch01-s03-matrix-multiplication-four-views|第 1.3 节]]）**：
 >    * **行视图**：每个方程 $\tilde{a}_i^T x = b_i$ 定义 $\mathbb{R}^n$ 中的一个超平面；解集是所有 $m$ 张超平面的交集；
@@ -122,7 +126,9 @@ updated: 2026-12-11
 
 对比一眼就能看出 REF 与 RREF 的“清爽程度”差异（用 $\blacksquare$ 表示任意非零主元，$*$ 表示任意实数）：
 
-$$\text{REF 示例：}\begin{pmatrix} \mathbf{2} & * & * & * & * \\ 0 & 0 & \mathbf{-3} & * & * \\ 0 & 0 & 0 & \mathbf{5} & * \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix} \qquad \xrightarrow{\text{归一化并向上消元}} \qquad \text{RREF 示例：}\begin{pmatrix} \mathbf{1} & * & 0 & 0 & * \\ 0 & 0 & \mathbf{1} & 0 & * \\ 0 & 0 & 0 & \mathbf{1} & * \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}.$$
+$$
+\text{REF 示例：}\begin{pmatrix} \mathbf{2} & * & * & * & * \\ 0 & 0 & \mathbf{-3} & * & * \\ 0 & 0 & 0 & \mathbf{5} & * \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix} \qquad \xrightarrow{\text{归一化并向上消元}} \qquad \text{RREF 示例：}\begin{pmatrix} \mathbf{1} & * & 0 & 0 & * \\ 0 & 0 & \mathbf{1} & 0 & * \\ 0 & 0 & 0 & \mathbf{1} & * \\ 0 & 0 & 0 & 0 & 0 \end{pmatrix}.
+$$
 
 > [!warning] 常见易错点：REF 不唯一，但 RREF 绝对唯一！
 > 同一个矩阵可以化出**无穷多个不同的 REF**——比如把 REF 的第一行乘以 $7$，或者把第二行加到第一行，它依然是合法的 REF！但奇妙的是，只要再往前走两步化到 **RREF**，不管你是先换行还是后换行、先消哪一行还是后消哪一行，全宇宙任何人算出来的 RREF 矩阵**必定一字不差地完全相同**！我们将在第 4.1 节给出这一基石结论的严格证明。
@@ -136,21 +142,38 @@ $$\text{REF 示例：}\begin{pmatrix} \mathbf{2} & * & * & * & * \\ 0 & 0 & \mat
 让我们亲手演练一个 $3 \times 4$ 的非齐次方程组，从头到尾走一遍**前向消元（化 REF）→ 后向消元（化 RREF）→ 一秒读出通解**的黄金流水线！
 
 **例 2.1.4**：求以下 $3 \times 4$ 方程组的全部解：
-$$\begin{cases} x_1 + 2x_2 + 2x_3 + 2x_4 = 1, \\ 2x_1 + 4x_2 + 6x_3 + 8x_4 = 5, \\ 3x_1 + 6x_2 + 8x_3 + 10x_4 = 6. \end{cases}$$
+
+$$
+\begin{cases} x_1 + 2x_2 + 2x_3 + 2x_4 = 1, \\ 2x_1 + 4x_2 + 6x_3 + 8x_4 = 5, \\ 3x_1 + 6x_2 + 8x_3 + 10x_4 = 6. \end{cases}
+$$
 
 **第一步：写出增广矩阵 $[A \mid b]$ 并做前向消元（化 REF）**
-$$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 2 & 4 & 6 & 8 & 5 \\ 3 & 6 & 8 & 10 & 6 \end{array}\right] \xrightarrow{\substack{R_2 \leftarrow R_2 - 2R_1 \\ R_3 \leftarrow R_3 - 3R_1}} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} & 4 & 3 \\ 0 & 0 & 2 & 4 & 3 \end{array}\right] \xrightarrow{R_3 \leftarrow R_3 - R_2} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} & 4 & 3 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right].$$
+
+$$
+\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 2 & 4 & 6 & 8 & 5 \\ 3 & 6 & 8 & 10 & 6 \end{array}\right] \xrightarrow{\substack{R_2 \leftarrow R_2 - 2R_1 \\ R_3 \leftarrow R_3 - 3R_1}} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} & 4 & 3 \\ 0 & 0 & 2 & 4 & 3 \end{array}\right] \xrightarrow{R_3 \leftarrow R_3 - R_2} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} & 4 & 3 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right].
+$$
+
 *(注意第 2 列在主元行下方全是 $0$，没有可用主元，因此我们果断跳过第 2 列，在第 3 列抓到第二个主元 $2$！至此已得到 REF，共有 $r = 2$ 个主元。)*
 
 **第二步：主元归一化并向上消元（化 RREF）**
-$$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} & 4 & 3 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right] \xrightarrow{R_2 \leftarrow \frac{1}{2} R_2} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{1} & 2 & \frac{3}{2} \\ 0 & 0 & 0 & 0 & 0 \end{array}\right] \xrightarrow{R_1 \leftarrow R_1 - 2R_2} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 0 & -2 & -2 \\ 0 & 0 & \mathbf{1} & 2 & \frac{3}{2} \\ 0 & 0 & 0 & 0 & 0 \end{array}\right].$$
+
+$$
+\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} & 4 & 3 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right] \xrightarrow{R_2 \leftarrow \frac{1}{2} R_2} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{1} & 2 & \frac{3}{2} \\ 0 & 0 & 0 & 0 & 0 \end{array}\right] \xrightarrow{R_1 \leftarrow R_1 - 2R_2} \left[\begin{array}{cccc|c} \mathbf{1} & 2 & 0 & -2 & -2 \\ 0 & 0 & \mathbf{1} & 2 & \frac{3}{2} \\ 0 & 0 & 0 & 0 & 0 \end{array}\right].
+$$
 
 **第三步：从 RREF 一秒读出完整通解！**
 * **主元变量**：$x_1, x_3$（第 1、3 列）；**自由变量**：$x_2, x_4$（第 2、4 列）。
 * 把非零行直接改写成“主元变量 = 右端常数 - 自由变量组合”：
-  $$\begin{cases} x_1 = -2 - 2x_2 + 2x_4, \\ x_3 = \frac{3}{2} - 2x_4. \end{cases}$$
+
+$$
+\begin{cases} x_1 = -2 - 2x_2 + 2x_4, \\ x_3 = \frac{3}{2} - 2x_4. \end{cases}
+$$
+
 * 把 $(x_1, x_2, x_3, x_4)^T$ 拆成**常数项（所有自由变量取 $0$）**加上**自由变量 $x_2, x_4$ 的线性组合**：
-  $$x = \begin{pmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{pmatrix} = \underbrace{\begin{pmatrix} -2 \\ 0 \\ 3/2 \\ 0 \end{pmatrix}}_{x_p\text{（特解）}} + x_2 \underbrace{\begin{pmatrix} -2 \\ 1 \\ 0 \\ 0 \end{pmatrix}}_{s_1\text{（齐次特解 1）}} + x_4 \underbrace{\begin{pmatrix} 2 \\ 0 \\ -2 \\ 1 \end{pmatrix}}_{s_2\text{（齐次特解 2）}}, \qquad x_2, x_4 \in \mathbb{R}!$$
+
+$$
+x = \begin{pmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{pmatrix} = \underbrace{\begin{pmatrix} -2 \\ 0 \\ 3/2 \\ 0 \end{pmatrix}}_{x_p\text{（特解）}} + x_2 \underbrace{\begin{pmatrix} -2 \\ 1 \\ 0 \\ 0 \end{pmatrix}}_{s_1\text{（齐次特解 1）}} + x_4 \underbrace{\begin{pmatrix} 2 \\ 0 \\ -2 \\ 1 \end{pmatrix}}_{s_2\text{（齐次特解 2）}}, \qquad x_2, x_4 \in \mathbb{R}!
+$$
 
 **惊人的视觉规律**：请把 $s_1, s_2$ 里的数字和 RREF 里的自由列 $(2, 0)^T$、$(-2, 2)^T$ 放在一起瞪一眼——**$s_k$ 的主元位置分量，恰好就是 RREF 对应自由列的相反数！** 为什么？因为你在自由列填 $1$，就必须靠主元列里的那个 $1$ 乘以**相反数**把自由列带来的非零项抵消成 $0$！
 
@@ -189,7 +212,11 @@ $$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} &
 > * **基础情形（$n = 1$）**：$m \times 1$ 的 RREF 矩阵只有两种可能——零列向量 $0$ 或第一标准基向量 $e_1 = (1, 0, \dots, 0)^T$。当 $R = 0$ 时，$Rx = 0$ 有非零解 $x = (1)$；当 $R = e_1$ 时，$Rx = 0$ 仅有零解 $x = (0)$。因 $R \sim S \implies \mathcal{N}(R) = \mathcal{N}(S)$，故两者必同为 $0$ 或同为 $e_1$，即 $R = S$。
 >
 > * **归纳步骤**：设结论对 $n - 1$ 列成立（$n \ge 2$）。设 $R, S \in \mathbb{R}^{m \times n}$ 皆为 RREF 且 $R \sim S$。由上述引理，$R^{(n-1)}$ 与 $S^{(n-1)}$ 皆为 $m \times (n-1)$ 的 RREF 且行等价，故由归纳假设得
->   $$R^{(n-1)} = S^{(n-1)}.$$
+>
+> $$
+> R^{(n-1)} = S^{(n-1)}.
+> $$
+>
 >   记 $R^{(n-1)} = S^{(n-1)}$ 中非零行的个数为 $r$（$0 \le r \le m$），其主元列号依次为 $1 \le p_1 < p_2 < \dots < p_r \le n - 1$。现只需证明 $R$ 与 $S$ 的第 $n$ 列 $r_n$ 与 $s_n$ 相等。分两种情形讨论：
 >
 >   * **情形 1：第 $n$ 列是 $R$ 的主元列。**
@@ -204,7 +231,11 @@ $$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} &
 >     由上段论证可知，$R$ 与 $S$ 的第 $r+1, \dots, m$ 行全为零行，故对一切 $i > r$ 已有 $R_{in} = 0 = S_{in}$。
 >     仿照上文，对 $R$ 构造向量 $u \in \mathbb{R}^n$：令 $u_n = 1$，对 $1 \le k \le r$ 令 $u_{p_k} = -R_{kn}$，对其余索引 $j \notin \{p_1, \dots, p_r, n\}$ 令 $u_j = 0$。同样验算得 $Ru = 0$，即 $u \in \mathcal{N}(R)$。
 >     由于 $R \sim S$，必有 $u \in \mathcal{N}(S)$，即 $Su = 0$。对任意 $1 \le k \le r$，计算 $(Su)_k$——注意 $S$ 与 $R$ 前 $n-1$ 列完全相同，故第 $k$ 行在主元列 $p_1, \dots, p_r$ 上只有第 $p_k$ 列为 $1$、其余为 $0$，且 $u$ 在其他自由列全为 $0$——于是：
->     $$0 = (Su)_k = S_{k, p_k} u_{p_k} + S_{kn} u_n = 1 \cdot (-R_{kn}) + S_{kn} \cdot 1 = S_{kn} - R_{kn}.$$
+>
+> $$
+> 0 = (Su)_k = S_{k, p_k} u_{p_k} + S_{kn} u_n = 1 \cdot (-R_{kn}) + S_{kn} \cdot 1 = S_{kn} - R_{kn}.
+> $$
+>
 >     故对一切 $1 \le k \le r$ 均有 $S_{kn} = R_{kn}$。结合 $i > r$ 时 $S_{in} = R_{in} = 0$，得 $s_n = r_n$。
 >
 > 综上，$R$ 与 $S$ 的全部 $n$ 列完全相等，即 $R = S$。由数学归纳法，定理对一切 $n \ge 1$ 成立。 $\blacksquare$
@@ -226,9 +257,16 @@ $$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} &
 >    * $Ax = b$ 有**无穷多解** $\iff$ 增广列不是主元列，且**至少存在一个自由变量**（$r < n$）。
 > 2. **（非齐次通解结构：仿射平移原理）**
 >    若 $Ax = b$ 相容，设 $x_p$ 是任意一个**特解（Particular Solution）**（例如将全部自由变量置 $0$、令 $(x_p)_{p_k} = d_k$ 读出的典范特解），再对每个自由列 $f_t$（$t = 1, \dots, n-r$）定义对应的**齐次特解（Special Solution）** $s_t \in \mathbb{R}^n$：
->    $$(s_t)_{f_t} = 1, \qquad (s_t)_{f_q} = 0 \; (q \ne t), \qquad (s_t)_{p_k} = -R_{k, f_t} \; (1 \le k \le r).$$
+>
+> $$
+> (s_t)_{f_t} = 1, \qquad (s_t)_{f_q} = 0 \; (q \ne t), \qquad (s_t)_{p_k} = -R_{k, f_t} \; (1 \le k \le r).
+> $$
+>
 >    则 $Ax = b$ 的**全部解集**恰好为：
->    $$\mathcal{S} = \left\{ x_p + \sum_{t=1}^{n-r} c_t s_t \;\middle|\; c_1, \dots, c_{n-r} \in \mathbb{R} \right\} = x_p + \mathcal{N}(A).$$
+>
+> $$
+> \mathcal{S} = \left\{ x_p + \sum_{t=1}^{n-r} c_t s_t \;\middle|\; c_1, \dots, c_{n-r} \in \mathbb{R} \right\} = x_p + \mathcal{N}(A).
+> $$
 
 > [!tip] 草稿思维（Scratchwork：理解“特解 + 齐次通解”的本质！）
 > 这条“非齐次通解 = 一个特解 + 全部齐次解”的原理，其实来自线性映射最纯粹的**可加性**（甚至在微分方程里也一模一样！）：
@@ -242,7 +280,11 @@ $$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} &
 > **第 1 部分（解的存在性与个数判别）**：
 > * 若第 $n+1$ 列是 $[R \mid d]$ 的主元列，则其首 $1$ 位于第 $r+1$ 行，该行对应的方程为 $0\cdot x_1 + \dots + 0 \cdot x_n = 1$，显然无任何 $x \in \mathbb{R}^n$ 满足，故无解。
 > * 反之，若第 $n+1$ 列不是主元列，则第 $r+1, \dots, m$ 行全为零行（对应恒等式 $0 = 0$）。对任意给定的自由变量取值 $(c_1, \dots, c_{n-r}) \in \mathbb{R}^{n-r}$，直接令 $x_{f_t} = c_t$，并由前 $r$ 行唯一解出主元变量：
->   $$x_{p_k} = d_k - \sum_{t=1}^{n-r} R_{k, f_t} c_t \qquad (k = 1, \dots, r). \tag{$\star$}$$
+>
+> $$
+> x_{p_k} = d_k - \sum_{t=1}^{n-r} R_{k, f_t} c_t \qquad (k = 1, \dots, r). \tag{$\star$}
+> $$
+>
 >   代回检验即知该 $x$ 满足 $Rx = d$，故方程组必相容。
 >   * 若 $r = n$（无自由变量），则 $(\star)$ 不含任何自由参数 $c_t$，每个分量唯一固定为 $x_k = d_k$，故恰有**唯一解**；
 >   * 若 $r < n$（至少一个自由变量），则 $c_1 \in \mathbb{R}$ 可任取无穷多个实数值，对应不同的解向量 $x$，故有**无穷多解**。
@@ -255,7 +297,11 @@ $$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} &
 > 2. **再证 $\mathcal{N}(A) = \left\{\sum_{t=1}^{n-r} c_t s_t : c_t \in \mathbb{R}\right\}$**：
 >    * 对每个 $1 \le t \le n-r$，在 $R s_t$ 的第 $k$ 行（$1 \le k \le r$）有 $(R s_t)_k = 1 \cdot (-R_{k, f_t}) + R_{k, f_t} \cdot 1 = 0$，而在零行（$k > r$）自动为 $0$，故 $s_t \in \mathcal{N}(R) = \mathcal{N}(A)$。由线性性，任意线性组合 $\sum_{t=1}^{n-r} c_t s_t \in \mathcal{N}(A)$。
 >    * 反之，任取 $x_h \in \mathcal{N}(A) = \mathcal{N}(R)$，记 $c_t = (x_h)_{f_t}$（$t = 1, \dots, n-r$），并构造 $w = x_h - \sum_{t=1}^{n-r} c_t s_t \in \mathcal{N}(R)$。因为 $(s_t)_{f_q} = \delta_{tq}$，对每个自由变量索引 $f_q$ 均有
->      $$w_{f_q} = (x_h)_{f_q} - c_q = 0.$$
+>
+> $$
+> w_{f_q} = (x_h)_{f_q} - c_q = 0.
+> $$
+>
 >      将 $w$ 代入齐次 RREF 方程 $Rw = 0$ 的第 $k$ 行（$1 \le k \le r$），得 $w_{p_k} + \sum_{t=1}^{n-r} R_{k, f_t} w_{f_t} = w_{p_k} = 0$。因此 $w$ 的全部 $n$ 个分量均为 $0$，即 $x_h = \sum_{t=1}^{n-r} c_t s_t$。 $\blacksquare$
 
 > [!tip] 几何视野与跨书桥梁：非齐次解集 = 仿射子空间！
@@ -279,7 +325,11 @@ $$\left[\begin{array}{cccc|c} \mathbf{1} & 2 & 2 & 2 & 1 \\ 0 & 0 & \mathbf{2} &
 1. **化学反应配平的“2 维解空间之谜”**：
    配平一个化学方程式，本质上是按每种原子的守恒列写**齐次线性方程组** $Ax = 0$。绝大多数中学化学反应只有 **1 个自由变量**（自由度 $n - r = 1$），所以只要固定其中一个系数为最小正整数，配平方案就唯一确定。
    但试试下面这个经典的酸性高锰酸钾与双氧水反应：
-   $$x_1 \text{KMnO}_4 + x_2 \text{H}_2\text{O}_2 + x_3 \text{H}_2\text{SO}_4 \longrightarrow x_4 \text{K}_2\text{SO}_4 + x_5 \text{MnSO}_4 + x_6 \text{O}_2 + x_7 \text{H}_2\text{O}.$$
+
+$$
+x_1 \text{KMnO}_4 + x_2 \text{H}_2\text{O}_2 + x_3 \text{H}_2\text{SO}_4 \longrightarrow x_4 \text{K}_2\text{SO}_4 + x_5 \text{MnSO}_4 + x_6 \text{O}_2 + x_7 \text{H}_2\text{O}.
+$$
+
    这里有 $7$ 种物质，但只有 $\text{K, Mn, S, H, O}$ 共 $5$ 种原子，给出 $5 \times 7$ 齐次矩阵！它的 RREF 有 $r = 5$ 个主元、**整整 $n - r = 2$ 个自由变量**！为什么配平答案竟然**不唯一**？RREF 会亲自揭穿它的物理真相：因为双氧水本身存在一条独立的自发分解副反应 $2\text{H}_2\text{O}_2 \to \text{O}_2 + 2\text{H}_2\text{O}$，可以以任意比例叠加到氧化还原主反应之上！
 
 2. **城市单向交通网络（特解 = 基础通行流，齐次特解 = 封闭环流！）**：
@@ -482,13 +532,21 @@ RREF 末行（矛盾方程 0 = 1）: ['0', '0', '0', '0', '0', '1']
 ### A. 概念与手算训练
 
 1. **（含参方程组的三分法诊断）** 设含参数 $a, b \in \mathbb{R}$ 的线性方程组增广矩阵为：
-   $$\left[\begin{array}{ccc|c} 1 & 2 & 1 & 3 \\ 2 & 5 & 4 & 7 \\ 1 & 3 & a & b \end{array}\right].$$
+
+$$
+\left[\begin{array}{ccc|c} 1 & 2 & 1 & 3 \\ 2 & 5 & 4 & 7 \\ 1 & 3 & a & b \end{array}\right].
+$$
+
    通过初等行变换将其化为阶梯形，精确求出参数 $(a, b)$ 分别满足什么条件时，方程组：(i) **无解**；(ii) **有唯一解**；(iii) **有无穷多解**（并在情形 (iii) 下写出 $x = x_p + c s_1$ 的通解形式）。
    > [!tip]- 思路提示
    > 消去第 1 列下方后，第 2 行为 $[0, 1, 2 \mid 1]$、第 3 行为 $[0, 1, a-1 \mid b-3]$；再做 $R_3 \leftarrow R_3 - R_2$，第 3 行立刻变成 $[0, 0, a-3 \mid b-4]$！盯着 $a - 3$ 与 $b - 4$ 是否为零即可秒杀三种情形！
 
 2. **（从通解反推 RREF）** 已知某 $3 \times 4$ 矩阵 $A$ 对应的非齐次方程组 $Ax = b$ 的完整通解为
-   $$x = \begin{pmatrix} 4 \\ 0 \\ -1 \\ 0 \end{pmatrix} + c_1 \begin{pmatrix} -2 \\ 1 \\ 0 \\ 0 \end{pmatrix} + c_2 \begin{pmatrix} 3 \\ 0 \\ -5 \\ 1 \end{pmatrix} \qquad (c_1, c_2 \in \mathbb{R}).$$
+
+$$
+x = \begin{pmatrix} 4 \\ 0 \\ -1 \\ 0 \end{pmatrix} + c_1 \begin{pmatrix} -2 \\ 1 \\ 0 \\ 0 \end{pmatrix} + c_2 \begin{pmatrix} 3 \\ 0 \\ -5 \\ 1 \end{pmatrix} \qquad (c_1, c_2 \in \mathbb{R}).
+$$
+
    无需知道原矩阵 $A$ 与 $b$，直接写出增广矩阵 $[A \mid b]$ 唯一确定的行最简阶梯形 $[R \mid d]$！
    > [!tip]- 思路提示
    > 盯住自由变量为 $x_2, x_4$（第 2、4 列），主元列为第 1、3 列；记住“$s_k$ 的主元位置分量是 RREF 自由列的**相反数**”，而 $x_p$ 的主元位置分量就是 $d$ 的前两行！
@@ -504,7 +562,11 @@ RREF 末行（矛盾方程 0 = 1）: ['0', '0', '0', '0', '0', '1']
 
 4. **（RREF 保留列的线性相关性）** 设 $A, B \in \mathbb{R}^{m \times n}$ 且 $A \sim B$，记 $a_1, \dots, a_n$ 与 $b_1, \dots, b_n$ 分别为 $A$ 与 $B$ 的各列。
    * (a) 证明：对任意标量 $c_1, \dots, c_n \in \mathbb{R}$，有
-     $$c_1 a_1 + \dots + c_n a_n = 0 \iff c_1 b_1 + \dots + c_n b_n = 0.$$
+
+$$
+c_1 a_1 + \dots + c_n a_n = 0 \iff c_1 b_1 + \dots + c_n b_n = 0.
+$$
+
    * (b) 利用 (a) 解释一个极其有用的技巧：在 $R = \operatorname{RREF}(A)$ 中，**任意自由列等于哪些主元列的线性组合，组合系数是多少，那么在原始矩阵 $A$ 中，该自由列也以一模一样的系数等于原矩阵对应主元列的线性组合！**
    > [!tip]- 思路提示
    > 用 [[la-ch01-s03-matrix-multiplication-four-views|第 1.3 节视角 ②（列视角）]]，把 $c_1 a_1 + \dots + c_n a_n = 0$ 写成 $Ac = 0$！于是 (a) 只是 $\mathcal{N}(A) = \mathcal{N}(B)$ 的换句话说！对自由列 $f_t$，在 $R$ 中第 $f_t$ 列显然等于 $\sum_{k=1}^r R_{k, f_t} e_k = \sum_{k=1}^r R_{k, f_t} r_{p_k}$，由 (a) 立即搬运回原矩阵 $a_{f_t} = \sum_{k=1}^r R_{k, f_t} a_{p_k}$！
@@ -517,7 +579,11 @@ RREF 末行（矛盾方程 0 = 1）: ['0', '0', '0', '0', '0', '1']
 
 6. **浮点 RREF 阈值陷阱与高精度测试**：
    * (a) 写一个浮点版 `rref_float(A, tol=1e-12)`（判断元素绝对值小于 `tol` 时视为 $0$），并将其应用到矩阵
-     $$A_\varepsilon = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 + \varepsilon & 1 + 2\varepsilon \\ 1 & 1 + 2\varepsilon & 1 + 4\varepsilon \end{pmatrix}$$
+
+$$
+A_\varepsilon = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 1 + \varepsilon & 1 + 2\varepsilon \\ 1 & 1 + 2\varepsilon & 1 + 4\varepsilon \end{pmatrix}
+$$
+
      （注意其精确主元数对一切 $\varepsilon \ne 0$ 恒为 $r = 2$，因为第 3 行 $= 2 \times$ 第 2 行 $-$ 第 1 行！）。
    * (b) 分别测试 $\varepsilon = 10^{-4}, 10^{-8}, 10^{-13}$ 时 `rref_float` 与正文 `rref_exact`（传入 `Fraction(1, 10**k)`）给出的主元个数——亲眼观察浮点截断阈值 `tol` 如何把一个真正的非零主元误杀成 $0$（导致秩被低估），或者相反把舍入残差当成假主元！
 

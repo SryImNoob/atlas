@@ -1,5 +1,5 @@
 ---
-title: "绝对与条件收敛、Abel/Dirichlet 判别法与 Riemann 重排定理"
+title: "2.6 条件收敛与黎曼重排"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -39,7 +39,11 @@ updated: 2026-12-11
 小学一年级我们就深信不疑一条宇宙公理：**加法满足交换律**——$a + b = b + a$，无论怎么打乱顺序，同一堆数加起来的结果绝对不变。
 
 1837 年，德国数学家**狄利克雷（Peter Gustav Lejeune Dirichlet）**盯着下面这条极简的**交错调和级数（Alternating Harmonic Series）**，却目睹了一桩足以让直觉崩塌的灵异事件：
-$$S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + \frac{1}{7} - \frac{1}{8} + \dots = \ln 2 \approx 0.693147.$$
+
+$$
+S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + \frac{1}{7} - \frac{1}{8} + \dots = \ln 2 \approx 0.693147.
+$$
+
 现在，我们**不增不减、不改任何一项**，只是重新排个队——每次取 **1 个正项**，紧跟着取 **2 个负项**：
 $$\begin{aligned}
 T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6} - \frac{1}{8}\right) + \left(\frac{1}{5} - \frac{1}{10} - \frac{1}{12}\right) + \dots \\
@@ -61,9 +65,17 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > [!info]- 背景补给（代数与映射基础）：用正负部拆解把变号级数剖开看
 > 1. **重排的严格定义**：回顾 [[ma-ch01-s02-sets-functions-and-cardinality|第 1.2 节]] 的双射概念。给定级数 $\sum_{n=1}^\infty a_n$ 与任意一个双射（置换）$\sigma: \mathbb{N} \to \mathbb{N}$，称新级数 $\sum_{n=1}^\infty a_{\sigma(n)}$ 为原级数的一个**重排（Rearrangement）**。双射确保了原级数的每一项都在新级数中**出现且仅出现一次**。
 > 2. **正部与负部拆解（Positive & Negative Parts）**：对任意实数 $a_n$，定义两个非负数：
->    $$a_n^+ := \max(a_n, 0) = \frac{|a_n| + a_n}{2} \ge 0, \qquad a_n^- := \max(-a_n, 0) = \frac{|a_n| - a_n}{2} \ge 0.$$
+>
+> $$
+> a_n^+ := \max(a_n, 0) = \frac{|a_n| + a_n}{2} \ge 0, \qquad a_n^- := \max(-a_n, 0) = \frac{|a_n| - a_n}{2} \ge 0.
+> $$
+>
 >    立刻有两条恒等式（请务必牢记！）：
->    $$a_n = a_n^+ - a_n^-, \qquad |a_n| = a_n^+ + a_n^-.$$
+>
+> $$
+> a_n = a_n^+ - a_n^-, \qquad |a_n| = a_n^+ + a_n^-.
+> $$
+>
 > 3. **分部求和 = 离散版分部积分**：回忆微积分里的分部积分 $\int u\,dv = uv - \int v\,du$。在离散世界里，差分 $\Delta b_k = b_k - b_{k+1}$ 对应导数，累加 $A_k = \sum_{j=1}^k a_j$ 对应原函数，两者一搭档，就把一个难算的乘积级数 $\sum a_k b_k$ 转化为“有界部分和 $\times$ 单调趋零差分”！
 
 ---
@@ -82,20 +94,35 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 
 > [!example]- 正式证明（点击展开自测）
 > 由 $\sum |a_n|$ 收敛，根据级数柯西准则（定理 2.5.2），对任意 $\varepsilon > 0$ 存在 $N \in \mathbb{N}$，使得对一切 $n > m \ge N$ 有 $\sum_{k=m+1}^n |a_k| < \varepsilon$。由有限三角不等式：
-> $$\left|\sum_{k=m+1}^n a_k\right| \le \sum_{k=m+1}^n |a_k| < \varepsilon.$$
+>
+> $$
+> \left|\sum_{k=m+1}^n a_k\right| \le \sum_{k=m+1}^n |a_k| < \varepsilon.
+> $$
+>
 > 再次应用级数柯西准则，知 $\sum a_n$ 收敛！最后对有限部分和不等式 $\left|\sum_{k=1}^N a_k\right| \le \sum_{k=1}^N |a_k|$ 令 $N \to \infty$（保序性）即得无穷三角不等式。 $\blacksquare$
 
 ### 3.2 揭示条件收敛脆弱本质的钥匙：正负部双发散引理
 
 > [!abstract] 引理 2.6.3（条件收敛的正负部双发散引理）
 > 设 $\sum_{n=1}^\infty a_n$ **条件收敛**，记 $a_n^+ = \max(a_n, 0)$ 与 $a_n^- = \max(-a_n, 0)$。则两个正项级数**同时发散至正无穷**：
-> $$\sum_{n=1}^\infty a_n^+ = +\infty \qquad \text{且} \qquad \sum_{n=1}^\infty a_n^- = +\infty.$$
+>
+> $$
+> \sum_{n=1}^\infty a_n^+ = +\infty \qquad \text{且} \qquad \sum_{n=1}^\infty a_n^- = +\infty.
+> $$
 
 > [!example]- 正式证明（点击展开自测）
 > 用反证法。记部分和 $A_N = \sum_{n=1}^N a_n$，$P_N = \sum_{n=1}^N a_n^+$，$Q_N = \sum_{n=1}^N a_n^-$，$T_N = \sum_{n=1}^N |a_n|$。由恒等式 $a_n^+ = \frac{|a_n| + a_n}{2}$ 与 $a_n^- = \frac{|a_n| - a_n}{2}$，得
-> $$P_N = \frac{1}{2}(T_N + A_N), \qquad Q_N = \frac{1}{2}(T_N - A_N).$$
+>
+> $$
+> P_N = \frac{1}{2}(T_N + A_N), \qquad Q_N = \frac{1}{2}(T_N - A_N).
+> $$
+>
 > 因为 $\sum a_n$ 条件收敛，$(A_N)$ 收敛于有限实数 $S$，而正项部分和 $T_N \to +\infty$。因此
-> $$\lim_{N\to\infty} P_N = \lim_{N\to\infty} \frac{1}{2}(T_N + A_N) = +\infty, \qquad \lim_{N\to\infty} Q_N = \lim_{N\to\infty} \frac{1}{2}(T_N - A_N) = +\infty.$$
+>
+> $$
+> \lim_{N\to\infty} P_N = \lim_{N\to\infty} \frac{1}{2}(T_N + A_N) = +\infty, \qquad \lim_{N\to\infty} Q_N = \lim_{N\to\infty} \frac{1}{2}(T_N - A_N) = +\infty.
+> $$
+>
 > （直观理解：若正部有限而负部无限，总和就会掉进 $-\infty$；若两者都有限，绝对值之和也就有限了！唯有正负两个无底洞互相角力，才撑起条件收敛！） $\blacksquare$
 
 ---
@@ -107,7 +134,10 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > [!abstract] 定理 2.6.4（Leibniz 交错级数判别法 / Alternating Series Test）
 > 设正实数序列 $(b_n)_{n=1}^\infty$ 满足：（i）**单调递减**：$b_1 \ge b_2 \ge b_3 \ge \dots \ge 0$；（ii）**趋于零**：$\lim_{n\to\infty} b_n = 0$。
 > 则交错级数 $\sum_{n=1}^\infty (-1)^{n-1} b_n = b_1 - b_2 + b_3 - b_4 + \dots$ **收敛**于某个实数 $S$，且对任意 $N \in \mathbb{N}$，前 $N$ 项截断误差满足极简洁的**首漏项上界**：
-> $$|S - S_N| \le b_{N+1}.$$
+>
+> $$
+> |S - S_N| \le b_{N+1}.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：左右来回跳步的闭区间套！）
 > 画出部分和 $S_1, S_2, S_3, S_4, \dots$ 在数轴上的落点，一秒就能看懂全部证明！
@@ -142,7 +172,10 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 
 > [!abstract] 引理 2.6.5（Abel 分部求和公式 / Summation by Parts）
 > 设 $(a_k), (b_k)$ 为任意两个实数序列，记部分和 $A_n = \sum_{k=1}^n a_k$（约定 $A_0 = 0$）。则对任意满足 $1 \le m \le n$ 的整数，恒有：
-> $$\sum_{k=m}^n a_k b_k = A_n b_n - A_{m-1} b_m + \sum_{k=m}^{n-1} A_k (b_k - b_{k+1}).$$
+>
+> $$
+> \sum_{k=m}^n a_k b_k = A_n b_n - A_{m-1} b_m + \sum_{k=m}^{n-1} A_k (b_k - b_{k+1}).
+> $$
 
 > [!example]- 正式证明（2 行代数验算，点击展开自测）
 > 利用 $a_k = A_k - A_{k-1}$（对 $k \ge 1$ 成立），错位拆开求和即可：
@@ -170,7 +203,11 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > 至于 Abel 判别法？只要令 $b = \lim_{n\to\infty} b_n$（由 MCT 存在！），把 $a_n b_n$ 写成 $a_n(b_n - b) + b a_n$——前一半 $(b_n - b)$ 单调趋于 $0$ 且 $\sum a_n$ 部分和有界（收敛必有界！），直接调用 Dirichlet；后一半 $b \sum a_n$ 显然收敛！三行证毕！
 >
 > **经典实战威力（预告第 9 章傅里叶分析！）**：考虑三角级数 $\sum_{n=1}^\infty \frac{\sin(n\theta)}{n}$（$\theta \notin 2\pi\mathbb{Z}$）。用积化和差（乘上 $2\sin\frac{\theta}{2}$ 裂项！）立得：
-> $$\left|\sum_{k=1}^n \sin(k\theta)\right| = \left|\frac{\cos\frac{\theta}{2} - \cos\!\left(n + \frac{1}{2}\right)\theta}{2\sin\frac{\theta}{2}}\right| \le \frac{1}{\left|\sin\frac{\theta}{2}\right|} = M(\theta)!$$
+>
+> $$
+> \left|\sum_{k=1}^n \sin(k\theta)\right| = \left|\frac{\cos\frac{\theta}{2} - \cos\!\left(n + \frac{1}{2}\right)\theta}{2\sin\frac{\theta}{2}}\right| \le \frac{1}{\left|\sin\frac{\theta}{2}\right|} = M(\theta)!
+> $$
+>
 > 部分和有界，配上 $\frac{1}{n} \downarrow 0$，Dirichlet 判别法一秒证明 $\sum_{n=1}^\infty \frac{\sin(n\theta)}{n}$ 对**一切实数 $\theta$** 全部收敛！（同理 $\sum_{n=1}^\infty \frac{\cos(n\theta)}{n}$ 对一切 $\theta \notin 2\pi\mathbb{Z}$ 全部收敛！）
 
 > [!example]- 正式证明（点击展开自测）
@@ -186,7 +223,11 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > 由级数柯西准则（定理 2.5.2），$\sum_{n=1}^\infty a_n b_n$ 收敛。
 >
 > **（2）Abel 判别法**：因 $(b_n)$ 单调有界，由 MCT（定理 2.2.3）存在有限极限 $b = \lim_{n\to\infty} b_n$。令 $c_n = b_n - b$，则 $(c_n)$ 单调且 $\lim_{n\to\infty} c_n = 0$。又因 $\sum a_n$ 收敛，其部分和序列 $(A_n)$ 必有界（定理 2.1.5）。由刚证毕的 Dirichlet 判别法，$\sum_{n=1}^\infty a_n c_n$ 收敛。最后由线性性，
-> $$\sum_{n=1}^\infty a_n b_n = \sum_{n=1}^\infty a_n c_n + b \sum_{n=1}^\infty a_n$$
+>
+> $$
+> \sum_{n=1}^\infty a_n b_n = \sum_{n=1}^\infty a_n c_n + b \sum_{n=1}^\infty a_n
+> $$
+>
 > 必收敛！ $\blacksquare$
 
 *(顺便一提：在 [[ma-ch02-s06-conditional-convergence-and-rearrangement|本节]] 刚才的 Leibniz 判别法，其实只是 Dirichlet 判别法取 $a_k = (-1)^{k-1}$（部分和只在 $0, 1$ 间跳动，有界！）的特例！而在 [[ma-ch07-s03-weierstrass-m-test-and-abel-dirichlet|第 7.3 节]] 中，这两个判别法还会原封不动地升级为函数项级数一致收敛的利器！)*
@@ -208,11 +249,23 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > 任取 $\varepsilon > 0$。因 $\sum |a_n|$ 收敛，由级数柯西准则，存在 $N \in \mathbb{N}$ 使对一切 $q > p \ge N$ 有 $\sum_{k=p+1}^q |a_k| < \frac{\varepsilon}{2}$（从而 $\sum_{k=N+1}^\infty |a_k| \le \frac{\varepsilon}{2}$，更严密地可取 $<\frac{\varepsilon}{3}$）；同时可将 $N$ 选大使得 $|S_N - S| < \frac{\varepsilon}{2}$。
 >
 > 因 $\sigma$ 是双射，每个 $k \in \{1, \dots, N\}$ 都有唯一的原像 $\sigma^{-1}(k) \in \mathbb{N}$。令
-> $$M := \max\bigl\{\sigma^{-1}(1), \, \sigma^{-1}(2), \, \dots, \, \sigma^{-1}(N)\bigr\}.$$
+>
+> $$
+> M := \max\bigl\{\sigma^{-1}(1), \, \sigma^{-1}(2), \, \dots, \, \sigma^{-1}(N)\bigr\}.
+> $$
+>
 > 那么对一切 $m \ge M$，集合 $\{\sigma(1), \sigma(2), \dots, \sigma(m)\}$ 完整包含 $\{1, 2, \dots, N\}$，且元素互不重复。因此差值 $T_m - S_N$ 是有限个下标严格大于 $N$ 的互异项 $a_k$ 之和：
-> $$|T_m - S_N| = \left|\sum_{\substack{1 \le j \le m \\ \sigma(j) > N}} a_{\sigma(j)}\right| \le \sum_{\substack{1 \le j \le m \\ \sigma(j) > N}} |a_{\sigma(j)}| \le \sum_{k=N+1}^{K_{\max}} |a_k| < \frac{\varepsilon}{2}$$
+>
+> $$
+> |T_m - S_N| = \left|\sum_{\substack{1 \le j \le m \\ \sigma(j) > N}} a_{\sigma(j)}\right| \le \sum_{\substack{1 \le j \le m \\ \sigma(j) > N}} |a_{\sigma(j)}| \le \sum_{k=N+1}^{K_{\max}} |a_k| < \frac{\varepsilon}{2}
+> $$
+>
 > （其中 $K_{\max} = \max\{\sigma(1), \dots, \sigma(m)\}$）。于是对一切 $m \ge M$：
-> $$|T_m - S| \le |T_m - S_N| + |S_N - S| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.$$
+>
+> $$
+> |T_m - S| \le |T_m - S_N| + |S_N - S| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.
+> $$
+>
 > 故 $\sum_{n=1}^\infty a_{\sigma(n)} = S$。（同理对正项级数 $\sum |a_{\sigma(n)}|$ 应用完全相同的包含论证可得其仍收敛，故仍绝对收敛。） $\blacksquare$
 
 ---
@@ -222,7 +275,11 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > [!abstract] 定理 2.6.8（Riemann 重排定理 / Riemann Rearrangement Theorem）
 > 设级数 $\sum_{n=1}^\infty a_n$ **条件收敛**。则：
 > 1. 对**任意预先指定的实数 $L \in \mathbb{R}$**，都存在双射 $\sigma: \mathbb{N} \to \mathbb{N}$，使得重排级数收敛于 $L$：
->    $$\sum_{n=1}^\infty a_{\sigma(n)} = L.$$
+>
+> $$
+> \sum_{n=1}^\infty a_{\sigma(n)} = L.
+> $$
+>
 > 2. 同样存在双射 $\sigma_+, \sigma_-$ 分别使重排级数发散至 $+\infty$ 或 $-\infty$；甚至给定任意 $-\infty \le \alpha \le \beta \le +\infty$，都存在重排使部分和序列满足 $\liminf T_m = \alpha$ 且 $\limsup T_m = \beta$！
 
 > [!tip] 草稿思维（Scratchwork：两座无穷金库之间的“锯齿爬坡算法”！）
@@ -232,7 +289,11 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 >    * 按原始出现顺序，把所有**非负项**（$a_n \ge 0$，**特意把 $0$ 归进这里**，确保原序列里任何一项 $0$ 都不会被漏掉！）抽出来排成队列 $(p_1, p_2, p_3, \dots)$；
 >    * 按原始出现顺序，把所有**严格负项**（$a_n < 0$）抽出来排成队列 $(q_1, q_2, q_3, \dots)$。
 >    由引理 2.6.3（正负部双发散）和定理 2.5.2（$a_n \to 0$），我们坐拥四大法宝：
->    $$\sum_{k=1}^\infty p_k = +\infty, \qquad \sum_{j=1}^\infty q_j = -\infty, \qquad \lim_{k\to\infty} p_k = 0, \qquad \lim_{j\to\infty} q_j = 0!$$
+>
+> $$
+> \sum_{k=1}^\infty p_k = +\infty, \qquad \sum_{j=1}^\infty q_j = -\infty, \qquad \lim_{k\to\infty} p_k = 0, \qquad \lim_{j\to\infty} q_j = 0!
+> $$
+>
 > 2. **锯齿贪心逼近策略（Zigzag Construction）**：
 >    * **第 1 轮爬坡**：从 $p$ 队头依次取 $p_1, p_2, \dots, p_{m_1}$，**刚一严格超过 $L$ 就立刻刹车**（取最小的正整数 $m_1$ 使 $P_1 = \sum_{k=1}^{m_1} p_k > L$）！为什么一定能超过？因为 $\sum p_k = +\infty$！
 >    * **第 1 轮下坡**：紧接着从 $q$ 队头依次取 $q_1, \dots, q_{k_1}$，**刚一严格跌破 $L$ 就立刻刹车**（取最小正整数 $k_1$ 使 $P_1 + \sum_{j=1}^{k_1} q_j < L$）！为什么一定能跌破？因为 $\sum q_j = -\infty$！
@@ -247,28 +308,57 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 > 将原序列下标集 $\mathbb{N}$ 划分为两个不相交集合：$I_+ = \{n \in \mathbb{N} : a_n \ge 0\}$ 与 $I_- = \{n \in \mathbb{N} : a_n < 0\}$。
 > 由引理 2.6.3，$\sum_{n \in I_+} a_n = \sum a_n^+ = +\infty$ 且 $\sum_{n \in I_-} (-a_n) = \sum a_n^- = +\infty$，故 $I_+$ 与 $I_-$ 均为无限集。
 > 按自然升序将 $I_+$ 排为 $i_1 < i_2 < \dots$，记 $p_k = a_{i_k} \ge 0$；将 $I_-$ 排为 $j_1 < j_2 < \dots$，记 $q_\ell = a_{j_\ell} < 0$。因原级数收敛，由定理 2.5.2 知 $a_n \to 0$，故子列满足
-> $$\lim_{k\to\infty} p_k = 0, \qquad \lim_{\ell\to\infty} q_\ell = 0, \qquad \sum_{k=1}^\infty p_k = +\infty, \qquad \sum_{\ell=1}^\infty q_\ell = -\infty.$$
+>
+> $$
+> \lim_{k\to\infty} p_k = 0, \qquad \lim_{\ell\to\infty} q_\ell = 0, \qquad \sum_{k=1}^\infty p_k = +\infty, \qquad \sum_{\ell=1}^\infty q_\ell = -\infty.
+> $$
 >
 > **归纳构造锯齿块下标 $0 = m_0 < m_1 < m_2 < \dots$ 与 $0 = k_0 < k_1 < k_2 < \dots$**：
 > * **第 1 轮**：因 $\sum_{k=1}^\infty p_k = +\infty$，存在最小的正整数 $m_1 \ge 1$ 使得
->   $$U_1 := \sum_{k=1}^{m_1} p_k > L.$$
+>
+> $$
+> U_1 := \sum_{k=1}^{m_1} p_k > L.
+> $$
+>
 >   （注：若 $p_1 > L$ 则 $m_1 = 1$；否则 $m_1 \ge 2$ 且 $U_1 - p_{m_1} \le L$。）
 >   再因 $\sum_{\ell=1}^\infty q_\ell = -\infty$，存在最小的正整数 $k_1 \ge 1$ 使得
->   $$V_1 := U_1 + \sum_{\ell=1}^{k_1} q_\ell < L.$$
+>
+> $$
+> V_1 := U_1 + \sum_{\ell=1}^{k_1} q_\ell < L.
+> $$
+>
 > * **第 $r$ 轮（$r \ge 2$）**：已知 $V_{r-1} < L$，因剩余正项级数 $\sum_{k=m_{r-1}+1}^\infty p_k = +\infty$，存在最小的整数 $m_r > m_{r-1}$ 使得
->   $$U_r := V_{r-1} + \sum_{k=m_{r-1}+1}^{m_r} p_k > L.$$
+>
+> $$
+> U_r := V_{r-1} + \sum_{k=m_{r-1}+1}^{m_r} p_k > L.
+> $$
+>
 >   随后因剩余负项级数 $\sum_{\ell=k_{r-1}+1}^\infty q_\ell = -\infty$，存在最小的整数 $k_r > k_{r-1}$ 使得
->   $$V_r := U_r + \sum_{\ell=k_{r-1}+1}^{k_r} q_\ell < L.$$
+>
+> $$
+> V_r := U_r + \sum_{\ell=k_{r-1}+1}^{k_r} q_\ell < L.
+> $$
 >
 > 按如下顺序排列全部项：
-> $$p_1, \dots, p_{m_1}, \; q_1, \dots, q_{k_1}, \; p_{m_1+1}, \dots, p_{m_2}, \; q_{k_1+1}, \dots, q_{k_2}, \; \dots$$
+>
+> $$
+> p_1, \dots, p_{m_1}, \; q_1, \dots, q_{k_1}, \; p_{m_1+1}, \dots, p_{m_2}, \; q_{k_1+1}, \dots, q_{k_2}, \; \dots
+> $$
 >
 > **验证双射性**：因为 $m_r \ge r \to \infty$ 且 $k_r \ge r \to \infty$，集合 $I_+$ 中的每个下标 $i_k$ 与 $I_-$ 中的每个下标 $j_\ell$ 都出现且仅出现一次，而 $I_+ \sqcup I_- = \mathbb{N}$，故这定义了一个严格的双射 $\sigma: \mathbb{N} \to \mathbb{N}$。
 >
 > **验证收敛于 $L$**：对一切 $r \ge 2$，由 $m_r$ 的最小性可知 $U_r - p_{m_r} \le L < U_r$（当 $m_r = m_{r-1}+1$ 时 $U_r - p_{m_r} = V_{r-1} < L$，同样成立！），故
-> $$0 < U_r - L \le p_{m_r}.$$
+>
+> $$
+> 0 < U_r - L \le p_{m_r}.
+> $$
+>
 > 对称地，由 $k_r$ 的最小性可知 $V_r < L \le V_r - q_{k_r} = V_r + |q_{k_r}|$，故
-> $$0 < L - V_r \le |q_{k_r}|.$$
+>
+> $$
+> 0 < L - V_r \le |q_{k_r}|.
+> $$
+>
 > 考察第 $r$ 轮（$r \ge 2$）中的任意一个部分和 $T_n$：
 > * 若 $T_n$ 落在第 $r$ 轮爬坡段（加 $p_k \ge 0$ 的过程中），则单调地满足 $V_{r-1} \le T_n \le U_r$，故 $|T_n - L| \le \max(L - V_{r-1}, \, U_r - L) \le \max(|q_{k_{r-1}}|, \, p_{m_r})$；
 > * 若 $T_n$ 落在第 $r$ 轮下坡段（加 $q_\ell < 0$ 的过程中），则单调地满足 $V_r \le T_n \le U_r$，故 $|T_n - L| \le \max(U_r - L, \, L - V_r) \le \max(p_{m_r}, \, |q_{k_r}|)$。
@@ -285,7 +375,11 @@ T &= \left(1 - \frac{1}{2} - \frac{1}{4}\right) + \left(\frac{1}{3} - \frac{1}{6
 条件收敛与重排绝不是纯数学家的魔术表演，它在物理学与高性能计算里真真切切地引发过深刻危机：
 
 1. **凝聚态物理的马德隆常数（Madelung Constant）**：计算三维食盐（$\text{NaCl}$）晶格中一个钠离子受到无穷远处所有正负离子的静电势能，会导出三维条件收敛级数
-   $$M = \sum_{(i,j,k) \neq (0,0,0)} \frac{(-1)^{i+j+k}}{\sqrt{i^2 + j^2 + k^2}}.$$
+
+$$
+M = \sum_{(i,j,k) \neq (0,0,0)} \frac{(-1)^{i+j+k}}{\sqrt{i^2 + j^2 + k^2}}.
+$$
+
    如果你按“半径递增的球壳”求和，级数居然**发散**！如果你按“边长递增的立方体壳”求和，它收敛到约 $-1.747565$；如果你按扁平长方体壳求和，会算出**完全不同的数值**！这正是 Riemann 重排定理在物理世界的回响（物理上对应晶体表面极化电荷不同，工程上采用 **Ewald 求和法**将其拆成两个绝对收敛的指数衰减级数！）。
 2. **傅里叶分析与信号重建**：在 [[ma-ch09-s02-dirichlet-fejer-and-convergence|第 9.2 节：傅里叶级数收敛性]] 中，方波信号的傅里叶展开 $\frac{4}{\pi}\sum_{k=0}^\infty \frac{\sin((2k+1)x)}{2k+1}$ 正是一个条件收敛级数！Dirichlet 判别法保证它在非跳变点处处收敛，却也因为不是绝对收敛，才在跳变点催生了著名的 **Gibbs 过冲现象**。
 3. **跨书桥梁——一致收敛与幂级数边界**：本节的 Abel 与 Dirichlet 判别法将在 [[ma-ch07-s03-weierstrass-m-test-and-abel-dirichlet|第 7.3 节]] 升级为函数项级数判别法，并直接支撑 [[ma-ch08-s01-radius-of-convergence-and-abel|第 8.1 节：Abel 径向极限定理]]（解释为什么由 $\ln(1+x) = \sum (-1)^{n-1}\frac{x^n}{n}$ 在边界 $x = 1$ 处能合法推出交错调和级数的精确和等于 $\ln 2$！）。
@@ -407,13 +501,20 @@ p=1, q=4 -> 实测部分和 = -0.000003 | 理论值 ln(2) + 0.5*ln(p/q) = +0.000
 
 ### B. 严格证明
 3. **（Dirichlet 固定比例重排公式的严格证明！）** 利用第 2.5 节的 Euler-Mascheroni 渐近式 $H_N = \ln N + \gamma + o(1)$，严格证明：若将交错调和级数按“每取 $p$ 个正项紧跟 $q$ 个负项”重排，其收敛极限精确等于
-   $$\ln 2 + \frac{1}{2} \ln\!\left(\frac{p}{q}\right).$$
+
+$$
+\ln 2 + \frac{1}{2} \ln\!\left(\frac{p}{q}\right).
+$$
    > [!tip]- 思路提示
    > 写第 $N$ 块后的部分和：前 $pN$ 个奇数倒数之和 $= H_{2pN} - \frac{1}{2} H_{pN}$，减去前 $qN$ 个偶数倒数之和 $\frac{1}{2} H_{qN}$！代入 $H_M = \ln M + \gamma + o(1)$，所有 $\ln N$ 与 $\gamma$ 奇迹般全部抵消！
 4. **（无条件收敛 = 绝对收敛）** 结合定理 2.6.7 与定理 2.6.8，简述为什么在实数域 $\mathbb{R}$ 中，**“级数的任意重排都收敛”当且仅当“该级数绝对收敛”**！
 5. **（Dirichlet 判别法的经典三角应用）**
    * (a) 用三角积化和差恒等式证明：对任意 $\theta \notin 2\pi \mathbb{Z}$ 与任意 $n \in \mathbb{N}$，
-     $$\sum_{k=1}^n \cos(k\theta) = \frac{\sin\!\left(\left(n + \frac{1}{2}\right)\theta\right) - \sin\frac{\theta}{2}}{2\sin\frac{\theta}{2}}, \qquad \left|\sum_{k=1}^n \cos(k\theta)\right| \le \frac{1}{\left|\sin\frac{\theta}{2}\right|};$$
+
+$$
+\sum_{k=1}^n \cos(k\theta) = \frac{\sin\!\left(\left(n + \frac{1}{2}\right)\theta\right) - \sin\frac{\theta}{2}}{2\sin\frac{\theta}{2}}, \qquad \left|\sum_{k=1}^n \cos(k\theta)\right| \le \frac{1}{\left|\sin\frac{\theta}{2}\right|};
+$$
+
    * (b) 由此证明对任意 $p > 0$ 与 $\theta \notin 2\pi\mathbb{Z}$，级数 $\sum_{n=1}^\infty \frac{\cos(n\theta)}{n^p}$ 收敛；
    * (c) 进一步证明：当 $0 < p \le 1$ 时，$\sum_{n=1}^\infty \frac{\sin(n)}{n^p}$ **条件收敛**（提示：利用 $|\sin n| \ge \sin^2 n = \frac{1 - \cos(2n)}{2}$ 证明 $\sum \frac{|\sin n|}{n^p}$ 发散！）。
 6. **（挑战题：有限位移重排不改条件收敛和）** 设 $\sum a_n$ 是任意收敛级数（哪怕只是条件收敛！），如果双射 $\sigma: \mathbb{N} \to \mathbb{N}$ 满足**有界位移条件**：存在常数 $K \in \mathbb{N}$ 使得对一切 $n \in \mathbb{N}$ 均有 $|\sigma(n) - n| \le K$。证明重排级数 $\sum a_{\sigma(n)}$ 仍收敛且和保持不变！

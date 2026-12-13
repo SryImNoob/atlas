@@ -1,5 +1,5 @@
 ---
-title: "实数的完备性与确界原理：填补有理数的裂缝"
+title: "1.3 实数完备性与确界原理"
 book: mathematical-analysis
 part: "Part I"
 chapter: "01"
@@ -82,7 +82,11 @@ updated: 2026-12-10
 *(注：在 [[ma-ch01-s04-constructing-the-reals|第 1.4 节]] 中，我们会用 Dedekind 分割把这条“公理”变成由 $\mathbb{Q}$ 构造出来的“定理”。对称地，由 $A$ 取负集 $-A = \{-a : a \in A\}$ 立即可知：每个非空有下界的实数子集也必存在下确界 $\inf A = -\sup(-A)$。)*
 
 看看有理数 $\mathbb{Q}$ 为什么在这里“翻车”：考虑集合
-$$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
+
+$$
+S = \{ r \in \mathbb{Q} : r^2 < 2 \}.
+$$
+
 显然 $S$ 非空（$1 \in S$）且有上界（$2$ 就是上界）。但在 $\mathbb{Q}$ 内部，它**没有最小有理上界**——你在 $\sqrt{2}$ 右边无论选多近的有理数，总能再挤进一个更小一点的有理数。完备性公理宣布：**在 $\mathbb{R}$ 里，这道裂缝被彻底封死了。**
 
 ---
@@ -95,7 +99,10 @@ $$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
 
 > [!abstract] 定理 1.3.3（上确界的 $\varepsilon$-刻画 / $\varepsilon$-Characterization of Supremum）
 > 设 $s$ 是非空集合 $A \subseteq \mathbb{R}$ 的一个上界。那么 $s = \sup A$ **当且仅当**：
-> $$\forall \varepsilon > 0, \quad \exists a \in A \text{ 使得 } s - \varepsilon < a \le s.$$
+>
+> $$
+> \forall \varepsilon > 0, \quad \exists a \in A \text{ 使得 } s - \varepsilon < a \le s.
+> $$
 
 > [!tip] 草稿思维（Scratchwork）
 > 怎么理解这句带着 $\varepsilon$ 的话？回到“挡板”的比喻：
@@ -109,7 +116,11 @@ $$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
 >
 > **（$\Leftarrow$ 充分性）** 已知 $s$ 是 $A$ 的上界，且满足上述 $\varepsilon$-性质。我们要证明 $s$ 小于等于 $A$ 的任何上界 $M$。
 > 用反证法：假设存在一个上界 $M$ 满足 $M < s$。令 $\varepsilon = s - M > 0$。由已知条件，存在 $a \in A$ 使得
-> $$a > s - \varepsilon = s - (s - M) = M,$$
+>
+> $$
+> a > s - \varepsilon = s - (s - M) = M,
+> $$
+>
 > 这与“$M$ 是 $A$ 的上界”矛盾！因此必有 $s \le M$，故 $s = \sup A$。 $\blacksquare$
 
 ---
@@ -127,7 +138,11 @@ $$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
 > **证明（1）阿基米德性质**：
 > 用反证法。假设 $\mathbb{N} = \{1, 2, 3, \dots\}$ 在 $\mathbb{R}$ 中有上界。因为 $\mathbb{N}$ 非空，由完备性公理，存在上确界 $\alpha = \sup \mathbb{N} \in \mathbb{R}$。
 > 取 $\varepsilon = 1$，由定理 1.3.3（$\varepsilon$-刻画），必存在某个 $n \in \mathbb{N}$ 使得
-> $$\alpha - 1 < n \implies \alpha < n + 1.$$
+>
+> $$
+> \alpha - 1 < n \implies \alpha < n + 1.
+> $$
+>
 > 但 $n \in \mathbb{N}$ 意味着 $n + 1 \in \mathbb{N}$，这就与 $\alpha$ 是 $\mathbb{N}$ 的上界矛盾！因此 $\mathbb{N}$ 无上界，即对任意 $x \in \mathbb{R}$ 存在 $n \in \mathbb{N}$ 满足 $n > x$。取 $x = 1/\varepsilon$ 即得 $1/n < \varepsilon$。
 >
 > **证明（2）有理数稠密性**：
@@ -135,7 +150,11 @@ $$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
 > 由于 $b - a > 0$，由阿基米德性质，存在 $n \in \mathbb{N}$ 使得 $\frac{1}{n} < b - a$，即 $na + 1 < nb$。
 > 直观上，把区间 $(a, b)$ 放大 $n$ 倍后长度超过 $1$，里面必然落进至少一个整数 $m$！严谨地，取集合 $K = \{k \in \mathbb{N} : k > na\}$，由阿基米德性质 $K$ 非空；由自然数的良序性（Well-Ordering Principle），取 $K$ 的最小元素 $m$。
 > 于是 $m > na$，且 $m - 1 \le na$（否则 $m - 1 \in K$，与最小性矛盾）。从而：
-> $$na < m = (m - 1) + 1 \le na + 1 < nb \implies a < \frac{m}{n} < b.$$
+>
+> $$
+> na < m = (m - 1) + 1 \le na + 1 < nb \implies a < \frac{m}{n} < b.
+> $$
+>
 > 令 $r = m/n \in \mathbb{Q}$ 即证毕。 $\blacksquare$
 
 ---
@@ -154,12 +173,24 @@ $$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
 > 我们要证明 $\alpha^2 = 2$，只需把 $\alpha^2 < 2$ 和 $\alpha^2 > 2$ 两种可能都反证毙掉：
 > * **如果 $\alpha^2 < 2$**：我们要把 $\alpha$ 往右微调一点点变成 $\alpha + \varepsilon$，只要能保证 $(\alpha + \varepsilon)^2 < 2$，那么 $\alpha + \varepsilon \in S$，就打脸“$\alpha$ 是上界”了！
 >   展开看看：
->   $$(\alpha + \varepsilon)^2 = \alpha^2 + 2\alpha \varepsilon + \varepsilon^2.$$
+>
+> $$
+> (\alpha + \varepsilon)^2 = \alpha^2 + 2\alpha \varepsilon + \varepsilon^2.
+> $$
+>
 >   为了让这项严格小于 $2$，我们需要 $2\alpha \varepsilon + \varepsilon^2 < 2 - \alpha^2$。讨厌的是既有一次项 $\varepsilon$ 又有二次项 $\varepsilon^2$！
 >   **分析学经典招数**：先顺手规定 $0 < \varepsilon < 1$，这样 $\varepsilon^2 < \varepsilon$，于是
->   $$2\alpha \varepsilon + \varepsilon^2 < (2\alpha + 1)\varepsilon.$$
+>
+> $$
+> 2\alpha \varepsilon + \varepsilon^2 < (2\alpha + 1)\varepsilon.
+> $$
+>
 >   现在只要让 $(2\alpha + 1)\varepsilon < 2 - \alpha^2$，也就是取
->   $$\varepsilon < \min\!\left(1, \, \frac{2 - \alpha^2}{2\alpha + 1}\right)$$
+>
+> $$
+> \varepsilon < \min\!\left(1, \, \frac{2 - \alpha^2}{2\alpha + 1}\right)
+> $$
+>
 >   就稳赢了！（这就是教科书里那些“天外飞仙”式 $\min$ 表达式的真实出身！）
 > * **如果 $\alpha^2 > 2$**：对称地，把 $\alpha$ 往左退一点点变成 $\alpha - \varepsilon$，只要保证 $(\alpha - \varepsilon)^2 > 2$，那么 $\alpha - \varepsilon$ 就会成为比 $\alpha$ 更小的上界，打脸“最小性”。
 >   展开：$(\alpha - \varepsilon)^2 = \alpha^2 - 2\alpha\varepsilon + \varepsilon^2 > \alpha^2 - 2\alpha\varepsilon$（因为 $\varepsilon^2 > 0$ 直接白送！），所以只要 $2\alpha \varepsilon < \alpha^2 - 2$ 就够了！
@@ -169,16 +200,32 @@ $$S = \{ r \in \mathbb{Q} : r^2 < 2 \}.$$
 >
 > **情形 1：假设 $\alpha^2 < 2$。**
 > 此时 $2 - \alpha^2 > 0$。由阿基米德性质，选取正数 $\varepsilon$ 满足
-> $$0 < \varepsilon < \min\!\left(1, \; \frac{2 - \alpha^2}{2\alpha + 1}\right).$$
+>
+> $$
+> 0 < \varepsilon < \min\!\left(1, \; \frac{2 - \alpha^2}{2\alpha + 1}\right).
+> $$
+>
 > 因为 $0 < \varepsilon < 1$，有 $\varepsilon^2 < \varepsilon$，于是：
-> $$(\alpha + \varepsilon)^2 = \alpha^2 + 2\alpha\varepsilon + \varepsilon^2 < \alpha^2 + (2\alpha + 1)\varepsilon < \alpha^2 + (2 - \alpha^2) = 2.$$
+>
+> $$
+> (\alpha + \varepsilon)^2 = \alpha^2 + 2\alpha\varepsilon + \varepsilon^2 < \alpha^2 + (2\alpha + 1)\varepsilon < \alpha^2 + (2 - \alpha^2) = 2.
+> $$
+>
 > 这说明 $\alpha + \varepsilon \in S$，与 $\alpha$ 是 $S$ 的上界矛盾！故 $\alpha^2 < 2$ 不成立。
 >
 > **情形 2：假设 $\alpha^2 > 2$。**
 > 此时 $\alpha^2 - 2 > 0$。选取正数 $\varepsilon$ 满足
-> $$0 < \varepsilon < \min\!\left(\alpha, \; \frac{\alpha^2 - 2}{2\alpha}\right).$$
+>
+> $$
+> 0 < \varepsilon < \min\!\left(\alpha, \; \frac{\alpha^2 - 2}{2\alpha}\right).
+> $$
+>
 > 则 $\alpha - \varepsilon > 0$，且：
-> $$(\alpha - \varepsilon)^2 = \alpha^2 - 2\alpha\varepsilon + \varepsilon^2 > \alpha^2 - 2\alpha\varepsilon > \alpha^2 - (\alpha^2 - 2) = 2.$$
+>
+> $$
+> (\alpha - \varepsilon)^2 = \alpha^2 - 2\alpha\varepsilon + \varepsilon^2 > \alpha^2 - 2\alpha\varepsilon > \alpha^2 - (\alpha^2 - 2) = 2.
+> $$
+>
 > 于是对任意 $x \in S$，都有 $x^2 < 2 < (\alpha - \varepsilon)^2$；由于 $x > 0$ 且 $\alpha - \varepsilon > 0$，得 $x < \alpha - \varepsilon$。这意味着 $\alpha - \varepsilon$ 是 $S$ 的一个严格小于 $\alpha$ 的上界，与 $\alpha = \sup S$ 矛盾！故 $\alpha^2 > 2$ 不成立。
 >
 > 综合情形 1 与情形 2，必有 $\alpha^2 = 2$。唯一性显然：若 $\beta > 0$ 也满足 $\beta^2 = 2$，则 $(\alpha - \beta)(\alpha + \beta) = 0$，因 $\alpha + \beta > 0$ 故 $\alpha = \beta$。 $\blacksquare$
@@ -261,7 +308,10 @@ a 和 b 之间是否已无任何 float64？ True
 
 ### B. 严格证明
 3. **（和集的上确界）** 设 $A, B \subseteq \mathbb{R}$ 是非空有上界集合，定义 Minkowski 和集 $A + B = \{ a + b : a \in A, \, b \in B \}$。证明：
-   $$\sup(A + B) = \sup A + \sup B.$$
+
+$$
+\sup(A + B) = \sup A + \sup B.
+$$
    > [!tip]- 思路提示
    > 分两步：（1）证明 $\sup A + \sup B$ 是 $A+B$ 的上界，得 $\sup(A+B) \le \sup A + \sup B$；（2）对任意 $\varepsilon > 0$，利用 $\varepsilon$-刻画在 $A$ 和 $B$ 里各找一个逼近到 $\varepsilon/2$ 以内的元素相加。
 4. **（无理数的稠密性）** 借用定理 1.3.4（有理数稠密性）和 $\sqrt{2} \notin \mathbb{Q}$，证明任意两个不同实数 $a < b$ 之间必存在一个**无理数**。

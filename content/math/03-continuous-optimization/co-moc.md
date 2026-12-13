@@ -1,5 +1,5 @@
 ---
-title: "《连续优化：从线性规划、凸分析到现代算法》全书总目录"
+title: "00 总目录（连续优化）"
 type: moc
 aliases:
   - "Continuous Optimization MOC"

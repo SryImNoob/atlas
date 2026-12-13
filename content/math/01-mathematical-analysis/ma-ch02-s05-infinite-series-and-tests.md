@@ -1,5 +1,5 @@
 ---
-title: "正项级数与敛散判别全集：从 Oresme 调和级数到 Raabe 判别法"
+title: "2.5 正项级数与敛散判别法"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -41,9 +41,17 @@ updated: 2026-12-11
 把无穷多个正数加在一起，结果到底是有限的，还是无穷大？
 
 早在微积分诞生前整整三百多年，大约公元 **1350 年**，法国巴黎大学的学者、后来出任利雪主教的**尼科尔·奥雷姆（Nicole Oresme）**，就盯上了数学史上最著名的一串分数——**调和级数（Harmonic Series）**：
-$$1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6} + \frac{1}{7} + \frac{1}{8} + \dots = \sum_{n=1}^\infty \frac{1}{n}.$$
+
+$$
+1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} + \frac{1}{6} + \frac{1}{7} + \frac{1}{8} + \dots = \sum_{n=1}^\infty \frac{1}{n}.
+$$
+
 它的每一项都在稳步缩向零（第 1000 万项只剩 $10^{-7}$！），直观上你很可能会赌它最终停在某个有限数。然而奥雷姆用了一招至今仍让数学家拍案叫绝的**2 的幂次分组法**：
-$$1 + \frac{1}{2} + \underbrace{\left(\frac{1}{3} + \frac{1}{4}\right)}_{> \frac{1}{4} + \frac{1}{4} = \frac{1}{2}} + \underbrace{\left(\frac{1}{5} + \frac{1}{6} + \frac{1}{7} + \frac{1}{8}\right)}_{> 4 \times \frac{1}{8} = \frac{1}{2}} + \underbrace{\left(\frac{1}{9} + \dots + \frac{1}{16}\right)}_{> 8 \times \frac{1}{16} = \frac{1}{2}} + \dots$$
+
+$$
+1 + \frac{1}{2} + \underbrace{\left(\frac{1}{3} + \frac{1}{4}\right)}_{> \frac{1}{4} + \frac{1}{4} = \frac{1}{2}} + \underbrace{\left(\frac{1}{5} + \frac{1}{6} + \frac{1}{7} + \frac{1}{8}\right)}_{> 4 \times \frac{1}{8} = \frac{1}{2}} + \underbrace{\left(\frac{1}{9} + \dots + \frac{1}{16}\right)}_{> 8 \times \frac{1}{16} = \frac{1}{2}} + \dots
+$$
+
 每一组括号之和都严格大于 $\frac{1}{2}$！于是只要往后加 $2^k$ 项，总和就严格超过 $1 + \frac{k}{2} \to +\infty$！调和级数竟然**发散到正无穷**！
 
 到了 18 世纪，欧拉（Leonhard Euler）以惊人的直觉用无穷级数算出了 $\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$（巴塞尔问题），但也引发了大量对发散级数（如 $1 - 1 + 1 - 1 + \dots$）的混乱争吵。直到 19 世纪 20 年代，柯西（Cauchy）和阿贝尔（Abel）痛下决心划清红线：**无穷级数根本不是字面意义上“把无穷个数同时加起来”——它严格地定义为“前 $N$ 项部分和序列 $(S_N)$ 的极限”！**
@@ -56,7 +64,11 @@ $$1 + \frac{1}{2} + \underbrace{\left(\frac{1}{3} + \frac{1}{4}\right)}_{> \frac
 
 > [!info]- 背景补给（级数基本功）：两类能直接算出精确和的“黄金基准级数”
 > 1. **几何（等比）级数（Geometric Series）**：对任意公比 $r \in \mathbb{R}$（$r \neq 1$），前 $N$ 项部分和为
->    $$S_N = \sum_{n=0}^{N-1} r^n = \frac{1 - r^N}{1 - r}.$$
+>
+> $$
+> S_N = \sum_{n=0}^{N-1} r^n = \frac{1 - r^N}{1 - r}.
+> $$
+>
 >    当 $|r| < 1$ 时 $r^N \to 0$，故级数收敛且 $\sum_{n=0}^\infty r^n = \frac{1}{1 - r}$；当 $|r| \ge 1$ 时通项 $r^n \not\to 0$，级数发散！**等比级数是比值判别法和根值判别法背后唯一的度量尺。**
 > 2. **裂项相消级数（Telescoping Series）**：例如 $\sum_{n=1}^\infty \frac{1}{n(n+1)}$，因 $\frac{1}{n(n+1)} = \frac{1}{n} - \frac{1}{n+1}$，部分和瞬间坍缩为 $S_N = 1 - \frac{1}{N+1} \to 1$！（下面证明 Raabe 判别法时，我们将再次见证裂项相消的魔法！）
 > 3. **尾部不变性与线性性**：改变级数前有限多项不影响级数敛散性（只改变和的值）；若 $\sum a_n = A$ 且 $\sum b_n = B$，则 $\sum (\alpha a_n + \beta b_n) = \alpha A + \beta B$。
@@ -69,14 +81,22 @@ $$1 + \frac{1}{2} + \underbrace{\left(\frac{1}{3} + \frac{1}{4}\right)}_{> \frac
 
 > [!note] 定义 2.5.1（无穷级数的收敛与发散 / Infinite Series）
 > 给定实数序列 $(a_n)_{n=1}^\infty$，称形式表达式 $\sum_{n=1}^\infty a_n$ 为一个**数项级数**。定义它的第 $N$ 个**部分和（Partial Sum）**为
-> $$S_N = \sum_{n=1}^N a_n = a_1 + a_2 + \dots + a_N.$$
+>
+> $$
+> S_N = \sum_{n=1}^N a_n = a_1 + a_2 + \dots + a_N.
+> $$
+>
 > 若部分和序列 $(S_N)_{N=1}^\infty$ 收敛于有限实数 $S \in \mathbb{R}$，则称级数 $\sum_{n=1}^\infty a_n$ **收敛（Converges）**，并称 $S$ 为级数的**和**，记作 $\sum_{n=1}^\infty a_n = S$；否则称级数**发散（Diverges）**。
 
 把 [[ma-ch02-s04-cauchy-sequences-and-equivalences|定理 2.4.3（柯西收敛准则）]] 直接翻译给部分和序列 $(S_N)$，立刻得到级数的内蕴判据与第一道安检门：
 
 > [!abstract] 定理 2.5.2（级数的柯西准则与通项趋零必要条件）
 > 1. **（级数柯西准则）** $\sum_{n=1}^\infty a_n$ 收敛 **当且仅当** 对任意 $\varepsilon > 0$，存在 $N \in \mathbb{N}$，使得对一切 $n > m \ge N$ 均有
->    $$\left|\sum_{k=m+1}^n a_k\right| = |S_n - S_m| < \varepsilon.$$
+>
+> $$
+> \left|\sum_{k=m+1}^n a_k\right| = |S_n - S_m| < \varepsilon.
+> $$
+>
 > 2. **（通项趋零必要条件 / $n$-th Term Test）** 若 $\sum_{n=1}^\infty a_n$ 收敛，则必有 $\lim_{n\to\infty} a_n = 0$。（逆否命题：若 $a_n \not\to 0$，则 $\sum a_n$ **必然发散**！）
 
 > [!example]- 正式证明（点击展开自测）
@@ -127,7 +147,10 @@ Oresme 用 $2^k$ 分组秒杀了调和级数；470 年后，柯西发现这招�
 
 > [!abstract] 定理 2.5.4（柯西凝聚判别法 / Cauchy Condensation Test）
 > 设 $(a_n)_{n=1}^\infty$ **单调递减且非负**（$a_1 \ge a_2 \ge a_3 \ge \dots \ge 0$）。那么原级数与其“2 进制抽样加权级数”同敛散：
-> $$\sum_{n=1}^\infty a_n \text{ 收敛} \iff \sum_{k=0}^\infty 2^k a_{2^k} \text{ 收敛}.$$
+>
+> $$
+> \sum_{n=1}^\infty a_n \text{ 收敛} \iff \sum_{k=0}^\infty 2^k a_{2^k} \text{ 收敛}.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：把第 $k$ 块打包成 $2^k$ 份！）
 > 把原级数按 $2$ 的幂次分块：第 $k$ 块包含 $2^k$ 个元素，从 $a_{2^k}$ 到 $a_{2^{k+1}-1}$。
@@ -174,7 +197,11 @@ Oresme 用 $2^k$ 分组秒杀了调和级数；470 年后，柯西发现这招�
 >    * 若 $r > 1$，则 $\sum a_n$ 发散；
 >    * 若 $r \le 1 \le R$，判别法失效。
 > 3. **（强弱层次定理）** 对一切正数序列 $(a_n)$，恒有链式不等式
->    $$\liminf_{n\to\infty} \frac{a_{n+1}}{a_n} \le \liminf_{n\to\infty} a_n^{1/n} \le \limsup_{n\to\infty} a_n^{1/n} \le \limsup_{n\to\infty} \frac{a_{n+1}}{a_n}.$$
+>
+> $$
+> \liminf_{n\to\infty} \frac{a_{n+1}}{a_n} \le \liminf_{n\to\infty} a_n^{1/n} \le \limsup_{n\to\infty} a_n^{1/n} \le \limsup_{n\to\infty} \frac{a_{n+1}}{a_n}.
+> $$
+>
 >    因此：**凡是比值判别法能判定的级数，根值判别法必能判定；但反之不成立——根值判别法严格强于比值判别法！**
 
 > [!tip] 草稿思维（Scratchwork：把 $\limsup < 1$ 夹进一条收敛等比级数里！）
@@ -195,11 +222,23 @@ Oresme 用 $2^k$ 分组秒杀了调和级数；470 年后，柯西发现这招�
 > **（3）强弱层次不等式（顺带直接推出（2）比值判别法！）**：
 > 我们证明 $\limsup a_n^{1/n} \le \limsup \frac{a_{n+1}}{a_n} = R$（左侧 $\liminf$ 不等式只需对倒数序列 $b_n = 1/a_n$ 应用右侧即得！）。
 > 若 $R = +\infty$，不等式显然成立。设 $R < +\infty$，任取实数 $\beta > R$。由 $\limsup$ 性质，存在 $N \in \mathbb{N}$ 使对一切 $k \ge N$ 有 $\frac{a_{k+1}}{a_k} < \beta$。对任意 $n > N$ 连乘：
-> $$a_n = a_N \cdot \frac{a_{N+1}}{a_N} \cdot \frac{a_{N+2}}{a_{N+1}} \cdots \frac{a_n}{a_{n-1}} < a_N \beta^{n - N} = \left(a_N \beta^{-N}\right) \beta^n.$$
+>
+> $$
+> a_n = a_N \cdot \frac{a_{N+1}}{a_N} \cdot \frac{a_{N+2}}{a_{N+1}} \cdots \frac{a_n}{a_{n-1}} < a_N \beta^{n - N} = \left(a_N \beta^{-N}\right) \beta^n.
+> $$
+>
 > 两边开 $n$ 次方：
-> $$a_n^{1/n} < \left(a_N \beta^{-N}\right)^{1/n} \cdot \beta.$$
+>
+> $$
+> a_n^{1/n} < \left(a_N \beta^{-N}\right)^{1/n} \cdot \beta.
+> $$
+>
 > 令 $n \to \infty$，注意到对任意正常数 $C = a_N \beta^{-N} > 0$ 均有 $C^{1/n} \to 1$（第 2.1 节习题 5），故
-> $$\limsup_{n\to\infty} a_n^{1/n} \le \lim_{n\to\infty} \left(a_N \beta^{-N}\right)^{1/n} \cdot \beta = \beta.$$
+>
+> $$
+> \limsup_{n\to\infty} a_n^{1/n} \le \lim_{n\to\infty} \left(a_N \beta^{-N}\right)^{1/n} \cdot \beta = \beta.
+> $$
+>
 > 由于这对**一切** $\beta > R$ 成立，令 $\beta \downarrow R$ 即得 $\limsup a_n^{1/n} \le R$。
 >
 > **（2）比值判别法立得**：
@@ -214,21 +253,36 @@ Oresme 用 $2^k$ 分组秒杀了调和级数；470 年后，柯西发现这招�
 
 > [!abstract] 定理 2.5.6（积分判别法 / Integral Test 与 Euler-Mascheroni 常数）
 > 设函数 $f: [1, +\infty) \to [0, +\infty)$ 连续且单调递减，令 $a_n = f(n)$。则对任意 $N \in \mathbb{N}$ 有面积夹逼不等式：
-> $$\int_1^{N+1} f(x)\,dx \le \sum_{n=1}^N f(n) \le f(1) + \int_1^N f(x)\,dx.$$
+>
+> $$
+> \int_1^{N+1} f(x)\,dx \le \sum_{n=1}^N f(n) \le f(1) + \int_1^N f(x)\,dx.
+> $$
+>
 > 由此可得：
 > 1. 级数 $\sum_{n=1}^\infty f(n)$ 收敛 **当且仅当** 反常积分极限 $\lim_{N\to\infty} \int_1^N f(x)\,dx < +\infty$；
 > 2. **（副产品瑰宝：Euler-Mascheroni 常数 $\gamma$）** 令 $f(x) = \frac{1}{x}$，序列 $c_N = H_N - \ln N = \sum_{n=1}^N \frac{1}{n} - \ln N$ 单调递减且有下界 $0$，从而收敛到著名的 **Euler-Mascheroni 常数**
->    $$\gamma := \lim_{N\to\infty}\left(1 + \frac{1}{2} + \dots + \frac{1}{N} - \ln N\right) \approx 0.5772156649015329\dots$$
+>
+> $$
+> \gamma := \lim_{N\to\infty}\left(1 + \frac{1}{2} + \dots + \frac{1}{N} - \ln N\right) \approx 0.5772156649015329\dots
+> $$
 
 > [!example]- 正式证明（几何面积三明治与 $\gamma$ 的存在性，点击展开自测）
 > 对每个整数区间 $[k, k+1]$（$k \ge 1$），因 $f$ 单调递减，对一切 $x \in [k, k+1]$ 有 $f(k+1) \le f(x) \le f(k)$，积分得
-> $$f(k+1) \le \int_k^{k+1} f(x)\,dx \le f(k).$$
+>
+> $$
+> f(k+1) \le \int_k^{k+1} f(x)\,dx \le f(k).
+> $$
+>
 > 将右边不等式从 $k = 1$ 累加至 $N$，得 $\int_1^{N+1} f(x)\,dx \le \sum_{k=1}^N f(k)$；将左边不等式从 $k = 1$ 累加至 $N - 1$ 并两边加 $f(1)$，得 $\sum_{k=1}^N f(k) \le f(1) + \int_1^N f(x)\,dx$。因部分和与积分均随 $N$ 单调递增，由 MCT 两者同时有界或同时趋于 $+\infty$，证毕（1）。
 >
 > 对（2），取 $f(x) = \frac{1}{x}$，则 $\int_1^N \frac{dx}{x} = \ln N$。
 > * **有下界**：由左侧不等式，$H_N \ge \int_1^{N+1} \frac{dx}{x} = \ln(N+1) > \ln N$，故 $c_N = H_N - \ln N > 0$；
 > * **单调递减**：计算差值
->   $$c_N - c_{N+1} = \ln(N+1) - \ln N - \frac{1}{N+1} = \int_N^{N+1} \frac{dx}{x} - \frac{1}{N+1} = \int_N^{N+1} \left(\frac{1}{x} - \frac{1}{N+1}\right) dx > 0!$$
+>
+> $$
+> c_N - c_{N+1} = \ln(N+1) - \ln N - \frac{1}{N+1} = \int_N^{N+1} \frac{dx}{x} - \frac{1}{N+1} = \int_N^{N+1} \left(\frac{1}{x} - \frac{1}{N+1}\right) dx > 0!
+> $$
+>
 > 由单调有界定理（定理 2.2.3），极限 $\gamma = \lim_{N\to\infty} c_N \in [0, 1]$ 存在！（有趣的是，至今数学界仍未证明 $\gamma$ 是有理数还是无理数，它是分析学最著名的未解之谜之一！） $\blacksquare$
 
 ---
@@ -243,35 +297,66 @@ Oresme 用 $2^k$ 分组秒杀了调和级数；470 年后，柯西发现这招�
 
 > [!abstract] 定理 2.5.7（Raabe 判别法 / Raabe's Test）
 > 设 $a_n > 0$，定义 **Raabe 统计量**
-> $$R_n := n \left(\frac{a_n}{a_{n+1}} - 1\right).$$
+>
+> $$
+> R_n := n \left(\frac{a_n}{a_{n+1}} - 1\right).
+> $$
+>
 > 1. 若存在常数 $r > 1$ 与 $N \in \mathbb{N}$，使得对一切 $n \ge N$ 有 $R_n \ge r$（特别地，若 $\liminf_{n\to\infty} R_n > 1$），则 $\sum_{n=1}^\infty a_n$ **收敛**；
 > 2. 若存在 $N \in \mathbb{N}$，使得对一切 $n \ge N$ 有 $R_n \le 1$（特别地，若 $\limsup_{n\to\infty} R_n < 1$），则 $\sum_{n=1}^\infty a_n$ **发散**。
 
 > [!tip] 草稿思维（Scratchwork：不借泰勒、不借对数，3 行裂项相消惊艳秒杀！）
 > 很多教材为了证 Raabe 判别法，要费劲拿 $\left(1 + \frac{1}{n}\right)^p$ 的二项式展开去硬凑比较。其实有一个**惊为天人的纯代数 3 行神证**！
 > 把条件 $n\left(\frac{a_n}{a_{n+1}} - 1\right) \ge r > 1$ 两边直接同乘 $a_{n+1}$：
-> $$n a_n - n a_{n+1} \ge r a_{n+1} \iff \mathbf{n a_n - (n+1) a_{n+1} \ge (r - 1) a_{n+1}}!!$$
+>
+> $$
+> n a_n - n a_{n+1} \ge r a_{n+1} \iff \mathbf{n a_n - (n+1) a_{n+1} \ge (r - 1) a_{n+1}}!!
+> $$
+>
 > 瞪大眼睛看左边：**$c_n - c_{n+1}$**（其中 $c_n := n a_n > 0$）！那是一个**完美的裂项相消（Telescoping）**！！
 > 把它从 $n = N$ 加到 $M - 1$，中间项全部哗啦啦消光，只剩头尾：
-> $$(r - 1)\sum_{n=N}^{M-1} a_{n+1} \le c_N - c_M < c_N = N a_N!$$
+>
+> $$
+> (r - 1)\sum_{n=N}^{M-1} a_{n+1} \le c_N - c_M < c_N = N a_N!
+> $$
+>
 > 两边除以 $r - 1 > 0$，级数的部分和直接被常数 $\frac{N a_N}{r - 1}$ 死死封顶！由 MCT 立刻收敛！
 >
 > 反过来，如果 $R_n \le 1$，把同样的不等号翻过来：$n a_n - (n+1) a_{n+1} \le 0 \iff (n+1) a_{n+1} \ge n a_n$！也就是说 $c_n = n a_n$ 单调递增，从而 $n a_n \ge N a_N > 0 \implies a_n \ge \frac{N a_N}{n}$——直接拿调和级数一顶，立刻发散！
 
 > [!example]- 正式证明（点击展开自测）
 > 记 $c_n = n a_n > 0$。注意恒等变形：
-> $$c_n - c_{n+1} = n a_n - (n+1) a_{n+1} = \left[n\left(\frac{a_n}{a_{n+1}} - 1\right) - 1\right] a_{n+1} = (R_n - 1) a_{n+1}.$$
+>
+> $$
+> c_n - c_{n+1} = n a_n - (n+1) a_{n+1} = \left[n\left(\frac{a_n}{a_{n+1}} - 1\right) - 1\right] a_{n+1} = (R_n - 1) a_{n+1}.
+> $$
 >
 > **（1）收敛情形**：若对一切 $n \ge N$ 有 $R_n \ge r > 1$，则对一切 $n \ge N$ 有
-> $$(r - 1) a_{n+1} \le (R_n - 1) a_{n+1} = c_n - c_{n+1}.$$
+>
+> $$
+> (r - 1) a_{n+1} \le (R_n - 1) a_{n+1} = c_n - c_{n+1}.
+> $$
+>
 > 对任意整数 $M > N$，将上式从 $n = N$ 累加至 $M - 1$，右边裂项相消：
-> $$(r - 1) \sum_{n=N}^{M-1} a_{n+1} \le \sum_{n=N}^{M-1} (c_n - c_{n+1}) = c_N - c_M < c_N = N a_N.$$
+>
+> $$
+> (r - 1) \sum_{n=N}^{M-1} a_{n+1} \le \sum_{n=N}^{M-1} (c_n - c_{n+1}) = c_N - c_M < c_N = N a_N.
+> $$
+>
 > 因 $r - 1 > 0$，对一切 $M > N$ 均有
-> $$\sum_{k=N+1}^M a_k < \frac{N a_N}{r - 1}.$$
+>
+> $$
+> \sum_{k=N+1}^M a_k < \frac{N a_N}{r - 1}.
+> $$
+>
 > 由此正项级数 $\sum_{k=1}^\infty a_k$ 的部分和序列有上界，由 MCT 知级数收敛！
 >
 > **（2）发散情形**：若对一切 $n \ge N$ 有 $R_n \le 1$，则 $c_n - c_{n+1} = (R_n - 1) a_{n+1} \le 0$，即对一切 $n \ge N$ 有 $c_{n+1} \ge c_n$。归纳得对一切 $n \ge N$：
-> $$n a_n = c_n \ge c_N = N a_N > 0 \implies a_n \ge \frac{N a_N}{n}.$$
+>
+> $$
+> n a_n = c_n \ge c_N = N a_N > 0 \implies a_n \ge \frac{N a_N}{n}.
+> $$
+>
 > 因为调和级数 $\sum \frac{1}{n}$ 发散，由比较判别法（定理 2.5.3）得 $\sum a_n$ 发散！ $\blacksquare$
 
 ---
@@ -399,7 +484,11 @@ float32 永久冻住的值 = 15.4036827  |  同时刻真实 H_n (float64) = 15.1
 
 ### B. 严格证明
 3. **（单调收敛正项级数的精细速度：Abel-Pringsheim 定理）** 证明：若 $a_1 \ge a_2 \ge \dots \ge 0$ 且 $\sum_{n=1}^\infty a_n$ 收敛，则不仅 $a_n \to 0$，更必然有
-   $$\lim_{n\to\infty} n a_n = 0!$$
+
+$$
+\lim_{n\to\infty} n a_n = 0!
+$$
+
    *(注：再举反例说明去掉“单调递减”后即使 $\sum a_n$ 收敛，也不必有 $n a_n \to 0$！)*
    > [!tip]- 思路提示
    > 对偶数 $2m$，利用柯西准则（定理 2.5.2）与单调性：$m a_{2m} \le a_{m+1} + a_{m+2} + \dots + a_{2m} \to 0$，于是 $2m a_{2m} \to 0$！奇数项 $a_{2m+1} \le a_{2m}$ 顺手夹逼即得！
@@ -412,7 +501,11 @@ float32 永久冻住的值 = 15.4036827  |  同时刻真实 H_n (float64) = 15.1
    > [!tip]- 思路提示
    > 按十进制位数 $k$ 分块！不含数字 `9` 的 $k$ 位数共有 $8 \times 9^{k-1}$ 个（首位 1–8，其余 $k-1$ 位 0–8），每个数都 $\ge 10^{k-1}$！于是该块之和 $\le \frac{8 \times 9^{k-1}}{10^{k-1}} = 8 \left(\frac{9}{10}\right)^{k-1}$——这是一条收敛的等比级数！
 6. **（挑战题：Raabe 判别法应用到一般超几何型级数）** 设 $a, b > 0$，利用 Raabe 判别法严格讨论级数
-   $$\sum_{n=1}^\infty \frac{a(a+1)\cdots(a+n-1)}{b(b+1)\cdots(b+n-1)}$$
+
+$$
+\sum_{n=1}^\infty \frac{a(a+1)\cdots(a+n-1)}{b(b+1)\cdots(b+n-1)}
+$$
+
    的敛散性（结论：$b - a > 1$ 收敛，$b - a \le 1$ 发散！）。
 
 ### C. 计算建模实验

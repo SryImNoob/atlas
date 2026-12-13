@@ -1,5 +1,5 @@
 ---
-title: "序列极限的 ε-N 博弈、唯一性与四则运算"
+title: "2.1 序列极限与四则运算"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -61,7 +61,11 @@ updated: 2026-12-11
 >    * **三角不等式（Triangle Inequality）**：$|x + y| \le |x| + |y|$，以及距离形式 $|x - z| \le |x - y| + |y - z|$；
 >    * **反向三角不等式（Reverse Triangle Inequality）**：$\bigl||x| - |y|\bigr| \le |x - y|$（证明：$|x| = |(x-y)+y| \le |x-y| + |y| \implies |x| - |y| \le |x-y|$，交换 $x, y$ 即得）。
 > 3. **量词否定的机械口诀**：否定一个带量词的命题时，把 $\forall$ 变 $\exists$、把 $\exists$ 变 $\forall$，再否定最里面的核心结论：
->    $$\neg\Bigl(\forall \varepsilon > 0, \; \exists N \in \mathbb{N}, \; \forall n \ge N, \; |a_n - L| < \varepsilon\Bigr) \iff \exists \varepsilon_0 > 0, \; \forall N \in \mathbb{N}, \; \exists n \ge N, \; |a_n - L| \ge \varepsilon_0.$$
+>
+> $$
+> \neg\Bigl(\forall \varepsilon > 0, \; \exists N \in \mathbb{N}, \; \forall n \ge N, \; |a_n - L| < \varepsilon\Bigr) \iff \exists \varepsilon_0 > 0, \; \forall N \in \mathbb{N}, \; \exists n \ge N, \; |a_n - L| \ge \varepsilon_0.
+> $$
+>
 > 4. **尾部不变性（Tail Invariance）**：修改、删除或增添一个序列开头的**有限多项**（哪怕是前 $10^{100}$ 项！），完全不改变该序列是否收敛，也不改变它的极限值。因为我们在选 $N$ 时，总可以顺手把 $N$ 推到那些被改动项的后面去。
 
 ---
@@ -72,9 +76,17 @@ updated: 2026-12-11
 
 > [!note] 定义 2.1.1（序列极限 / Limit of a Sequence）
 > 设 $(a_n)_{n=1}^\infty$ 是一个实数序列，$L \in \mathbb{R}$。如果对**任意**给定的正数 $\varepsilon > 0$，都**存在**一个自然数 $N \in \mathbb{N}$（通常依赖于 $\varepsilon$），使得对**所有**满足 $n \ge N$ 的自然数 $n$，都有
-> $$|a_n - L| < \varepsilon,$$
+>
+> $$
+> |a_n - L| < \varepsilon,
+> $$
+>
 > 则称序列 $(a_n)$ **收敛（Converges）**于 $L$，称 $L$ 为 $(a_n)$ 的**极限（Limit）**，记作
-> $$\lim_{n \to \infty} a_n = L \quad \text{或} \quad a_n \to L \;(n \to \infty).$$
+>
+> $$
+> \lim_{n \to \infty} a_n = L \quad \text{或} \quad a_n \to L \;(n \to \infty).
+> $$
+>
 > 如果不存在这样的实数 $L$，则称序列 $(a_n)$ **发散（Diverges）**。
 
 > [!tip] 几何与博弈双直觉：把 $\varepsilon\text{-}N$ 当成一场双人挑战赛！
@@ -101,12 +113,20 @@ updated: 2026-12-11
 **范例 A（证明收敛）**：证明 $\lim_{n\to\infty} \frac{2n+1}{n+3} = 2$。
 * **草稿反推**：计算误差 $\left|\frac{2n+1}{n+3} - 2\right| = \left|\frac{-5}{n+3}\right| = \frac{5}{n+3}$。我们需要它小于 $\varepsilon$。不必非得死抠精确的 $n > \frac{5}{\varepsilon} - 3$，直接粗放大招：$\frac{5}{n+3} < \frac{5}{n}$！只要 $\frac{5}{n} < \varepsilon$，即 $n > \frac{5}{\varepsilon}$，就稳赢。
 * **正式写法**：任取 $\varepsilon > 0$。由 [[ma-ch01-s03-completeness-and-supremum|阿基米德性质]]，存在自然数 $N > \frac{5}{\varepsilon}$。于是对任意 $n \ge N$，均有
-  $$\left|\frac{2n+1}{n+3} - 2\right| = \frac{5}{n+3} < \frac{5}{n} \le \frac{5}{N} < \varepsilon.$$
+
+$$
+\left|\frac{2n+1}{n+3} - 2\right| = \frac{5}{n+3} < \frac{5}{n} \le \frac{5}{N} < \varepsilon.
+$$
+
   故 $\lim_{n\to\infty} \frac{2n+1}{n+3} = 2$。 $\blacksquare$
 
 **范例 B（利用量词否定证明发散）**：证明 $a_n = (-1)^n$ 发散。
 * **思路**：假设它收敛到某个实数 $L$。对手只要取 $\varepsilon_0 = 1$（其实任何小于 $1$ 的正数就行，甚至 $\varepsilon_0 = 1$ 也能反证，因为相邻两项距离为 $2$！）。若对某个 $N$，所有 $n \ge N$ 都满足 $|(-1)^n - L| < 1$，那么取一个偶数 $2k \ge N$ 和奇数 $2k+1 \ge N$，由三角不等式得
-  $$2 = |1 - (-1)| = |(1 - L) + (L - (-1))| \le |1 - L| + |-1 - L| < 1 + 1 = 2,$$
+
+$$
+2 = |1 - (-1)| = |(1 - L) + (L - (-1))| \le |1 - L| + |-1 - L| < 1 + 1 = 2,
+$$
+
   荒谬！因此不存在任何实数 $L$ 是 $((-1)^n)$ 的极限。
 
 > [!warning] 新手最常踩的三个逻辑大坑
@@ -134,7 +154,11 @@ updated: 2026-12-11
 > * 由 $a_n \to L_2$，存在 $N_2 \in \mathbb{N}$ 使得对一切 $n \ge N_2$ 有 $|a_n - L_2| < \frac{d}{2}$。
 >
 > 取 $N = \max(N_1, N_2)$。对指标 $n = N$，上述两个不等式同时成立，由三角不等式：
-> $$d = |L_1 - L_2| = |(L_1 - a_N) + (a_N - L_2)| \le |a_N - L_1| + |a_N - L_2| < \frac{d}{2} + \frac{d}{2} = d.$$
+>
+> $$
+> d = |L_1 - L_2| = |(L_1 - a_N) + (a_N - L_2)| \le |a_N - L_1| + |a_N - L_2| < \frac{d}{2} + \frac{d}{2} = d.
+> $$
+>
 > 得出 $d < d$，矛盾！因此 $L_1 = L_2$。 $\blacksquare$
 
 ---
@@ -151,9 +175,17 @@ updated: 2026-12-11
 > [!example]- 正式证明（点击展开自测）
 > 设 $\lim_{n\to\infty} a_n = L$。在极限定义中取 $\varepsilon = 1$，则存在 $N \in \mathbb{N}$ 使得对一切 $n \ge N$ 有 $|a_n - L| < 1$。
 > 由反向三角不等式，对一切 $n \ge N$ 有
-> $$|a_n| \le |a_n - L| + |L| < 1 + |L|.$$
+>
+> $$
+> |a_n| \le |a_n - L| + |L| < 1 + |L|.
+> $$
+>
 > 令
-> $$M = \max\bigl\{ |a_1|, \, |a_2|, \, \dots, \, |a_{N-1}|, \, 1 + |L| \bigr\}$$
+>
+> $$
+> M = \max\bigl\{ |a_1|, \, |a_2|, \, \dots, \, |a_{N-1}|, \, 1 + |L| \bigr\}
+> $$
+>
 > （若 $N = 1$，直接取 $M = 1 + |L|$）。由于有限个实数必有最大值，$M$ 是良定义的正实数，且对一切 $n \in \mathbb{N}$ 均满足 $|a_n| \le M$。故 $(a_n)$ 有界。 $\blacksquare$
 
 ---
@@ -175,7 +207,11 @@ updated: 2026-12-11
 > **证明（1）保序性**：假设 $A > B$，令 $\varepsilon = \frac{A - B}{2} > 0$。
 > 由极限定义，存在 $N_1, N_2 \in \mathbb{N}$ 使得：$n \ge N_1 \implies a_n > A - \varepsilon = \frac{A + B}{2}$；$n \ge N_2 \implies b_n < B + \varepsilon = \frac{A + B}{2}$。
 > 取 $n = \max(N_0, N_1, N_2)$，同时得到
-> $$b_n < \frac{A + B}{2} < a_n,$$
+>
+> $$
+> b_n < \frac{A + B}{2} < a_n,
+> $$
+>
 > 与 $a_n \le b_n$ 矛盾！故必有 $A \le B$。
 >
 > **证明（2）夹逼定理**：任取 $\varepsilon > 0$。因 $a_n \to L$ 且 $b_n \to L$，存在 $N_1, N_2 \in \mathbb{N}$ 使得：
@@ -183,7 +219,11 @@ updated: 2026-12-11
 > * $n \ge N_2 \implies L - \varepsilon < b_n < L + \varepsilon$。
 >
 > 取 $N = \max(N_0, N_1, N_2)$。对任意 $n \ge N$，由夹逼关系立即有
-> $$L - \varepsilon < a_n \le c_n \le b_n < L + \varepsilon \implies |c_n - L| < \varepsilon.$$
+>
+> $$
+> L - \varepsilon < a_n \le c_n \le b_n < L + \varepsilon \implies |c_n - L| < \varepsilon.
+> $$
+>
 > 故 $\lim_{n\to\infty} c_n = L$。 $\blacksquare$
 
 ---
@@ -203,19 +243,35 @@ updated: 2026-12-11
 > **绝招一：乘积的“插项拆分 + 有界护体”**
 > 我们想控制 $|a_n b_n - AB|$，可是 $a_n$ 和 $b_n$ 同时在动！怎么把两个变化量拆开？
 > **加一项、减一项**（插入交叉项 $a_n B$）：
-> $$|a_n b_n - AB| = |a_n b_n - a_n B + a_n B - AB| \le |a_n|\,|b_n - B| + |B|\,|a_n - A|.$$
+>
+> $$
+> |a_n b_n - AB| = |a_n b_n - a_n B + a_n B - AB| \le |a_n|\,|b_n - B| + |B|\,|a_n - A|.
+> $$
+>
 > 看第二项：$|B|$ 是固定常数，只要让 $|a_n - A| < \frac{\varepsilon}{2(|B|+1)}$（分母加 $1$ 是为了防止 $B = 0$ 时除以零，这叫“防零小技巧”！），第二项就稳稳小于 $\frac{\varepsilon}{2}$。
 > 看第一项：$|a_n|$ 还在随 $n$ 变化怎么办？别忘了 **定理 2.1.5（收敛必有界）**！因为 $(a_n)$ 收敛，存在常数 $M > 0$ 使**所有** $n$ 都有 $|a_n| \le M$！于是把第一项直接放成 $M|b_n - B|$，只需让 $|b_n - B| < \frac{\varepsilon}{2M}$，第一项也稳稳小于 $\frac{\varepsilon}{2}$！两项一加：$\frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon$，完胜！
 >
 > **绝招二：商的“控制分母 / 先定 $N_1$”两段式打击**
 > 只要证明 $\frac{1}{b_n} \to \frac{1}{B}$，再套用刚证好的乘积法则 $a_n \cdot \frac{1}{b_n} \to A \cdot \frac{1}{B}$ 即可。
 > 算一下倒数误差：
-> $$\left|\frac{1}{b_n} - \frac{1}{B}\right| = \frac{|b_n - B|}{|b_n|\,|B|}.$$
+>
+> $$
+> \left|\frac{1}{b_n} - \frac{1}{B}\right| = \frac{|b_n - B|}{|b_n|\,|B|}.
+> $$
+>
 > **最险恶的陷阱在分母 $|b_n|$！** 虽然我们知道 $b_n \to B \neq 0$，但在前几项里 $b_n$ 可能极其贴近 $0$，导致 $\frac{1}{|b_n|}$ 飙升到天上去——我们必须把 $|b_n|$ 从**下方**顶住，确保它**远离零点**！
 > * **第 1 步（先定 $N_1$ 锁死分母下界）**：在 $b_n \to B$ 的定义中，先专门取一个固定的靶子 **$\varepsilon_1 = \frac{|B|}{2} > 0$**！于是存在 $N_1 \in \mathbb{N}$，使得对一切 $n \ge N_1$，有 $|b_n - B| < \frac{|B|}{2}$。用反向三角不等式：
->   $$|b_n| = |B - (B - b_n)| \ge |B| - |b_n - B| > |B| - \frac{|B|}{2} = \frac{|B|}{2} > 0!$$
+>
+> $$
+> |b_n| = |B - (B - b_n)| \ge |B| - |b_n - B| > |B| - \frac{|B|}{2} = \frac{|B|}{2} > 0!
+> $$
+>
 >   太漂亮了！从 $N_1$ 起，不仅彻底排除了 $b_n = 0$，而且把分母统一压成了常数下界 $\frac{|B|}{2}$，从而
->   $$\left|\frac{1}{b_n} - \frac{1}{B}\right| = \frac{|b_n - B|}{|b_n|\,|B|} < \frac{2}{|B|^2} |b_n - B|.$$
+>
+> $$
+> \left|\frac{1}{b_n} - \frac{1}{B}\right| = \frac{|b_n - B|}{|b_n|\,|B|} < \frac{2}{|B|^2} |b_n - B|.
+> $$
+>
 > * **第 2 步（再定 $N_2$ 压制分子）**：现在只需在 $b_n \to B$ 中取 $\varepsilon_2 = \frac{|B|^2}{2} \varepsilon$，得到阈值 $N_2$。
 > * **第 3 步（合并双门槛）**：令 $N = \max(N_1, N_2)$！当 $n \ge N$ 时，分母安全线和分子精度线**同时生效**，直接得到 $\left|\frac{1}{b_n} - \frac{1}{B}\right| < \frac{2}{|B|^2} \cdot \frac{|B|^2}{2}\varepsilon = \varepsilon$！
 
@@ -223,7 +279,10 @@ updated: 2026-12-11
 > **（1）数乘**：若 $c = 0$，则 $c a_n \equiv 0 \to 0 = cA$，显然成立。若 $c \neq 0$，任取 $\varepsilon > 0$，因 $a_n \to A$，存在 $N$ 使 $n \ge N$ 时 $|a_n - A| < \frac{\varepsilon}{|c|}$，从而 $|c a_n - cA| = |c|\,|a_n - A| < \varepsilon$。
 >
 > **（2）和差**：仅证加法（减法由加法与 $c = -1$ 数乘立得）。任取 $\varepsilon > 0$，存在 $N_1, N_2$ 使得 $n \ge N_1 \implies |a_n - A| < \frac{\varepsilon}{2}$ 且 $n \ge N_2 \implies |b_n - B| < \frac{\varepsilon}{2}$。取 $N = \max(N_1, N_2)$，对一切 $n \ge N$，由三角不等式：
-> $$|(a_n + b_n) - (A + B)| \le |a_n - A| + |b_n - B| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.$$
+>
+> $$
+> |(a_n + b_n) - (A + B)| \le |a_n - A| + |b_n - B| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.
+> $$
 >
 > **（3）乘积**：因 $(a_n)$ 收敛，由定理 2.1.5 存在常数 $M > 0$ 使得对一切 $n \in \mathbb{N}$ 有 $|a_n| \le M$。任取 $\varepsilon > 0$：
 > * 存在 $N_1 \in \mathbb{N}$ 使得对一切 $n \ge N_1$，$|b_n - B| < \frac{\varepsilon}{2M}$；
@@ -237,11 +296,19 @@ updated: 2026-12-11
 > \end{aligned}$$
 >
 > **（4）商**：先证 $\lim_{n\to\infty} \frac{1}{b_n} = \frac{1}{B}$。因 $B \neq 0$，取 $\varepsilon_1 = \frac{|B|}{2} > 0$，由 $b_n \to B$ 存在 $N_1 \in \mathbb{N}$ 使得对一切 $n \ge N_1$ 有 $|b_n - B| < \frac{|B|}{2}$。由此对一切 $n \ge N_1$ 得
-> $$|b_n| \ge |B| - |b_n - B| > |B| - \frac{|B|}{2} = \frac{|B|}{2} > 0,$$
+>
+> $$
+> |b_n| \ge |B| - |b_n - B| > |B| - \frac{|B|}{2} = \frac{|B|}{2} > 0,
+> $$
+>
 > 特别地 $b_n \neq 0$。
 > 现任取 $\varepsilon > 0$，取 $\varepsilon_2 = \frac{|B|^2}{2} \varepsilon > 0$，存在 $N_2 \in \mathbb{N}$ 使得对一切 $n \ge N_2$ 有 $|b_n - B| < \frac{|B|^2}{2}\varepsilon$。
 > 令 $N = \max(N_1, N_2)$。对一切 $n \ge N$，同时有 $|b_n| > \frac{|B|}{2}$ 和 $|b_n - B| < \frac{|B|^2}{2}\varepsilon$，故
-> $$\left|\frac{1}{b_n} - \frac{1}{B}\right| = \frac{|b_n - B|}{|b_n|\,|B|} < \frac{2}{|B|^2} |b_n - B| < \frac{2}{|B|^2} \cdot \frac{|B|^2}{2}\varepsilon = \varepsilon.$$
+>
+> $$
+> \left|\frac{1}{b_n} - \frac{1}{B}\right| = \frac{|b_n - B|}{|b_n|\,|B|} < \frac{2}{|B|^2} |b_n - B| < \frac{2}{|B|^2} \cdot \frac{|B|^2}{2}\varepsilon = \varepsilon.
+> $$
+>
 > 从而 $\frac{1}{b_n} \to \frac{1}{B}$。最后结合（3）乘积法则，从第 $N_1$ 项起 $\frac{a_n}{b_n} = a_n \cdot \frac{1}{b_n} \to A \cdot \frac{1}{B} = \frac{A}{B}$。 $\blacksquare$
 
 ---
@@ -365,7 +432,10 @@ eps =  0.01  ->  精确最小 N(eps) =  10926  |  理论放缩上界 N_bound =  
 
 ### B. 严格证明
 3. **（直接 $\varepsilon\text{-}N$ 博弈训练）** 不使用四则运算法则，直接根据定义 2.1.1 证明：
-   $$\lim_{n\to\infty} \frac{3n^2 - 1}{2n^2 + n + 5} = \frac{3}{2}.$$
+
+$$
+\lim_{n\to\infty} \frac{3n^2 - 1}{2n^2 + n + 5} = \frac{3}{2}.
+$$
    > [!tip]- 思路提示
    > 通分得误差 $\frac{|3n + 17|}{2(2n^2 + n + 5)}$。放缩分子：$3n + 17 \le 20n$（对一切 $n \ge 1$）；放缩分母：$2(2n^2 + n + 5) > 4n^2$。两者一除立刻变成 $\frac{5}{n}$！
 4. **（平方根与绝对值的极限）**
@@ -374,18 +444,29 @@ eps =  0.01  ->  精确最小 N(eps) =  10926  |  理论放缩上界 N_bound =  
    > [!tip]- 思路提示
    > (a) 直接用反向三角不等式 $||a_n| - |L|| \le |a_n - L|$。(b) 分两种情形讨论：当 $L = 0$ 时直接令 $|a_n| < \varepsilon^2$；当 $L > 0$ 时利用分子有理化 $|\sqrt{a_n} - \sqrt{L}| = \frac{|a_n - L|}{\sqrt{a_n} + \sqrt{L}} \le \frac{|a_n - L|}{\sqrt{L}}$！
 5. **（经典夹逼 + 二项式放缩）** 利用夹逼定理证明对任意常数 $p > 0$：
-   $$\lim_{n\to\infty} n^{1/n} = 1 \qquad \text{与} \qquad \lim_{n\to\infty} p^{1/n} = 1.$$
+
+$$
+\lim_{n\to\infty} n^{1/n} = 1 \qquad \text{与} \qquad \lim_{n\to\infty} p^{1/n} = 1.
+$$
    > [!tip]- 思路提示
    > 对 $n^{1/n}$，令 $x_n = n^{1/n} - 1 \ge 0$，则 $n = (1 + x_n)^n \ge 1 + \binom{n}{2} x_n^2 = 1 + \frac{n(n-1)}{2} x_n^2$（$n \ge 2$），立刻解出 $0 \le x_n \le \sqrt{\frac{2}{n}}$，再夹逼！
 6. **（Cesàro 算术平均定理）** 证明：若 $\lim_{n\to\infty} a_n = L$，则它的前 $n$ 项算术平均序列也收敛到同一极限：
-   $$\lim_{n\to\infty} \frac{a_1 + a_2 + \dots + a_n}{n} = L.$$
+
+$$
+\lim_{n\to\infty} \frac{a_1 + a_2 + \dots + a_n}{n} = L.
+$$
+
    再举出一个反例说明逆命题不成立（即算术平均收敛但原序列发散）。
    > [!tip]- 思路提示
    > 先减去 $L$ 化归到 $L = 0$ 的情形。任取 $\varepsilon > 0$，先找 $N_1$ 使 $k > N_1$ 时 $|a_k| < \varepsilon/2$；把前 $n$ 项和拆成“固定的前 $N_1$ 项和（分子是常数，除以 $n$ 趋于 $0$！）”加上“后面的 $n - N_1$ 项（每项小于 $\varepsilon/2$，平均后必小于 $\varepsilon/2$！）”。逆命题反例：$a_n = (-1)^n$。
 
 ### C. 计算建模实验
 7. **（延迟爆发陷阱实验）** 在 Python 中构造一个“伪装收敛”的序列
-   $$c_n = \frac{1}{n} + 100 \cdot \exp\!\bigl(-0.0002\,(n - 5000)^2\bigr).$$
+
+$$
+c_n = \frac{1}{n} + 100 \cdot \exp\!\bigl(-0.0002\,(n - 5000)^2\bigr).
+$$
+
    * (a) 证明在数学上 $\lim_{n\to\infty} c_n = 0$；
    * (b) 如果你只观察前 $n = 1, \dots, 3000$ 项，猜猜程序会误以为 $N(0.01)$ 是多少？而实际的精确 $N(0.01)$ 又是多少？这说明为什么“看有限步数值曲线”永远不能替代严密的数学证明！
 

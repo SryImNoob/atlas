@@ -1,5 +1,5 @@
 ---
-title: "概率论与随机过程（预留命名空间）"
+title: "🎲 05 概率论（预留）"
 description: "Atlas 第五支柱预留命名空间（pr-）与核心跨书锚点表"
 tags:
   - math/probability

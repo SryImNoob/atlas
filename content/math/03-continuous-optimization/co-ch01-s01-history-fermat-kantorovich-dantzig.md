@@ -1,5 +1,5 @@
 ---
-title: "优化的诞生：从费马极值、康托罗维奇胶合板厂到丹齐格的空军排程"
+title: "1.1 优化的诞生与历史脉络"
 book: continuous-optimization
 part: "Part I"
 chapter: "01"
@@ -78,7 +78,11 @@ updated: 2026-12-11
 > 2. **下确界 $\inf$ vs 最小值 $\min$**：集合 $S \subseteq \mathbb{R}$ 只要非空且有下界，就必定存在唯一最大下界 $\inf S$（见 [[ma-ch01-s03-completeness-and-supremum|《数学分析》第 1.3 节：实数完备性]]），但 $\inf S$ **不一定属于 $S$**！只有当存在某个 $x^* \in \mathcal{F}$ 使 $f(x^*) = \inf_{x \in \mathcal{F}} f(x)$ 时，我们才说最小值（$\min$）**可达（attained）**。
 > 3. **紧集（Compact Set）**：在有限维空间 $\mathbb{R}^n$ 中，由 Heine-Borel 定理，集合 $\mathcal{F}$ 是紧集 $\iff$ $\mathcal{F}$ 既是**闭集**（包含自身所有极限点/边界点）又是**有界集**（能装进某个有限大球里）。
 > 4. **最大化与最小化互换**：对任意函数 $f$ 与可行域 $\mathcal{F}$，恒有
->    $$\max_{x \in \mathcal{F}} f(x) = -\min_{x \in \mathcal{F}} \bigl(-f(x)\bigr),$$
+>
+> $$
+> \max_{x \in \mathcal{F}} f(x) = -\min_{x \in \mathcal{F}} \bigl(-f(x)\bigr),
+> $$
+>
 >    且两者取到最优的**决策变量集合完全相同**。因此优化理论通常只需针对“最小化问题”建立定理，最大化问题自动成立。
 
 ---
@@ -97,11 +101,18 @@ $$\begin{aligned}
 2. **目标函数（Objective Function）** $f: \mathbb{R}^n \to \mathbb{R}$：衡量方案优劣的标尺（成本、误差、能耗、负利润等）。
 3. **约束条件（Constraints）** $g_i(x) \le 0$（不等式约束）与 $h_k(x) = 0$（等式约束）：物理定律、资源上限、守恒关系或业务底线。
 4. **可行域（Feasible Region / Feasible Set）**：满足所有约束条件的决策向量全体，记为
-   $$\mathcal{F} = \bigl\{x \in \mathbb{R}^n : g_i(x) \le 0 \; (\forall i), \; h_k(x) = 0 \; (\forall k)\bigr\}.$$
+
+$$
+\mathcal{F} = \bigl\{x \in \mathbb{R}^n : g_i(x) \le 0 \; (\forall i), \; h_k(x) = 0 \; (\forall k)\bigr\}.
+$$
+
    任意 $x \in \mathcal{F}$ 称为一个**可行解（Feasible Solution）**。
 
 整个优化问题的**最优值（Optimal Value）**记为：
-$$p^* = \inf_{x \in \mathcal{F}} f(x).$$
+
+$$
+p^* = \inf_{x \in \mathcal{F}} f(x).
+$$
 
 ### 3.2 优化问题的四种可能结局（以及 LP 的三态律）
 千万别一上来就默认“每个优化问题都有最优解”！根据可行域与目标函数的形态，一个一般优化问题可能落入以下 **4 种状态**：
@@ -152,7 +163,11 @@ $$p^* = \inf_{x \in \mathcal{F}} f(x).$$
 > 2. 因为 $\mathcal{F}$ 有界，由 Bolzano-Weierstrass 定理，序列 $\{x^{(k)}\}$ 必存在一个收敛子列 $\{x^{(k_j)}\}_{j=1}^\infty$，设其极限为 $x^*$。
 > 3. 因为 $\mathcal{F}$ 是闭集且所有 $x^{(k_j)} \in \mathcal{F}$，极限点必然仍在可行域内：$x^* \in \mathcal{F}$。
 > 4. 最后由 $f$ 在 $x^*$ 处的连续性，有
->    $$f(x^*) = \lim_{j \to \infty} f(x^{(k_j)}) = p^*.$$
+>
+> $$
+> f(x^*) = \lim_{j \to \infty} f(x^{(k_j)}) = p^*.
+> $$
+>
 > 这既排除了 $p^* = -\infty$（因为 $f(x^*) \in \mathbb{R}$ 有限），又直接证明了 $x^* \in \mathcal{F}$ 是全局极小值点。 $\blacksquare$
 
 ---
@@ -163,7 +178,11 @@ $$p^* = \inf_{x \in \mathcal{F}} f(x).$$
 
 * **凸集（Convex Set）**：集合 $\mathcal{F} \subseteq \mathbb{R}^n$ 中任意两点 $x, y \in \mathcal{F}$ 的连线段全落在 $\mathcal{F}$ 内，即对任意 $\theta \in [0, 1]$，有 $(1-\theta)x + \theta y \in \mathcal{F}$。
 * **凸函数（Convex Function）**：函数 $f: \mathcal{F} \to \mathbb{R}$（$\mathcal{F}$ 为凸集）满足“割线永远在图像上方”，即对任意 $x, y \in \mathcal{F}$ 与 $\theta \in [0, 1]$，有
-  $$f\bigl((1-\theta)x + \theta y\bigr) \le (1-\theta) f(x) + \theta f(y).$$
+
+$$
+f\bigl((1-\theta)x + \theta y\bigr) \le (1-\theta) f(x) + \theta f(y).
+$$
+
   *(注：任意线性函数 $c^T x$ 满足上式取等号，任意线性不等式组 $Ax \le b$ 围出的多面体都是凸集，所以**所有线性规划都是凸优化的特例**！)*
 
 > [!abstract] 定理 1.1.2（凸优化的局部即全局定理）
@@ -181,11 +200,19 @@ $$p^* = \inf_{x \in \mathcal{F}} f(x).$$
 >
 > 假设 $x^*$ 不是全局极小值点，则存在某个 $y \in \mathcal{F}$ 满足 $f(y) < f(x^*)$（从而必有 $y \ne x^*$，即 $\|y - x^*\|_2 > 0$）。
 > 选取实数 $\theta \in (0, 1)$ 满足 $\theta < \dfrac{\varepsilon}{\|y - x^*\|_2}$，并构造凸组合点：
-> $$x_\theta = (1 - \theta) x^* + \theta y.$$
+>
+> $$
+> x_\theta = (1 - \theta) x^* + \theta y.
+> $$
+>
 > 1. **可行性**：因为 $x^*, y \in \mathcal{F}$ 且 $\mathcal{F}$ 为凸集，故 $x_\theta \in \mathcal{F}$。
 > 2. **邻域性**：$\|x_\theta - x^*\|_2 = \|\theta(y - x^*)\|_2 = \theta \|y - x^*\|_2 < \varepsilon$，故 $x_\theta \in B(x^*, \varepsilon)$。
 > 3. **严格下降**：由 $f$ 的凸性与 $\theta > 0, \; f(y) < f(x^*)$，得
->    $$f(x_\theta) \le (1 - \theta) f(x^*) + \theta f(y) < (1 - \theta) f(x^*) + \theta f(x^*) = f(x^*).$$
+>
+> $$
+> f(x_\theta) \le (1 - \theta) f(x^*) + \theta f(y) < (1 - \theta) f(x^*) + \theta f(x^*) = f(x^*).
+> $$
+>
 > 这与 $x^*$ 是半径 $\varepsilon$ 内的局部极小值点矛盾！因此 $x^*$ 必为全局极小值点。 $\blacksquare$
 
 正是这短短五行证明，撑起了 Rockafellar 的名言：只要一个问题是凸的，任何局部优化算法一旦停在局部最优，你就拿到了**宇宙级的全局最优保证**！
@@ -300,7 +327,11 @@ plt.tight_layout(); plt.show()
 
 ### B. 严格证明
 4. **（凸优化的最优解集合必为凸集）** 延续定理 1.1.2 的假设：设 $\mathcal{F} \subseteq \mathbb{R}^n$ 为凸集，$f: \mathcal{F} \to \mathbb{R}$ 为凸函数。记全局最优解集合为
-   $$\mathcal{X}^* = \bigl\{x \in \mathcal{F} : f(x) = p^*\bigr\}.$$
+
+$$
+\mathcal{X}^* = \bigl\{x \in \mathcal{F} : f(x) = p^*\bigr\}.
+$$
+
    证明：$\mathcal{X}^*$ 必定是一个**凸集**。（特别地，如果一个线性规划有两个不同的最优解 $x^{(1)}$ 和 $x^{(2)}$，那么它们连线上的**无穷多个点**全都是最优解！）
 5. **（严格凸函数的最优解唯一性）** 如果把凸函数定义中的不等号加强为严格不等号：对所有 $x \ne y$ 及 $\theta \in (0, 1)$ 均有 $f((1-\theta)x + \theta y) < (1-\theta)f(x) + \theta f(y)$（称为**严格凸函数**），证明：此时全局最优解如果存在，必**唯一**。
 6. **（可行解不满足紧性时的反例构造）** 在一维非凸优化 $\min_{x \in \mathbb{R}} (x^4 - 3x^2 + 0.5x)$ 中，画出函数草图并找出所有局部极小值点与全局极小值点，说明为何从不同初值出发的局部下降算法会收敛到截然不同的结果。

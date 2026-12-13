@@ -1,5 +1,5 @@
 ---
-title: "《数学分析：严谨、历史与计算》全书总目录"
+title: "00 总目录（数学分析）"
 type: moc
 aliases:
   - "Mathematical Analysis MOC"

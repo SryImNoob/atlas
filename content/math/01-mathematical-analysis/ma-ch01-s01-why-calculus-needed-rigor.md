@@ -1,5 +1,5 @@
 ---
-title: "为什么微积分需要严密化：从幽灵无穷小到分析算术化"
+title: "1.1 微积分严密化危机"
 book: mathematical-analysis
 part: "Part I"
 chapter: "01"
@@ -50,7 +50,11 @@ updated: 2026-12-10
 ### 1.2 牛顿、莱布尼茨与贝克莱主教的“幽灵”
 
 17 世纪末，**牛顿（Isaac Newton）**与**莱布尼茨（Gottfried Wilhelm Leibniz）**挣脱了古希腊的束缚，发明了威力惊人的微积分。以求 $y = x^2$ 的导数为例，当时的标准算术步骤是这样的：给 $x$ 一个“无穷小增量” $o$（或 $dx$），计算差商：
-$$\frac{(x + o)^2 - x^2}{o} = \frac{2xo + o^2}{o} = 2x + o,$$
+
+$$
+\frac{(x + o)^2 - x^2}{o} = \frac{2xo + o^2}{o} = 2x + o,
+$$
+
 接着大手一挥：“因为 $o$ 是无穷小，直接把它扔掉（令 $o = 0$），得到导数 $2x$！”
 
 1734 年，爱尔兰哲学家兼主教**乔治·贝克莱（George Berkeley）**发表小册子《分析学家》，给微积分致命一击：
@@ -63,7 +67,11 @@ $$\frac{(x + o)^2 - x^2}{o} = \frac{2xo + o^2}{o} = 2x + o,$$
 整个 18 世纪是微积分的“狂飙突进时代”。大数学家**欧拉（Leonhard Euler）**凭借近乎神性的直觉，像摆弄有限多项式一样大胆地对无穷级数逐项加减、求导、代入端点，取得了无数奇迹般的发现。但只要直觉稍微越过雷池，矛盾立刻爆发。
 
 最著名的例子是意大利修道士 Guido Grandi 在 1703 年研究的 **Grandi 级数**：
-$$S = 1 - 1 + 1 - 1 + 1 - 1 + \cdots$$
+
+$$
+S = 1 - 1 + 1 - 1 + 1 - 1 + \cdots
+$$
+
 如果沿用有限加法的结合律，立刻会出现荒谬的三重人格：
 * 两两前括：$S = (1 - 1) + (1 - 1) + (1 - 1) + \cdots = 0 + 0 + 0 + \cdots = 0$；
 * 留头后括：$S = 1 + (-1 + 1) + (-1 + 1) + \cdots = 1 + 0 + 0 + \cdots = 1$；
@@ -74,7 +82,10 @@ $0 = 1 = \frac{1}{2}$！甚至有人把 $0 + 0 + \cdots = \frac{1}{2}$ 当作“
 ### 1.4 1807 年傅里叶危机与 19 世纪“分析的算术化”
 
 真正把危机推向高潮的，是 1807 年法国工程师兼数学家**约瑟夫·傅里叶（Joseph Fourier）**提交给巴黎科学院的《热的分析理论》。为了求解金属棒的**热传导方程**，傅里叶宣称：即使是带有尖角甚至**断崖式间断跳跃**的方波函数，也可以写成无穷多个光滑正弦波的线性叠加（参见 [[ma-ch09-s01-heat-equation-and-fourier-crisis|第 9.1 节：傅里叶危机]]）：
-$$f(x) = \frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \frac{\sin 7x}{7} + \cdots\right).$$
+
+$$
+f(x) = \frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \frac{\sin 7x}{7} + \cdots\right).
+$$
 
 这在当时引起了拉格朗日（Lagrange）等权威的激烈反对：*每个 $\sin(kx)$ 都无限光滑且连续，无穷多个连续函数加起来，怎么可能在 $x = 0, \pm\pi$ 处凭空劈出一道悬崖？*
 
@@ -100,7 +111,11 @@ $$f(x) = \frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \fr
 >    * 后面你会震撼地发现：柯西在 1821 年犯的历史性错误，以及整个第 7 章“逐点收敛 vs 一致收敛”的全部奥秘，**归根结底就是把 $\forall x \, \exists N$ 和 $\exists N \, \forall x$ 的顺序写反了！**
 > 3. **量化命题的否定规则（反证法与构造反例的引擎）**：
 >    把否定号 $\neg$ 推进括号时，$\forall$ 与 $\exists$ 互换，末尾结论取反：
->    $$\neg\bigl(\forall x, \, P(x)\bigr) \iff \exists x, \, \neg P(x), \qquad \neg\bigl(\exists x, \, P(x)\bigr) \iff \forall x, \, \neg P(x).$$
+>
+> $$
+> \neg\bigl(\forall x, \, P(x)\bigr) \iff \exists x, \, \neg P(x), \qquad \neg\bigl(\exists x, \, P(x)\bigr) \iff \forall x, \, \neg P(x).
+> $$
+>
 >    因此，要**推翻**一个形如“对所有 $x$ 都成立”的直觉猜想，你不需要长篇大论，只需要精准构造出**一个反例（Counterexample）**即可一剑封喉！
 
 ---
@@ -111,12 +126,20 @@ $$f(x) = \frac{4}{\pi}\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \fr
 
 > [!note] 定义 1.1.1（级数的部分和与收敛的初步定义 / Partial Sums of a Series）
 > 给定一个无穷实数列 $a_1, a_2, a_3, \dots$，我们把前 $N$ 项的**有限和**
-> $$S_N = \sum_{n=1}^{N} a_n = a_1 + a_2 + \cdots + a_N$$
+>
+> $$
+> S_N = \sum_{n=1}^{N} a_n = a_1 + a_2 + \cdots + a_N
+> $$
+>
 > 称为无穷级数 $\sum_{n=1}^{\infty} a_n$ 的**第 $N$ 个部分和（$N$-th Partial Sum）**。
 > 当且仅当部分和序列 $(S_N)_{N=1}^{\infty}$ 随着 $N \to \infty$ 收敛到某个确定的有限实数 $S$ 时，我们才称该无穷级数**收敛（Converges）**于 $S$，记作 $\sum_{n=1}^{\infty} a_n = S$；否则称该级数**发散（Diverges）**。
 
 看看这条定义如何秒杀 Grandi 级数 $1 - 1 + 1 - 1 + \cdots$：它的部分和序列是
-$$S_1 = 1, \quad S_2 = 0, \quad S_3 = 1, \quad S_4 = 0, \quad \dots$$
+
+$$
+S_1 = 1, \quad S_2 = 0, \quad S_3 = 1, \quad S_4 = 0, \quad \dots
+$$
+
 这个序列在 $0$ 和 $1$ 之间永不停歇地来回跳跃，根本不趋近于任何单一实数！因此，在标准收敛意义下，Grandi 级数是**发散的**——给它随便加括号写出的“$0$”或“$1$”只是在抽取奇数项或偶数项子列，没有任何合法性。
 
 > [!note] 定义 1.1.2（函数列的逐点极限 / Pointwise Limit of Functions）
@@ -141,14 +164,22 @@ $$S_1 = 1, \quad S_2 = 0, \quad S_3 = 1, \quad S_4 = 0, \quad \dots$$
 
 > [!abstract] 反例定理 1.1.3（逐点极限破坏连续性）
 > 对每个正整数 $n \in \mathbb{N}$，定义在闭区间 $[0, 1]$ 上的多项式函数 $f_n(x) = x^n$ 都是处处连续（乃至无穷次可微）的。然而，它在 $[0, 1]$ 上的逐点极限为
-> $$f(x) = \lim_{n \to \infty} x^n = \begin{cases} 0, & 0 \le x < 1, \\ 1, & x = 1, \end{cases}$$
+>
+> $$
+> f(x) = \lim_{n \to \infty} x^n = \begin{cases} 0, & 0 \le x < 1, \\ 1, & x = 1, \end{cases}
+> $$
+>
 > 该极限函数在 $x = 1$ 处存在高度为 $1$ 的跳跃间断，**不再连续**。
 
 > [!tip] 草稿思维（Scratchwork）
 > 1. 当 $x = 0$ 时，$0^n = 0 \to 0$；当 $x = 1$ 时，$1^n = 1 \to 1$。这两点显然。
 > 2. 当 $0 < x < 1$ 时，直觉告诉我们“一个小于 $1$ 的正数连乘越乘越小，趋于 $0$”。但在第 1.1 节我们还没严格定义对数函数 $\ln x$，**如何只用初等代数严格证明 $x^n \to 0$？**
 > 3. **分析学经典技巧（伯努利不等式 / Bernoulli's Inequality）**：把 $x \in (0, 1)$ 翻个个儿，令 $\frac{1}{x} = 1 + h$，这里 $h = \frac{1}{x} - 1 > 0$！由二项式展开（或数学归纳法），$(1 + h)^n \ge 1 + nh > nh$。两边取倒数立刻得到
->    $$0 < x^n = \frac{1}{(1 + h)^n} < \frac{1}{nh}.$$
+>
+> $$
+> 0 < x^n = \frac{1}{(1 + h)^n} < \frac{1}{nh}.
+> $$
+>
 >    只要 $n$ 充分大，$\frac{1}{nh}$ 就能压到任意小的正数 $\varepsilon$ 以下！
 > 4. **深层反思（为什么在 $x=1$ 附近断开了？）**：如果想让 $x^n < 0.01$，当 $x = 0.5$ 时 $n = 7$ 就够了；当 $x = 0.99$ 时需要 $n = 459$；当 $x = 0.9999$ 时需要 $n = 46050$！随着 $x$ 逼近 $1$，所需的步数 $N$ 逃向了无穷大——不存在一个对全体 $x \in [0, 1)$ **统一有效**的 $N$。这正是第 7 章 [[ma-ch07-s01-pointwise-vs-uniform-convergence|一致收敛]] 诞生的起点！
 
@@ -161,7 +192,11 @@ $$S_1 = 1, \quad S_2 = 0, \quad S_3 = 1, \quad S_4 = 0, \quad \dots$$
 >   * 若对 $n$ 成立，则 $(1 + h)^{n+1} = (1 + h)^n(1 + h) \ge (1 + nh)(1 + h) = 1 + (n+1)h + nh^2 \ge 1 + (n+1)h$。
 >
 >   因此对一切 $n \in \mathbb{N}$，有
->   $$0 < x^n = \frac{1}{(1 + h)^n} \le \frac{1}{1 + nh} < \frac{1}{nh}.$$
+>
+> $$
+> 0 < x^n = \frac{1}{(1 + h)^n} \le \frac{1}{1 + nh} < \frac{1}{nh}.
+> $$
+>
 >   对任意给定的精度 $\varepsilon > 0$，取正整数 $N > \frac{1}{\varepsilon h}$，则只要 $n \ge N$，便有 $|x^n - 0| = x^n < \frac{1}{Nh} < \varepsilon$。故 $\lim_{n \to \infty} x^n = 0$。
 >
 > 最后验证 $f$ 在 $x = 1$ 处不连续：在 $x = 1$ 的任意左邻域 $(1 - \delta, 1)$ 内，恒有 $f(x) = 0$，于是 $|f(x) - f(1)| = |0 - 1| = 1$，不可能小于 $\frac{1}{2}$。因此 $f$ 在 $x = 1$ 处间断。 $\blacksquare$
@@ -173,14 +208,25 @@ $$S_1 = 1, \quad S_2 = 0, \quad S_3 = 1, \quad S_4 = 0, \quad \dots$$
 小学生都知道 $a + b = b + a$。那么把一个**收敛**的无穷级数里的项**不增不减、一个不漏**地重新排列顺序再相加，它的总和难道不应该保持不变吗？
 
 1837 年，狄利克雷给出了令整个数学界下巴掉地的反例！考虑**交错调和级数（Alternating Harmonic Series）**：
-$$S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + \frac{1}{7} - \frac{1}{8} + \cdots$$
+
+$$
+S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + \frac{1}{7} - \frac{1}{8} + \cdots
+$$
+
 我们在第 2 章会严格证明该级数收敛于一个确定的正实数 $S$（实际上 $S = \ln 2 \approx 0.693147$，且从 $S_2 = \frac{1}{2}$ 起易见 $S > \frac{1}{2}$）。
 
 > [!abstract] 反例定理 1.1.4（交错调和级数重排改写其和）
 > 设交错调和级数的部分和 $S_N = \sum_{n=1}^{N} \frac{(-1)^{n-1}}{n}$ 收敛于实数 $S > 0$。现在保持全部项**不重不漏**，仅将其重新排列为“每取 **1 个正项**，紧跟 **2 个负项**”的新级数：
-> $$1 - \frac{1}{2} - \frac{1}{4} + \frac{1}{3} - \frac{1}{6} - \frac{1}{8} + \frac{1}{5} - \frac{1}{10} - \frac{1}{12} + \cdots$$
+>
+> $$
+> 1 - \frac{1}{2} - \frac{1}{4} + \frac{1}{3} - \frac{1}{6} - \frac{1}{8} + \frac{1}{5} - \frac{1}{10} - \frac{1}{12} + \cdots
+> $$
+>
 > 记重排后的第 $m$ 个部分和为 $T_m$。那么重排级数依然收敛，但它的和竟然严格等于**原级数的一半**：
-> $$\lim_{m \to \infty} T_m = \frac{1}{2} S \neq S.$$
+>
+> $$
+> \lim_{m \to \infty} T_m = \frac{1}{2} S \neq S.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：不依赖微积分，纯靠初等代数拆解魔术！）
 > 仔细盯住重排后每 3 项组成的一组：
@@ -189,9 +235,17 @@ $$S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + 
 > * 第 $k$ 组：$\left(\frac{1}{2k-1} - \frac{1}{2(2k-1)} - \frac{1}{4k}\right)$。
 >
 > 把前两项通分合并：$\frac{1}{2k-1} - \frac{1}{2(2k-1)} = \frac{1}{2(2k-1)}$！再连上第三项 $-\frac{1}{4k} = -\frac{1}{2(2k)}$，第 $k$ 组的和竟然**逐组精确等于**：
-> $$\frac{1}{2}\left(\frac{1}{2k-1} - \frac{1}{2k}\right)！$$
+>
+> $$
+> \frac{1}{2}\left(\frac{1}{2k-1} - \frac{1}{2k}\right)\text{!}
+> $$
+>
 > 把前 $K$ 组加在一起，得到的 $T_{3K}$ 竟然不多不少，正好等于原级数前 $2K$ 项部分和的一半：
-> $$T_{3K} = \frac{1}{2} S_{2K}！$$
+>
+> $$
+> T_{3K} = \frac{1}{2} S_{2K}\text{!}
+> $$
+>
 > 唯一剩下的小尾巴是：我们不能只看 $3K$ 项（子列），还必须确认中间的 $T_{3K+1}$ 和 $T_{3K+2}$ 也收敛到同一个数 $\frac{1}{2}S$。检查一下它们与 $T_{3K}$ 的差，顶多只多加了一两项形如 $\frac{1}{2K+1}$ 的尾巴，而尾巴显然趋于 $0$！魔术彻底破案！
 
 > [!example]- 正式证明（点击展开自测）
@@ -200,15 +254,31 @@ $$S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + 
 > * 原级数的负项为 $-\frac{1}{2m}$（$m = 1, 2, \dots$），其中分母为“$2 \times \text{奇数}$”的项 $-\frac{1}{2(2k-1)}$ 依次出现在第 $3k-1$ 位，分母为“$4$ 的倍数”的项 $-\frac{1}{4k}$ 依次出现在第 $3k$ 位。因为任意正偶数 $2m$ 要么是 $4k-2$（$m$ 为奇数），要么是 $4k$（$m$ 为偶数），两者互斥且覆盖全部正偶数，故所有项恰好出现一次。
 >
 > 其次计算第 $3K$ 个部分和 $T_{3K}$（前 $K$ 组之和）：对每个 $k \ge 1$，有初等恒等式
-> $$\frac{1}{2k-1} - \frac{1}{4k-2} - \frac{1}{4k} = \frac{2 - 1}{4k-2} - \frac{1}{4k} = \frac{1}{2}\left(\frac{1}{2k-1} - \frac{1}{2k}\right).$$
+>
+> $$
+> \frac{1}{2k-1} - \frac{1}{4k-2} - \frac{1}{4k} = \frac{2 - 1}{4k-2} - \frac{1}{4k} = \frac{1}{2}\left(\frac{1}{2k-1} - \frac{1}{2k}\right).
+> $$
+>
 > 对 $k = 1, 2, \dots, K$ 求和，立得：
-> $$T_{3K} = \sum_{k=1}^{K} \left(\frac{1}{2k-1} - \frac{1}{4k-2} - \frac{1}{4k}\right) = \frac{1}{2}\sum_{k=1}^{K} \left(\frac{1}{2k-1} - \frac{1}{2k}\right) = \frac{1}{2} S_{2K}.$$
+>
+> $$
+> T_{3K} = \sum_{k=1}^{K} \left(\frac{1}{2k-1} - \frac{1}{4k-2} - \frac{1}{4k}\right) = \frac{1}{2}\sum_{k=1}^{K} \left(\frac{1}{2k-1} - \frac{1}{2k}\right) = \frac{1}{2} S_{2K}.
+> $$
+>
 > 因为 $\lim_{N \to \infty} S_N = S$，其偶数子列也满足 $\lim_{K \to \infty} S_{2K} = S$，于是 $\lim_{K \to \infty} T_{3K} = \frac{1}{2} S$。
 >
 > 最后考察非 $3$ 的倍数索引：
-> $$T_{3K+1} = T_{3K} + \frac{1}{2K+1}, \qquad T_{3K+2} = T_{3K} + \frac{1}{2K+1} - \frac{1}{4K+2} = T_{3K} + \frac{1}{4K+2}.$$
+>
+> $$
+> T_{3K+1} = T_{3K} + \frac{1}{2K+1}, \qquad T_{3K+2} = T_{3K} + \frac{1}{2K+1} - \frac{1}{4K+2} = T_{3K} + \frac{1}{4K+2}.
+> $$
+>
 > 随着 $K \to \infty$，尾部增量 $\frac{1}{2K+1}$ 与 $\frac{1}{4K+2}$ 均趋近于 $0$，故对所有自然数 $m$，恒有
-> $$\lim_{m \to \infty} T_m = \frac{1}{2} S.$$
+>
+> $$
+> \lim_{m \to \infty} T_m = \frac{1}{2} S.
+> $$
+>
 > 又因为 $S_2 = 1 - \frac{1}{2} = \frac{1}{2}$ 且后续每两项之和 $\left(\frac{1}{2k-1} - \frac{1}{2k}\right) > 0$，故 $S > \frac{1}{2} > 0$，从而 $\frac{1}{2}S \neq S$。 $\blacksquare$
 
 > [!warning] 更疯狂的预告（Riemann 重排定理）
@@ -222,21 +292,37 @@ $$S = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \frac{1}{5} - \frac{1}{6} + 
 
 > [!abstract] 数值分析命题 1.1.5（灾难性抵消 / Catastrophic Cancellation）
 > 对任意正实数 $x > 0$，以下两个解析表达式在实数 $\mathbb{R}$ 上严格相等：
-> $$f(x) = \sqrt{x^2 + 1} - x, \qquad g(x) = \frac{1}{\sqrt{x^2 + 1} + x}.$$
+>
+> $$
+> f(x) = \sqrt{x^2 + 1} - x, \qquad g(x) = \frac{1}{\sqrt{x^2 + 1} + x}.
+> $$
+>
 > 但在机器精度为 $\varepsilon_{\mathrm{mach}}$（例如 IEEE-754 `float64` 中 $\varepsilon_{\mathrm{mach}} = 2^{-52} \approx 2.22 \times 10^{-16}$）的浮点运算体系中，当 $x$ 满足 $x^2 > \frac{2}{\varepsilon_{\mathrm{mach}}}$（即 $x \gtrsim 10^8$）时，直接计算 $f(x)$ 会输出精确的 **`0.0`（相对误差达到 100%）**，而计算 $g(x)$ 依然保持近 16 位有效十进制精度。
 
 > [!tip] 草稿思维（Scratchwork：有效数字是怎么瞬间蒸发的？）
 > 1. 代数恒等验证只需分子分母同乘共轭因子：
->    $$f(x) = \left(\sqrt{x^2 + 1} - x\right)\frac{\sqrt{x^2 + 1} + x}{\sqrt{x^2 + 1} + x} = \frac{(x^2 + 1) - x^2}{\sqrt{x^2 + 1} + x} = g(x).$$
+>
+> $$
+> f(x) = \left(\sqrt{x^2 + 1} - x\right)\frac{\sqrt{x^2 + 1} + x}{\sqrt{x^2 + 1} + x} = \frac{(x^2 + 1) - x^2}{\sqrt{x^2 + 1} + x} = g(x).
+> $$
+>
 > 2. 为什么电脑算 $f(x)$ 会全线崩盘？在 `float64` 中，每个数字只保留大约 16 位十进制有效数字（53 bit 尾数）。当 $x = 10^8$ 时，$x^2 = 10^{16}$，与 $1$ 相差 16 个数量级！
 > 3. 计算机在执行第一步加法 `x**2 + 1.0` 时，必须把小数点对齐：`10000000000000000.0 + 1.0`。由于 `float64` 在 $10^{16}$ 处的最小步长已经是 $2.0$，那个可怜的 `+ 1.0` 在舍入时**被整颗吞噬掉了**！结果 $\operatorname{fl}(x^2 + 1) = x^2$，开根号后得 $x$，再减去 $x$，瞬间得到 `0.0`！
 > 4. 即使在 $x = 10^7$ 时 $+1$ 还没被完全吞掉，两个前 14 位完全相同的数相减，会瞬间把前 14 位有效数字互相抵消，只剩末尾两三位充满舍入噪声的“垃圾位”——这就是数值计算中臭名昭著的**灾难性抵消（Catastrophic Cancellation）**。而 $g(x)$ 把“相近大数相减”改成了“两个正数相加”，彻底根除了抵消！
 
 > [!example]- 误差放大机制简要推导（点击展开）
 > 设 $\tilde{u} = u(1 + \delta_1)$ 与 $\tilde{v} = v(1 + \delta_2)$ 是两个接近的正实数 $u \approx v$ 的浮点近似值，其中单步相对舍入误差满足 $|\delta_1|, |\delta_2| \le \frac{1}{2}\varepsilon_{\mathrm{mach}}$。计算差值 $\tilde{u} - \tilde{v}$ 的相对误差为：
-> $$\frac{|(\tilde{u} - \tilde{v}) - (u - v)|}{|u - v|} = \frac{|u\delta_1 - v\delta_2|}{|u - v|} \le \frac{u + v}{|u - v|} \cdot \frac{\varepsilon_{\mathrm{mach}}}{2}.$$
+>
+> $$
+> \frac{|(\tilde{u} - \tilde{v}) - (u - v)|}{|u - v|} = \frac{|u\delta_1 - v\delta_2|}{|u - v|} \le \frac{u + v}{|u - v|} \cdot \frac{\varepsilon_{\mathrm{mach}}}{2}.
+> $$
+>
 > 这里放大因子 $\kappa = \frac{u + v}{|u - v|}$ 就是减法运算的**条件数（Condition Number）**！代入 $u = \sqrt{x^2 + 1}$ 与 $v = x$：
-> $$\kappa(x) = \frac{\sqrt{x^2 + 1} + x}{\sqrt{x^2 + 1} - x} = \left(\sqrt{x^2 + 1} + x\right)^2 \approx 4x^2.$$
+>
+> $$
+> \kappa(x) = \frac{\sqrt{x^2 + 1} + x}{\sqrt{x^2 + 1} - x} = \left(\sqrt{x^2 + 1} + x\right)^2 \approx 4x^2.
+> $$
+>
 > 当 $x = 10^7$ 时，放大因子 $\kappa \approx 4 \times 10^{14}$，几乎把 $10^{-16}$ 的微小舍入误差瞬间放大到 $10^{-2}$ 量级！而加法 $u + v$ 的条件数仅为 $\frac{|u| + |v|}{|u + v|} = 1$，完全不放大误差。 $\blacksquare$
 
 ---
@@ -384,7 +470,11 @@ plt.show()
    > [!tip]- 思路提示
    > 考察第 $2^k$ 个部分和 $H_{2^k}$，把从 $\frac{1}{2^{m-1}+1}$ 到 $\frac{1}{2^m}$ 的 $2^{m-1}$ 项分成一组：组内每一项都大于等于 $\frac{1}{2^m}$，因此每组之和都 $\ge \frac{1}{2}$！从而 $H_{2^k} \ge 1 + \frac{k}{2}$。
 4. **（2 正 1 负重排交错调和级数）** 模仿反例定理 1.1.4，将交错调和级数按“2 个正项配 1 个负项”重排：
-   $$\left(1 + \frac{1}{3} - \frac{1}{2}\right) + \left(\frac{1}{5} + \frac{1}{7} - \frac{1}{4}\right) + \left(\frac{1}{9} + \frac{1}{11} - \frac{1}{6}\right) + \cdots$$
+
+$$
+\left(1 + \frac{1}{3} - \frac{1}{2}\right) + \left(\frac{1}{5} + \frac{1}{7} - \frac{1}{4}\right) + \left(\frac{1}{9} + \frac{1}{11} - \frac{1}{6}\right) + \cdots
+$$
+
    利用部分和恒等式 $H_{2n} - H_n = S_{2n}$ 或分组拆项，严格证明重排后的级数收敛于 $\frac{3}{2} S$（其中 $S = \ln 2$）。
    > [!tip]- 思路提示
    > 观察前 $K$ 组之和 $U_{3K}$：它包含了所有分母 $\le 4K-1$ 的奇数正项，减去了所有分母 $\le 2K$ 的偶数负项。试着把 $U_{3K}$ 写成原部分和 $S_{4K}$ 加上剩余偶数项之半，即 $U_{3K} = S_{4K} + \frac{1}{2}\left(\frac{1}{K+1} + \cdots + \frac{1}{2K}\right)$，再验证括号里的部分恰好等于 $S_{2K}$！

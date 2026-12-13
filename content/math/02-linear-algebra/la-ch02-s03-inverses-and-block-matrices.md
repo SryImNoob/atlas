@@ -1,5 +1,5 @@
 ---
-title: "逆矩阵、Gauss-Jordan 算法、分块求逆与舒尔补"
+title: "2.3 逆矩阵、分块矩阵与舒尔补"
 book: linear-algebra
 part: "Part I"
 chapter: "02"
@@ -52,7 +52,11 @@ updated: 2026-12-11
 
 那么，如果解方程不用显式求逆，我们为什么还要如此郑重地研究逆矩阵与**分块求逆**？
 答案藏在 **1917 年**德国代数学家**伊赛·舒尔（Issai Schur, 1875–1941）**一篇看似不起眼的论文《关于幂级数的注记》里。为了化简 $2 \times 2$ 分块矩阵的消元与求逆，舒尔对左下角整块子矩阵做了一次“宏观高斯消元”，结果在右下角剩下的块里蹦出了一个神秘表达式：
-$$S = D - C A^{-1} B.$$
+
+$$
+S = D - C A^{-1} B.
+$$
+
 最初大家只当它是分块行列式的一个巧妙恒等式（直到 1968 年才由 Emilie Haynsworth 正式命名为**舒尔补 / Schur Complement**）。谁也没想到，一百年后的今天，这个公式竟成了跨越三大帝国的超级枢纽：
 1. **线性代数与科学计算**：高斯消元每消去一列（或一块变量），剩下的子矩阵**逐字逐句就是舒尔补**；有限元工程里的“静力凝聚（Static Condensation）”和矩阵低秩更新（**Woodbury 公式**）全靠它！
 2. **🎲 概率论与人工智能**：在 [[pr-ch04-s02-multivariate-gaussian-and-ellipsoids|多元高斯分布（Multivariate Gaussian）]]、**卡尔曼滤波（Kalman Filter）**与**高斯过程回归（Gaussian Processes）**中，观测到部分变量 $X_1$ 后，未观测变量 $X_2 \mid X_1$ 剩余的条件协方差矩阵**恰好就是舒尔补** $\Sigma_{22} - \Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$！
@@ -64,17 +68,28 @@ $$S = D - C A^{-1} B.$$
 
 > [!info]- 背景补给（逆矩阵与分块运算速查）：阅读本节前确认这 4 条规则
 > 1. **逆矩阵的定义（仅对方阵定义双边逆）**：设 $A \in \mathbb{R}^{n \times n}$。若存在方阵 $B \in \mathbb{R}^{n \times n}$ 使得
->    $$AB = BA = I_n,$$
+>
+> $$
+> AB = BA = I_n,
+> $$
+>
 >    则称 $A$ **可逆（Invertible / Non-singular）**，称 $B$ 为 $A$ 的**逆矩阵**；否则称 $A$ **不可逆（Singular / 奇异）**。
 > 2. **唯一性（2 行即证！）**：若 $B$ 与 $C$ 都是 $A$ 的逆矩阵，则利用乘法结合律立得
->    $$B = B I_n = B(AC) = (BA)C = I_n C = C.$$
+>
+> $$
+> B = B I_n = B(AC) = (BA)C = I_n C = C.
+> $$
+>
 >    因此逆矩阵只要存在就**绝对唯一**，可无歧义地记作 $A^{-1}$！
 > 3. **“穿脱鞋法则”（反序律）与转置法则**：
 >    * 若 $A, B \in \mathbb{R}^{n \times n}$ 皆可逆，则 $AB$ 可逆，且 $(AB)^{-1} = B^{-1} A^{-1}$！（检验：$(AB)(B^{-1}A^{-1}) = A(BB^{-1})A^{-1} = A I_n A^{-1} = I_n$，反之亦然。）
 >    * 若 $A$ 可逆，则 $(A^{-1})^{-1} = A$，且 $A^T$ 可逆并满足 $(A^T)^{-1} = (A^{-1})^T$（检验：$A^T (A^{-1})^T = (A^{-1} A)^T = I_n^T = I_n$！）。
 > 4. **分块矩阵乘法与转置（回顾 [[la-ch01-s03-matrix-multiplication-four-views|第 1.3 节视角 ⑤]]）**：
 >    将矩阵切成尺寸兼容的子块后，分块乘法规则与标量乘法形式相同（切记子块**不可交换顺序**！），而分块矩阵的转置不仅要把块的位置转置，还要把**每个子块内部也取转置**：
->    $$\begin{pmatrix} A & B \\ C & D \end{pmatrix}^T = \begin{pmatrix} A^T & C^T \\ B^T & D^T \end{pmatrix}.$$
+>
+> $$
+> \begin{pmatrix} A & B \\ C & D \end{pmatrix}^T = \begin{pmatrix} A^T & C^T \\ B^T & D^T \end{pmatrix}.
+> $$
 
 ---
 
@@ -86,7 +101,11 @@ $$S = D - C A^{-1} B.$$
 
 > [!warning] 长方形矩阵里确实会“只在一边可逆”，但方阵绝不会！
 > 对长方形矩阵，单边逆确实存在而不双向！例如：
-> $$A = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix} \in \mathbb{R}^{2 \times 3}, \qquad B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{pmatrix} \in \mathbb{R}^{3 \times 2}.$$
+>
+> $$
+> A = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix} \in \mathbb{R}^{2 \times 3}, \qquad B = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 0 & 0 \end{pmatrix} \in \mathbb{R}^{3 \times 2}.
+> $$
+>
 > 算一下：$AB = I_2$，但 $BA = \operatorname{diag}(1, 1, 0) \ne I_3$！
 >
 > **然而一旦 $A, B$ 都是 $n \times n$ 方阵，奇迹就发生了**：只要 $AB = I_n$ 成立，就**必然自动推出** $BA = I_n$！这构成了下面“可逆矩阵等价定理（第一弹）”最关键的逻辑枢纽。
@@ -98,7 +117,11 @@ $$S = D - C A^{-1} B.$$
 如果方阵 $A$ 可逆，怎么系统化地算出 $A^{-1}$？回忆 [[la-ch02-s02-elementary-matrices-and-lu|第 2.2 节]]：**一系列初等行变换等价于在左边乘以一个可逆矩阵 $E = E_k \cdots E_2 E_1$**。
 
 现在把 $A$ 和单位矩阵 $I_n$ 并排拼成一个 $n \times 2n$ 的超级增广矩阵 $[A \mid I_n]$，对它不断做初等行变换（左乘 $E$），直到左半边变成单位矩阵 $I_n$：
-$$E \begin{bmatrix} A & I_n \end{bmatrix} = \begin{bmatrix} EA & E I_n \end{bmatrix} = \begin{bmatrix} I_n & E \end{bmatrix}.$$
+
+$$
+E \begin{bmatrix} A & I_n \end{bmatrix} = \begin{bmatrix} EA & E I_n \end{bmatrix} = \begin{bmatrix} I_n & E \end{bmatrix}.
+$$
+
 盯住左半边：$EA = I_n$！既然 $E$ 是 $A$ 的左逆，对 $n \times n$ 方阵而言它必然就是 $A$ 的双边逆 $E = A^{-1}$！于是右半边同步长出来的矩阵 $E I_n$ **一字不差就是 $A^{-1}$**！
 
 **手算示范（例 2.3.1）**：用 Gauss-Jordan 消元求 $A = \begin{pmatrix} 1 & 2 & 0 \\ 2 & 5 & 1 \\ 0 & 1 & 2 \end{pmatrix}$ 的逆矩阵：
@@ -125,30 +148,48 @@ $$\begin{aligned}
 ### 3.3 高斯消元的宏观化身：分块消元与舒尔补（Schur Complement）
 
 现在，把视角从单个数字拉升到**整块子矩阵**！设方阵 $M \in \mathbb{R}^{(p+q) \times (p+q)}$ 分成 $2 \times 2$ 四个子块：
-$$M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}, \qquad A \in \mathbb{R}^{p \times p},\; B \in \mathbb{R}^{p \times q},\; C \in \mathbb{R}^{q \times p},\; D \in \mathbb{R}^{q \times q},$$
+
+$$
+M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}, \qquad A \in \mathbb{R}^{p \times p},\; B \in \mathbb{R}^{p \times q},\; C \in \mathbb{R}^{q \times p},\; D \in \mathbb{R}^{q \times q},
+$$
+
 并且假设左上角“主元块” $A$ 可逆！
 
 回忆标量 $2 \times 2$ 矩阵 $\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 的第一步高斯消元：用第 1 行的 $-\frac{c}{a} = -c a^{-1}$ 倍加到第 2 行，消掉左下角的 $c$，右下角变成 $d - c a^{-1} b$。
 现在对分块矩阵 $M$ 做**完全一样的分块行消元**——只不过把除数 $a^{-1}$ 换成矩阵逆 $A^{-1}$，且严格守住矩阵乘法左右顺序，左乘分块下三角消元矩阵 $\begin{pmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{pmatrix}$：
 
-$$\begin{pmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{pmatrix} \begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} A & B \\ -C A^{-1} A + C & D - C A^{-1} B \end{pmatrix} = \begin{pmatrix} A & B \\ 0 & \underbrace{D - C A^{-1} B}_{S} \end{pmatrix}!$$
+$$
+\begin{pmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{pmatrix} \begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} A & B \\ -C A^{-1} A + C & D - C A^{-1} B \end{pmatrix} = \begin{pmatrix} A & B \\ 0 & \underbrace{D - C A^{-1} B}_{S} \end{pmatrix}!
+$$
 
 > [!note] 定义 2.3.2（舒尔补 / Schur Complement）
 > 设 $M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}$ 且左上块 $A$ 可逆，称 $q \times q$ 矩阵
-> $$S = M / A := D - C A^{-1} B$$
+>
+> $$
+> S = M / A := D - C A^{-1} B
+> $$
+>
 > 为子块 $A$ 在 $M$ 中的**舒尔补（Schur Complement）**。
 >
 > 对称地，若右下块 $D$ 可逆，则称 $p \times p$ 矩阵 $M / D := A - B D^{-1} C$ 为子块 $D$ 在 $M$ 中的舒尔补。
 
 **震撼洞见：普通高斯消元的本质就是在递归计算舒尔补！**
 拿一个普通 $n \times n$ 矩阵，把它的左上角 $1 \times 1$ 主元切出来作为块 $A = (a_{11})$，第一行右侧是 $b^T$，第一列下方是 $c$，右下角 $(n-1) \times (n-1)$ 子阵是 $D$：
-$$\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 步高斯消元}} \begin{pmatrix} a_{11} & b^T \\ 0 & D - \frac{1}{a_{11}} c b^T \end{pmatrix}.$$
+
+$$
+\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 步高斯消元}} \begin{pmatrix} a_{11} & b^T \\ 0 & D - \frac{1}{a_{11}} c b^T \end{pmatrix}.
+$$
+
 看见了吗？第 1 步高斯消元之后右下角剩下的待消元子矩阵 $D - c a_{11}^{-1} b^T$，**正是 $a_{11}$ 的舒尔补**！而继续消元到第 $k$ 步后，右下角 $(n-k) \times (n-k)$ 剩余矩阵，**精准等于前 $k$ 阶顺序主子矩阵 $A_k$ 在 $A$ 中的舒尔补**（呼应 [[la-ch02-s02-elementary-matrices-and-lu|第 2.2 节定理 2.2.3]] 末尾蹦出的 $u_{nn} = a_{nn} - c^T A_{n-1}^{-1} b$）！
 
 同样，解分块方程组 $\begin{pmatrix} A & B \\ C & D \end{pmatrix} \begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} f \\ g \end{pmatrix}$ 时：
 1. 由第一块方程直接把 $x$ 解出来表达成 $y$ 的函数：$x = A^{-1}(f - By)$；
 2. 代入第二块方程 $Cx + Dy = g$，立刻得到**只含未知向量 $y$ 的消元约化方程**：
-   $$\underbrace{(D - C A^{-1} B)}_{S} y = g - C A^{-1} f!$$
+
+$$
+\underbrace{(D - C A^{-1} B)}_{S} y = g - C A^{-1} f!
+$$
+
 这就是工程力学里的**静力凝聚（Static Condensation）**——把内部节点变量 $x$ 一口“消元”掉，留在边界变量 $y$ 上的有效刚度矩阵正是舒尔补 $S$！
 
 ---
@@ -201,10 +242,17 @@ $$\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 �
 > [!abstract] 定理 2.3.4（分块 LDU 分解与 Banachiewicz 分块求逆定理）
 > 设分块方阵 $M = \begin{pmatrix} A & B \\ C & D \end{pmatrix} \in \mathbb{R}^{(p+q) \times (p+q)}$ 的左上块 $A \in \mathbb{R}^{p \times p}$ 可逆，记其舒尔补 $S = D - C A^{-1} B \in \mathbb{R}^{q \times q}$。则：
 > 1. **（分块 LDU / Aitken 分解）** 恒有如下精确矩阵分解：
->    $$M = \begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} I_p & 0 \\ C A^{-1} & I_q \end{pmatrix} \begin{pmatrix} A & 0 \\ 0 & S \end{pmatrix} \begin{pmatrix} I_p & A^{-1} B \\ 0 & I_q \end{pmatrix}.$$
+>
+> $$
+> M = \begin{pmatrix} A & B \\ C & D \end{pmatrix} = \begin{pmatrix} I_p & 0 \\ C A^{-1} & I_q \end{pmatrix} \begin{pmatrix} A & 0 \\ 0 & S \end{pmatrix} \begin{pmatrix} I_p & A^{-1} B \\ 0 & I_q \end{pmatrix}.
+> $$
+>
 > 2. **（可逆性等价）** $M$ 可逆 **当且仅当** 舒尔补 $S$ 可逆。
 > 3. **（Banachiewicz 分块求逆公式）** 当 $S$ 可逆时，$M^{-1}$ 为：
->    $$M^{-1} = \begin{pmatrix} A^{-1} + A^{-1} B S^{-1} C A^{-1} & -A^{-1} B S^{-1} \\ -S^{-1} C A^{-1} & S^{-1} \end{pmatrix}.$$
+>
+> $$
+> M^{-1} = \begin{pmatrix} A^{-1} + A^{-1} B S^{-1} C A^{-1} & -A^{-1} B S^{-1} \\ -S^{-1} C A^{-1} & S^{-1} \end{pmatrix}.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：别硬背分块逆公式！3 秒钟现推！）
 > 谁能死记硬背那张带着四个大长串的 $M^{-1}$ 公式？没人！高手记住的只有**分块消元两步曲**：
@@ -213,7 +261,11 @@ $$\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 �
 >
 > 把两个分块三角阵求逆（只需把非对角块变个负号！）搬到右边，就得到了定理第 1 项的分块 LDU 分解 $M = L_{\text{blk}} D_{\text{blk}} U_{\text{blk}}$！
 > 然后按“穿脱鞋法则”整串倒序求逆：
-> $$M^{-1} = U_{\text{blk}}^{-1} D_{\text{blk}}^{-1} L_{\text{blk}}^{-1} = \begin{pmatrix} I & -A^{-1} B \\ 0 & I \end{pmatrix} \begin{pmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{pmatrix} \begin{pmatrix} I & 0 \\ -C A^{-1} & I \end{pmatrix},$$
+>
+> $$
+> M^{-1} = U_{\text{blk}}^{-1} D_{\text{blk}}^{-1} L_{\text{blk}}^{-1} = \begin{pmatrix} I & -A^{-1} B \\ 0 & I \end{pmatrix} \begin{pmatrix} A^{-1} & 0 \\ 0 & S^{-1} \end{pmatrix} \begin{pmatrix} I & 0 \\ -C A^{-1} & I \end{pmatrix},
+> $$
+>
 > 顺手把三个极简块矩阵乘开，Banachiewicz 公式自动掉进你怀里！不仅永远忘不掉，还顺便证明了 $M$ 可逆 $\iff D_{\text{blk}} = \operatorname{diag}(A, S)$ 可逆 $\iff S$ 可逆！
 
 > [!example]- 正式证明（点击展开自测）
@@ -228,7 +280,11 @@ $$\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 �
 >
 > **第 2 部分（可逆性等价）**：
 > 记 $L_{\text{blk}} = \begin{pmatrix} I_p & 0 \\ C A^{-1} & I_q \end{pmatrix}$ 与 $U_{\text{blk}} = \begin{pmatrix} I_p & A^{-1} B \\ 0 & I_q \end{pmatrix}$。直接验算知两者恒可逆，且其显式逆分别为：
-> $$L_{\text{blk}}^{-1} = \begin{pmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{pmatrix}, \qquad U_{\text{blk}}^{-1} = \begin{pmatrix} I_p & -A^{-1} B \\ 0 & I_q \end{pmatrix}.$$
+>
+> $$
+> L_{\text{blk}}^{-1} = \begin{pmatrix} I_p & 0 \\ -C A^{-1} & I_q \end{pmatrix}, \qquad U_{\text{blk}}^{-1} = \begin{pmatrix} I_p & -A^{-1} B \\ 0 & I_q \end{pmatrix}.
+> $$
+>
 > 由 $M = L_{\text{blk}} \operatorname{diag}(A, S) U_{\text{blk}}$，因左、右两因子均可逆，故 $M$ 可逆当且仅当分块对角矩阵 $\operatorname{diag}(A, S)$ 可逆。而对任意 $v = (v_1, v_2)^T$，$\operatorname{diag}(A, S) v = 0 \iff A v_1 = 0$ 且 $S v_2 = 0$；因 $A$ 已知可逆（$A v_1 = 0 \iff v_1 = 0$），故 $\operatorname{diag}(A, S) v = 0$ 仅有零解当且仅当 $S v_2 = 0$ 仅有零解，由定理 2.3.3 即等价于 $S$ 可逆！
 >
 > **第 3 部分（分块求逆公式）**：
@@ -250,13 +306,24 @@ $$\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 �
 
 > [!abstract] 推论 2.3.5（Sherman-Morrison-Woodbury 矩阵求逆引理）
 > 设 $A \in \mathbb{R}^{n \times n}$ 与 $C \in \mathbb{R}^{k \times k}$ 可逆，$U \in \mathbb{R}^{n \times k}$，$V \in \mathbb{R}^{k \times n}$。若 $A + U C V$ 可逆（等价于小矩阵 $C^{-1} + V A^{-1} U \in \mathbb{R}^{k \times k}$ 可逆），则：
-> $$(A + U C V)^{-1} = A^{-1} - A^{-1} U \bigl(C^{-1} + V A^{-1} U\bigr)^{-1} V A^{-1}.$$
+>
+> $$
+> (A + U C V)^{-1} = A^{-1} - A^{-1} U \bigl(C^{-1} + V A^{-1} U\bigr)^{-1} V A^{-1}.
+> $$
+>
 > 特别地，当 $k = 1, C = (1)$ 时（秩一更新 $A + u v^T$），化简为经典的 **Sherman-Morrison 公式**：
-> $$(A + u v^T)^{-1} = A^{-1} - \frac{A^{-1} u v^T A^{-1}}{1 + v^T A^{-1} u} \qquad (1 + v^T A^{-1} u \ne 0).$$
+>
+> $$
+> (A + u v^T)^{-1} = A^{-1} - \frac{A^{-1} u v^T A^{-1}}{1 + v^T A^{-1} u} \qquad (1 + v^T A^{-1} u \ne 0).
+> $$
 
 > [!example]- 正式证明（双舒尔补两行秒杀！点击展开自测）
 > 构造 $(n + k) \times (n + k)$ 分块矩阵：
-> $$M = \begin{pmatrix} A & U \\ -V & C^{-1} \end{pmatrix}.$$
+>
+> $$
+> M = \begin{pmatrix} A & U \\ -V & C^{-1} \end{pmatrix}.
+> $$
+>
 > 用两种对称方式对 $M$ 计算 $M^{-1}$ 的**左上角 $n \times n$ 子块**：
 > 1. **以左上块 $A$ 为主元块取舒尔补**：舒尔补为 $S_A = C^{-1} - (-V) A^{-1} U = C^{-1} + V A^{-1} U$。由定理 2.3.4 第 3 项，$(M^{-1})_{11} = A^{-1} + A^{-1} U S_A^{-1} (-V) A^{-1} = A^{-1} - A^{-1} U (C^{-1} + V A^{-1} U)^{-1} V A^{-1}$。
 > 2. **对称地，以右下块 $C^{-1}$ 为主元块取舒尔补**：舒尔补为 $S_{C^{-1}} = A - U (C^{-1})^{-1} (-V) = A + U C V$。同理由对称分块求逆公式（留作思考题第 4 题），$(M^{-1})_{11} = S_{C^{-1}}^{-1} = (A + U C V)^{-1}$！
@@ -272,16 +339,32 @@ $$\begin{pmatrix} a_{11} & b^T \\ c & D \end{pmatrix} \xrightarrow{\text{第 1 �
 1. **🎲 概率论与统计学桥梁：[[pr-ch04-s02-multivariate-gaussian-and-ellipsoids|多元高斯条件协方差 = 舒尔补！]]**
    设联合高斯随机向量 $X = \begin{pmatrix} X_1 \\ X_2 \end{pmatrix} \sim \mathcal{N}\!\left(\begin{pmatrix} \mu_1 \\ \mu_2 \end{pmatrix},\, \Sigma\right)$，其对称正定协方差矩阵分块为 $\Sigma = \begin{pmatrix} \Sigma_{11} & \Sigma_{12} \\ \Sigma_{21} & \Sigma_{22} \end{pmatrix}$（$\Sigma_{21} = \Sigma_{12}^T$）。
    当我们观测到 $X_1 = x_1$ 的具体数值后，未观测部分 $X_2 \mid (X_1 = x_1)$ 依然服从多元高斯分布，而它的**条件协方差矩阵**恰好等于 $\Sigma_{11}$ 在 $\Sigma$ 中的舒尔补：
-   $$\operatorname{Cov}(X_2 \mid X_1) = \Sigma_{22} - \Sigma_{21} \Sigma_{11}^{-1} \Sigma_{12}!$$
+
+$$
+\operatorname{Cov}(X_2 \mid X_1) = \Sigma_{22} - \Sigma_{21} \Sigma_{11}^{-1} \Sigma_{12}!
+$$
+
    * **直觉诠释**：$\Sigma_{22}$ 是未做观测前 $X_2$ 的原始不确定性；观测 $X_1$ 带来的信息，正好帮你“高斯消元”掉了 $\Sigma_{21} \Sigma_{11}^{-1} \Sigma_{12}$ 这块半正定的方差缩减量！而且由 Banachiewicz 公式，**精度矩阵（协方差逆矩阵 $\Lambda = \Sigma^{-1}$）的右下角子块 $\Lambda_{22}$ 恰好就是条件协方差的逆 $S^{-1}$**！这正是概率图模型（Gaussian Markov Random Fields）里用 $\Sigma^{-1}$ 的零元素刻画条件独立性的代数根基！
 
 2. **📈 连续优化与控制论桥梁：[[co-ch07-s03-semidefinite-programming-and-lmi|半定规划（SDP）与 LMI 的舒尔补转化]]**
    当分块矩阵对称（$C = B^T$、$A = A^T$、$D = D^T$）且左上块**对称正定**（$A \succ 0$，详见 [[la-ch08-s05-spectral-theorem-and-quadratic-forms|第 8.5 节正定矩阵]]）时，定理 2.3.4 的分块 LDU 自动变成极其对称的**合同分解（Congruence Factorization）**：
-   $$M = \begin{pmatrix} A & B \\ B^T & D \end{pmatrix} = \underbrace{\begin{pmatrix} I_p & 0 \\ B^T A^{-1} & I_q \end{pmatrix}}_{L_{\text{blk}}} \begin{pmatrix} A & 0 \\ 0 & D - B^T A^{-1} B \end{pmatrix} \underbrace{\begin{pmatrix} I_p & A^{-1} B \\ 0 & I_q \end{pmatrix}}_{L_{\text{blk}}^T}!$$
+
+$$
+M = \begin{pmatrix} A & B \\ B^T & D \end{pmatrix} = \underbrace{\begin{pmatrix} I_p & 0 \\ B^T A^{-1} & I_q \end{pmatrix}}_{L_{\text{blk}}} \begin{pmatrix} A & 0 \\ 0 & D - B^T A^{-1} B \end{pmatrix} \underbrace{\begin{pmatrix} I_p & A^{-1} B \\ 0 & I_q \end{pmatrix}}_{L_{\text{blk}}^T}!
+$$
+
    对任意向量 $z \in \mathbb{R}^{p+q}$，令 $w = L_{\text{blk}}^T z = (w_1, w_2)^T$（因 $L_{\text{blk}}^T$ 可逆，$z$ 与 $w$ 一一对应），于是二次型立刻解耦：
-   $$z^T M z = w_1^T A w_1 + w_2^T (D - B^T A^{-1} B) w_2.$$
+
+$$
+z^T M z = w_1^T A w_1 + w_2^T (D - B^T A^{-1} B) w_2.
+$$
+
    由于 $A \succ 0$ 恒有 $w_1^T A w_1 \ge 0$，立刻诞生凸优化里使用频率最高的 **舒尔补半正定等价定理**：
-   $$\begin{pmatrix} A & B \\ B^T & D \end{pmatrix} \succeq 0 \quad \Longleftrightarrow \quad D - B^T A^{-1} B \succeq 0 \qquad (\text{前提 } A \succ 0)!$$
+
+$$
+\begin{pmatrix} A & B \\ B^T & D \end{pmatrix} \succeq 0 \quad \Longleftrightarrow \quad D - B^T A^{-1} B \succeq 0 \qquad (\text{前提 } A \succ 0)!
+$$
+
    *(应用一览：想在优化问题里限制二次约束 $\|Ax - b\|_2^2 \le t$，只要写成 $t - (Ax - b)^T I^{-1} (Ax - b) \ge 0$，立刻等价转化为关于 $(x, t)$ **完全线性**的半正定矩阵不等式 $\begin{pmatrix} I & Ax - b \\ (Ax - b)^T & t \end{pmatrix} \succeq 0$，直接塞进 SDP 求解器一键出全局最优解！)*
 
 ---
@@ -450,9 +533,16 @@ Woodbury 复用旧 LU 求解   :    6.88 ms  (实测快 23.3x！)
 
 1. **（$2 \times 2$ 矩阵的逆与 Gauss-Jordan 演练）**
    * (a) 对一般 $2 \times 2$ 矩阵 $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$，假定 $ad - bc \ne 0$，直接验证其逆矩阵为
-     $$A^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}.$$
+
+$$
+A^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}.
+$$
+
    * (b) 用 Gauss-Jordan 消元法求下面 $3 \times 3$ 上三角矩阵的逆，并观察上三角矩阵的逆是否仍为上三角矩阵：
-     $$U = \begin{pmatrix} 1 & 2 & 3 \\ 0 & 1 & 4 \\ 0 & 0 & 1 \end{pmatrix}.$$
+
+$$
+U = \begin{pmatrix} 1 & 2 & 3 \\ 0 & 1 & 4 \\ 0 & 0 & 1 \end{pmatrix}.
+$$
    > [!tip]- 思路提示
    > (b) 从第 3 行向上消去第 3 列，再用第 2 行消去第 2 列，三步即可得 $U^{-1} = \begin{pmatrix} 1 & -2 & 5 \\ 0 & 1 & -4 \\ 0 & 0 & 1 \end{pmatrix}$——注意右上角变成 $+5$ 而不是 $-3$！
 
@@ -469,7 +559,11 @@ Woodbury 复用旧 LU 求解   :    6.88 ms  (实测快 23.3x！)
    > (a) 设 $C = (AB)^{-1}$。则 $(BC) \text{ 是 } A$ 的右逆（因为 $A(BC) = (AB)C = I_n$），同时 $(CA) \text{ 是 } B$ 的左逆（因为 $(CA)B = C(AB) = I_n$）！套用定理 2.3.3 的“单边逆自动即双边逆”两行秒杀！
 
 4. **（以右下块 $D$ 为主元块的对称 Banachiewicz 公式）** 在定理 2.3.4 中，若改为假设右下块 $D \in \mathbb{R}^{q \times q}$ 可逆，记其舒尔补为 $\tilde{S} = M / D = A - B D^{-1} C$。请推导对应的分块 **UDL** 分解，并严格证明当 $\tilde{S}$ 可逆时：
-   $$\begin{pmatrix} A & B \\ C & D \end{pmatrix}^{-1} = \begin{pmatrix} \tilde{S}^{-1} & -\tilde{S}^{-1} B D^{-1} \\ -D^{-1} C \tilde{S}^{-1} & D^{-1} + D^{-1} C \tilde{S}^{-1} B D^{-1} \end{pmatrix}.$$
+
+$$
+\begin{pmatrix} A & B \\ C & D \end{pmatrix}^{-1} = \begin{pmatrix} \tilde{S}^{-1} & -\tilde{S}^{-1} B D^{-1} \\ -D^{-1} C \tilde{S}^{-1} & D^{-1} + D^{-1} C \tilde{S}^{-1} B D^{-1} \end{pmatrix}.
+$$
+
    *(这正是推论 2.3.5 中补全 Woodbury 引理证明的最后一块拼图！)*
 
 5. **（著名的矩阵求逆恒等式与秩一奇异陷阱）**

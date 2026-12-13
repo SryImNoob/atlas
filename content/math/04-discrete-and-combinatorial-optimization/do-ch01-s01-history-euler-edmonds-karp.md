@@ -1,5 +1,5 @@
 ---
-title: "离散优化的世界：从哥尼斯堡七桥到 P vs NP"
+title: "1.1 离散优化与 P vs NP"
 book: discrete-optimization
 part: "Part I"
 chapter: "01"
@@ -126,7 +126,11 @@ updated: 2026-12-11
 * $C$ 与 $D$ 间有 $1$ 座桥，$A$ 与 $D$ 间有 $1$ 座桥，$B$ 与 $D$ 间有 $1$ 座桥。
 
 清点四个顶点的度数：
-$$\deg(A) = 3, \qquad \deg(B) = 3, \qquad \deg(C) = 5, \qquad \deg(D) = 3.$$
+
+$$
+\deg(A) = 3, \qquad \deg(B) = 3, \qquad \deg(C) = 5, \qquad \deg(D) = 3.
+$$
+
 **四个顶点竟然全是奇度顶点！**
 
 现在想象你真的在哥尼斯堡城里散步，目标是走完一条**欧拉回路**：
@@ -160,7 +164,11 @@ $$\deg(A) = 3, \qquad \deg(B) = 3, \qquad \deg(C) = 5, \qquad \deg(D) = 3.$$
 
 > [!abstract] 定理 1.1.1（握手引理 / Handshaking Lemma）
 > 对任意有限无向（多重）图 $G = (V, E)$，所有顶点的度数之和等于边数的两倍：
-> $$\sum_{v \in V} \deg(v) = 2|E|.$$
+>
+> $$
+> \sum_{v \in V} \deg(v) = 2|E|.
+> $$
+>
 > **推论**：任意有限无向（多重）图中，度数为奇数的顶点个数必为**偶数**。
 
 > [!tip] 草稿思维（Scratchwork：算两次 / Double Counting）
@@ -177,9 +185,17 @@ $$\deg(A) = 3, \qquad \deg(B) = 3, \qquad \deg(C) = 5, \qquad \deg(D) = 3.$$
 > 由此即得 $\sum_{v \in V} \deg(v) = 2|E|$。
 >
 > **推论的证明**：将顶点集划分为偶度顶点集 $V_{\text{even}}$ 与奇度顶点集 $V_{\text{odd}}$：
-> $$\sum_{v \in V_{\text{odd}}} \deg(v) = 2|E| - \sum_{v \in V_{\text{even}}} \deg(v).$$
+>
+> $$
+> \sum_{v \in V_{\text{odd}}} \deg(v) = 2|E| - \sum_{v \in V_{\text{even}}} \deg(v).
+> $$
+>
 > 右侧两项均为偶数，故左侧 $\sum_{v \in V_{\text{odd}}} \deg(v)$ 为偶数。对每个 $v \in V_{\text{odd}}$ 均有 $\deg(v) \equiv 1 \pmod 2$，于是
-> $$|V_{\text{odd}}| \equiv \sum_{v \in V_{\text{odd}}} \deg(v) \equiv 0 \pmod 2,$$
+>
+> $$
+> |V_{\text{odd}}| \equiv \sum_{v \in V_{\text{odd}}} \deg(v) \equiv 0 \pmod 2,
+> $$
+>
 > 即奇度顶点个数必为偶数。 $\blacksquare$
 
 ---
@@ -222,7 +238,11 @@ $$\deg(A) = 3, \qquad \deg(B) = 3, \qquad \deg(C) = 5, \qquad \deg(D) = 3.$$
 > 1. **存在公共衔接点**：记 $V(C^*)$ 为 $C^*$ 经过的顶点集。因为 $G$ 忽略孤立点后连通，$E(C^*)$ 与 $E'$ 均为非空边集，它们不可能落在互不接触的顶点集合上——必存在至少一条余边 $e' \in E'$ 至少有一个端点 $w \in V(C^*)$（否则 $V(C^*)$ 与 $V \setminus V(C^*)$ 之间无边相连，违背非孤立顶点连通性）。故 $\deg_H(w) \ge 1$。
 > 2. **余图保持全偶度**：对任意顶点 $v \in V$，由必要性证明可知闭迹 $C^*$ 消耗 $v$ 的度数 $\deg_{C^*}(v)$ 必为偶数，因此 $\deg_H(v) = \deg_G(v) - \deg_{C^*}(v)$ 仍为偶数。特别地，$\deg_H(w) \ge 2$。
 > 3. **拼接产生更长闭迹**：对余图 $H$ 与起点 $w$ 应用上述引理，得到一条位于 $H$ 中、起止于 $w$ 且至少含 $1$ 条边的闭迹 $C'$（满足 $E(C') \cap E(C^*) = \emptyset$）。将 $C^*$ 在顶点 $w$ 处切开为 $C^* = P_1 \circ P_2$（其中 $P_1$ 从 $v_0$ 到 $w$，$P_2$ 从 $w$ 回到 $v_0$），构造新闭迹
->    $$C_{\text{new}} = P_1 \circ C' \circ P_2.$$
+>
+> $$
+> C_{\text{new}} = P_1 \circ C' \circ P_2.
+> $$
+>
 >    由于 $E(C')$ 与 $E(C^*)$ 不相交，$C_{\text{new}}$ 仍是合法闭迹，且边数 $|E(C_{\text{new}})| = |E(C^*)| + |E(C')| > |E(C^*)|$，这与 $C^*$ 的极大性矛盾！
 >
 > 因此 $E(C^*) = E$，$C^*$ 即为所求欧拉回路。 $\blacksquare$

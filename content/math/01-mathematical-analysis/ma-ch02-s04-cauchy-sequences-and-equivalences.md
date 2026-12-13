@@ -1,5 +1,5 @@
 ---
-title: "柯西收敛准则与实数完备性六大等价定理全景图"
+title: "2.4 柯西准则与六大等价定理"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -59,7 +59,11 @@ updated: 2026-12-11
 > 1. **致命误区：$|a_{n+1} - a_n| \to 0$ 绝不等于柯西列！**
 >    很多初学者（甚至不少写数值代码的工程师！）误以为只要相邻两步的差 $|a_{n+1} - a_n|$ 趋于 $0$，序列就收敛了。
 >    **毁灭性反例——调和序列**：令 $H_n = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n}$。相邻两项之差 $H_{n+1} - H_n = \frac{1}{n+1} \to 0$，看起来步子越迈越小；可是你只要把目光放远一倍，考察 $m = 2n$ 与 $n$ 之间的跨度：
->    $$H_{2n} - H_n = \frac{1}{n+1} + \frac{1}{n+2} + \dots + \frac{1}{2n} \ge \underbrace{\frac{1}{2n} + \dots + \frac{1}{2n}}_{n \text{ 项}} = \frac{1}{2}!$$
+>
+> $$
+> H_{2n} - H_n = \frac{1}{n+1} + \frac{1}{n+2} + \dots + \frac{1}{2n} \ge \underbrace{\frac{1}{2n} + \dots + \frac{1}{2n}}_{n \text{ 项}} = \frac{1}{2}!
+> $$
+>
 >    无论 $n$ 有多大，尾部总能找到两项隔着至少 $\frac{1}{2}$ 的鸿沟！这就是为什么柯西条件必须要求**所有 $m, n \ge N$ 两两接近**，而绝不只是相邻项接近。
 > 2. **什么是闭区间 $[a, b]$ 的开区间覆盖（Open Cover）？**
 >    为了将第六大支柱 **Heine-Borel 有限覆盖定理**严丝合缝地并入本节的等价闭环，我们只需一个极简概念：若一族开区间 $\mathcal{U} = \{U_\alpha\}_{\alpha \in I}$（每个 $U_\alpha = (u_\alpha, v_\alpha)$）的并集包住了闭区间 $[a, b]$，即 $[a, b] \subseteq \bigcup_{\alpha \in I} U_\alpha$，就称 $\mathcal{U}$ 是 $[a, b]$ 的一个**开覆盖**。如果能从 $\mathcal{U}$ 里只挑出**有限个**开区间 $U_{\alpha_1}, \dots, U_{\alpha_k}$ 就已经包住 $[a, b]$，则称存在**有限子覆盖（Finite Subcover）**。（一般度量空间里的深度拓扑理论详见 [[ma-ch03-s03-compactness-and-heine-borel|第 3.3 节]]。）
@@ -72,7 +76,11 @@ updated: 2026-12-11
 
 > [!note] 定义 2.4.1（柯西序列 / Cauchy Sequence）
 > 实数序列 $(a_n)_{n=1}^\infty$ 称为**柯西序列**（或**基本列**），如果对任意 $\varepsilon > 0$，存在 $N \in \mathbb{N}$，使得对**一切**满足 $m \ge N$ 且 $n \ge N$ 的自然数 $m, n$，均有
-> $$|a_n - a_m| < \varepsilon.$$
+>
+> $$
+> |a_n - a_m| < \varepsilon.
+> $$
+>
 > *(等价写法：$\forall \varepsilon > 0, \, \exists N \in \mathbb{N}, \, \forall n \ge N, \, \forall p \in \mathbb{N}, \, |a_{n+p} - a_n| < \varepsilon$。)*
 
 > [!tip] 几何直觉
@@ -83,10 +91,18 @@ updated: 2026-12-11
 
 > [!note] 定义 2.4.2（压缩序列 / Contractive Sequence）
 > 若存在固定常数 $c \in (0, 1)$，使得对一切 $n \in \mathbb{N}$ 均有
-> $$|a_{n+2} - a_{n+1}| \le c \, |a_{n+1} - a_n|,$$
+>
+> $$
+> |a_{n+2} - a_{n+1}| \le c \, |a_{n+1} - a_n|,
+> $$
+>
 > 则称 $(a_n)$ 为**压缩序列**。
 > **（瞬间验证它必是柯西列！）** 递推得 $|a_{k+1} - a_k| \le c^{k-1} |a_2 - a_1|$。于是对任意 $m > n \ge 1$，由三角不等式与等比求和：
-> $$|a_m - a_n| \le \sum_{k=n}^{m-1} |a_{k+1} - a_k| \le |a_2 - a_1| \sum_{k=n}^{m-1} c^{k-1} < \frac{c^{n-1}}{1 - c} |a_2 - a_1| \to 0 \quad (n \to \infty)!$$
+>
+> $$
+> |a_m - a_n| \le \sum_{k=n}^{m-1} |a_{k+1} - a_k| \le |a_2 - a_1| \sum_{k=n}^{m-1} c^{k-1} < \frac{c^{n-1}}{1 - c} |a_2 - a_1| \to 0 \quad (n \to \infty)!
+> $$
+>
 > 甚至令 $m \to \infty$，还能立刻白送一条极其宝贵的**后验误差界**：$|a_n - L| \le \frac{c}{1 - c}|a_n - a_{n-1}|$！（这正是 [[ma-ch03-s05-complete-metric-spaces-and-baire|第 3.5 节：Banach 压缩映射不动点定理]] 的一维原型！）
 
 ---
@@ -141,18 +157,30 @@ flowchart TD
 >   1. **第 1 步（先证明柯西列必有界）**：照搬定理 2.1.5 的老花招！在柯西定义里大手一挥取 **$\varepsilon = 1$**，得到 $N$，固定 $m = N$，那么所有尾巴项 $n \ge N$ 都满足 $|a_n - a_N| < 1 \implies |a_n| < |a_N| + 1$，再跟前面有限项取个 $\max$ 就彻底有界了！
 >   2. **第 2 步（请出 Bolzano-Weierstrass 变出候选极限 $L$！）**：既然 $(a_n)$ 有界，由 BW 定理，它至少有一条**收敛子列** $a_{n_k} \to L$！好，我们终于抓到了靶心 $L$！
 >   3. **第 3 步（用柯西性把整条序列拉向子列极限 $L$！）**：现在任给 $\varepsilon > 0$，我们想证明 $|a_n - L| < \varepsilon$。插进一个子列项 $a_{n_k}$ 做桥梁：
->      $$|a_n - L| \le \underbrace{|a_n - a_{n_k}|}_{\text{靠柯西性} < \varepsilon/2} + \underbrace{|a_{n_k} - L|}_{\text{靠子列收敛} < \varepsilon/2}!$$
+>
+> $$
+> |a_n - L| \le \underbrace{|a_n - a_{n_k}|}_{\text{靠柯西性} < \varepsilon/2} + \underbrace{|a_{n_k} - L|}_{\text{靠子列收敛} < \varepsilon/2}!
+> $$
+>
 >      **最容易写漏的精微细节**：为了让两项**同时**小于 $\varepsilon/2$，先按柯西性定出 $N_1$（使所有 $p, q \ge N_1$ 时 $|a_p - a_q| < \varepsilon/2$）；再按子列收敛定出 $K$（使 $k \ge K$ 时 $|a_{n_k} - L| < \varepsilon/2$）；最后**挑定一个具体的 $k_0$**，只要同时满足 $k_0 \ge K$ 且 $n_{k_0} \ge N_1$（比如直接取 $k_0 = \max(K, N_1)$，因为 $n_{k_0} \ge k_0 \ge N_1$！），那么对**一切** $n \ge N_1$，桥梁两段同时小于 $\varepsilon/2$，收工！
 
 > [!example]- 正式证明（点击展开自测）
 > **（$\Rightarrow$ 必要性）**：设 $\lim_{n\to\infty} a_n = L$。任取 $\varepsilon > 0$，存在 $N \in \mathbb{N}$ 使得对一切 $n \ge N$ 有 $|a_n - L| < \frac{\varepsilon}{2}$。于是对一切 $m, n \ge N$，由三角不等式：
-> $$|a_n - a_m| = |(a_n - L) + (L - a_m)| \le |a_n - L| + |a_m - L| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.$$
+>
+> $$
+> |a_n - a_m| = |(a_n - L) + (L - a_m)| \le |a_n - L| + |a_m - L| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.
+> $$
+>
 > 故 $(a_n)$ 是柯西序列。
 >
 > **（$\Leftarrow$ 充分性，同时证明 `BW => CC`）**：假设 $(a_n)$ 是柯西序列。
 >
 > **第 1 步（证明 $(a_n)$ 有界）**：在柯西定义中取 $\varepsilon = 1$，存在 $N_0 \in \mathbb{N}$ 使得对一切 $m, n \ge N_0$ 有 $|a_n - a_m| < 1$。固定 $m = N_0$，对一切 $n \ge N_0$ 有 $|a_n| \le |a_n - a_{N_0}| + |a_{N_0}| < 1 + |a_{N_0}|$。令
-> $$M = \max\bigl\{ |a_1|, \, |a_2|, \, \dots, \, |a_{N_0 - 1}|, \, 1 + |a_{N_0}| \bigr\},$$
+>
+> $$
+> M = \max\bigl\{ |a_1|, \, |a_2|, \, \dots, \, |a_{N_0 - 1}|, \, 1 + |a_{N_0}| \bigr\},
+> $$
+>
 > 则对一切 $n \in \mathbb{N}$ 有 $|a_n| \le M$，即 $(a_n)$ 有界。
 >
 > **第 2 步（提取收敛子列）**：由 Bolzano-Weierstrass 定理（定理 2.3.4），存在收敛子列 $(a_{n_k})$ 及实数 $L \in \mathbb{R}$ 使得 $\lim_{k\to\infty} a_{n_k} = L$。
@@ -162,7 +190,11 @@ flowchart TD
 > * 由 $a_{n_k} \to L$，存在 $K \in \mathbb{N}$ 使得对一切 $k \ge K$ 有 $|a_{n_k} - L| < \frac{\varepsilon}{2}$。
 >
 > 取定一个指标 $k_0 = \max(K, N_1)$。因 $(n_k)$ 严格递增，有 $n_{k_0} \ge k_0 \ge N_1$，且 $k_0 \ge K$。因此对**一切** $n \ge N_1$，同时有 $|a_n - a_{n_{k_0}}| < \frac{\varepsilon}{2}$ 与 $|a_{n_{k_0}} - L| < \frac{\varepsilon}{2}$，从而
-> $$|a_n - L| \le |a_n - a_{n_{k_0}}| + |a_{n_{k_0}} - L| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.$$
+>
+> $$
+> |a_n - L| \le |a_n - a_{n_{k_0}}| + |a_{n_{k_0}} - L| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.
+> $$
+>
 > 故 $\lim_{n\to\infty} a_n = L$。 $\blacksquare$
 
 ---
@@ -214,7 +246,11 @@ flowchart TD
 >
 > 归纳立得对一切 $n \ge 0$：$a_0 \le a_n \le a_{n+1} \le b_{n+1} \le b_n \le b_0$，$b_n$ 是 $A$ 的上界，$a_n$ 不是 $A$ 的上界，且 $b_n - a_n = \frac{b_0 - a_0}{2^n}$。
 > 对任意 $m \ge n \ge 0$，因 $a_n \le a_m \le b_n$ 且 $a_n \le b_m \le b_n$，有
-> $$0 \le a_m - a_n \le b_n - a_n = \frac{b_0 - a_0}{2^n}, \qquad 0 \le b_n - b_m \le \frac{b_0 - a_0}{2^n}.$$
+>
+> $$
+> 0 \le a_m - a_n \le b_n - a_n = \frac{b_0 - a_0}{2^n}, \qquad 0 \le b_n - b_m \le \frac{b_0 - a_0}{2^n}.
+> $$
+>
 > 对任意 $\varepsilon > 0$，由阿基米德性质（AP）存在 $N \in \mathbb{N}$ 使 $N > \frac{b_0 - a_0}{\varepsilon}$，从而 $2^N > N \implies \frac{b_0 - a_0}{2^N} < \varepsilon$。因此 $(a_n)$ 与 $(b_n)$ 均为柯西序列。
 >
 > 由 **CC**，两者均在 $F$ 中收敛；又因 $b_n - a_n = \frac{b_0 - a_0}{2^n} \to 0$，它们具有同一极限 $s = \lim a_n = \lim b_n \in F$。
@@ -229,7 +265,11 @@ flowchart TD
 >
 > 所得闭区间套满足 $b_n - a_n = \frac{b - a}{2^n} \to 0$（由 AP 保证）。由 **NIP**，存在唯一公共点 $\xi \in \bigcap_{n=0}^\infty I_n \subseteq [a, b]$。因 $\mathcal{U}$ 覆盖 $[a, b]$，必存在某个开区间 $U_{\alpha_0} = (u, v) \in \mathcal{U}$ 包含 $\xi$，即 $u < \xi < v$。
 > 令 $\delta = \min(\xi - u, \, v - \xi) > 0$。由 AP，存在 $n \in \mathbb{N}$ 使得 $\frac{b - a}{2^n} < \delta$。由于 $\xi \in I_n = [a_n, b_n]$，对任意 $x \in I_n$ 有 $|x - \xi| \le b_n - a_n < \delta$，故
-> $$I_n \subseteq (\xi - \delta, \, \xi + \delta) \subseteq (u, v) = U_{\alpha_0}.$$
+>
+> $$
+> I_n \subseteq (\xi - \delta, \, \xi + \delta) \subseteq (u, v) = U_{\alpha_0}.
+> $$
+>
 > 这表明仅用单个开区间 $\{U_{\alpha_0}\}$ 即可覆盖 $I_n$，与 $I_n$ 不能被有限覆盖的构造矛盾！故必存在有限子覆盖。
 >
 > ---
@@ -242,10 +282,18 @@ flowchart TD
 > * **情形 2（$x$ 不是 $A$ 的上界）**：必存在元素 $a_x \in A$ 满足 $x < a_x$。定义开区间 $J_x = (x - 1, a_x)$。注意：对任意 $z \in J_x$，有 $z < a_x \in A$，故 $z$ 必不是 $A$ 的上界。
 >
 > 显然所有此类开区间构成 $[a_0, M]$ 的一个开覆盖。由 **HB**，存在有限子覆盖：
-> $$[a_0, M] \subseteq I_{x_1} \cup \dots \cup I_{x_p} \cup J_{y_1} \cup \dots \cup J_{y_q}.$$
+>
+> $$
+> [a_0, M] \subseteq I_{x_1} \cup \dots \cup I_{x_p} \cup J_{y_1} \cup \dots \cup J_{y_q}.
+> $$
+>
 > 因为 $M$ 是 $A$ 的上界，$M$ 不可能落入任何 $J_{y_j}$，因此必被某个 $I_{x_i}$ 覆盖，故 $p \ge 1$。
 > 令有限集合 $\{u_{x_1}, \dots, u_{x_p}\}$ 的最小元素为
-> $$s := \min\{u_{x_1}, \, \dots, \, u_{x_p}\}.$$
+>
+> $$
+> s := \min\{u_{x_1}, \, \dots, \, u_{x_p}\}.
+> $$
+>
 > 验证 $s$ 的位置与身份：
 > * $s$ 等于某个 $u_{x_{i_0}}$，故 $s$ 是 $A$ 的上界；
 > * 因为 $a_0$ 不是 $A$ 的上界而 $s$ 是上界，故必有 $a_0 < s$；又对所有 $i$ 有 $u_{x_i} < x_i \le M$，故 $s < M$。因此 $s \in (a_0, M) \subset [a_0, M]$；

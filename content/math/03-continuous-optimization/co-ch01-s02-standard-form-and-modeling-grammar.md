@@ -1,5 +1,5 @@
 ---
-title: "线性规划的标准型与建模语法：等价变换与编译器思维"
+title: "1.2 标准型与建模语法"
 book: continuous-optimization
 part: "Part I"
 chapter: "01"
@@ -75,7 +75,10 @@ updated: 2026-12-11
 >    \end{aligned}$$
 >    *(工程惯例：通常额外要求 $b \ge 0$；若某行 $b_i < 0$，将整行方程两边同乘 $-1$ 即可。)*
 > 2. **不等式型（Inequality / Canonical Form LP）**——多面体几何、半空间交集与对称对偶的常用语言：
->    $$\min \; c^T x \quad \text{s.t.} \quad Ax \ge b \quad (\text{或带 } x \ge 0), \qquad \text{以及资源分配型 } \max \; c^T x \quad \text{s.t.} \quad Ax \le b, \; x \ge 0.$$
+>
+> $$
+> \min \; c^T x \quad \text{s.t.} \quad Ax \ge b \quad (\text{或带 } x \ge 0), \qquad \text{以及资源分配型 } \max \; c^T x \quad \text{s.t.} \quad Ax \le b, \; x \ge 0.
+> $$
 
 > [!note] 避坑提示：不同教材与求解器的术语差异
 > * **Bertsimas & Tsitsiklis**（本书采用）与 **Boyd & Vandenberghe** 把 $\min c^T x \;\text{s.t.}\; Ax = b, \; x \ge 0$ 称为 **Standard Form（标准型）**；而部分早期运筹教材把 $\max c^T x \;\text{s.t.}\; Ax \le b, \; x \ge 0$ 称为标准型。阅读文献时不要背名称，**直接看它的数学方程**！
@@ -115,7 +118,11 @@ $$\begin{aligned}
    * $x_3 = \tilde{x}_3 + 1$（$\tilde{x}_3 \ge 0$）；
    * $x_4 = -x_4'$（$x_4' \ge 0$）。
 2. **目标翻转并代入**：
-   $$\min \; (-z) = -3(\tilde{x}_1 - 2) + 2(x_2^+ - x_2^-) - 4(\tilde{x}_3 + 1) - x_4' = (-3\tilde{x}_1 + 2x_2^+ - 2x_2^- - 4\tilde{x}_3 - x_4') + 2.$$
+
+$$
+\min \; (-z) = -3(\tilde{x}_1 - 2) + 2(x_2^+ - x_2^-) - 4(\tilde{x}_3 + 1) - x_4' = (-3\tilde{x}_1 + 2x_2^+ - 2x_2^- - 4\tilde{x}_3 - x_4') + 2.
+$$
+
    常数偏移 $d_{\text{shift}} = 2$，求解最小化部分得 $p_{\text{std}}^*$ 后，原最大利润为 $z^* = -(p_{\text{std}}^* + 2)$。
 3. **三条原约束代入并补松弛/剩余变量**：
    * 约束 1（$\le$）：$(\tilde{x}_1 - 2) - (x_2^+ - x_2^-) + (\tilde{x}_3 + 1) - x_4' + s_1 = 8 \implies \tilde{x}_1 - x_2^+ + x_2^- + \tilde{x}_3 - x_4' + s_1 = 9$；
@@ -169,7 +176,11 @@ $$\begin{aligned}
 > [!abstract] 定理 1.2.2（自由变量拆分的互补支撑定理）
 > 在经过自由变量拆分 $x_j = x_j^+ - x_j^-$（$x_j^+, x_j^- \ge 0$）构造的标准等式型线性规划 $(P_{\text{std}})$ 中：
 > 1. **（基本可行解的代数刚性）** 在任意**基本可行解（BFS）**（特别是单纯形法返回的任何最优解）中，**绝不可能同时出现 $x_j^+ > 0$ 且 $x_j^- > 0$**，即恒有
->    $$x_j^+ \cdot x_j^- = 0.$$
+>
+> $$
+> x_j^+ \cdot x_j^- = 0.
+> $$
+>
 > 2. **（一般可行解的典范净化）** 即使某个非基求解器（如内点法）返回了一个同时满足 $x_j^+ > 0, x_j^- > 0$ 的可行解（或最优解），令 $\delta = \min(x_j^+, x_j^-)$ 后得到的 $(\tilde{x}_j^+, \tilde{x}_j^-) = (x_j^+ - \delta, \; x_j^- - \delta)$ 仍保持**可行且目标值完全不变**，并满足 $\tilde{x}_j^+ \cdot \tilde{x}_j^- = 0$。
 
 > [!tip] 草稿思维（Scratchwork：线性代数的一记绝杀！）
@@ -182,7 +193,11 @@ $$\begin{aligned}
 
 > [!example]- 正式证明（点击展开自测）
 > **证明第 1 部分**：在标准型约束 $A_{\text{std}} z = b_{\text{std}}$ 中，变量 $x_j^+$ 与 $x_j^-$ 对应的系数列分别为 $v_+ = A_j$ 与 $v_- = -A_j$。若在某个基本可行解（BFS）中同时有 $x_j^+ > 0$ 且 $x_j^- > 0$，则这两个变量必须同属于该 BFS 的基变量集合（因为所有非基变量均取 $0$），从而 $v_+$ 与 $v_-$ 同为可逆基矩阵 $B$ 的两列。但
-> $$1 \cdot v_+ + 1 \cdot v_- = A_j + (-A_j) = 0,$$
+>
+> $$
+> 1 \cdot v_+ + 1 \cdot v_- = A_j + (-A_j) = 0,
+> $$
+>
 > 表明 $B$ 的列线性相关，与 $B$ 可逆（满秩）矛盾！故必有 $x_j^+ = 0$ 或 $x_j^- = 0$，即 $x_j^+ \cdot x_j^- = 0$。
 >
 > **证明第 2 部分**：设任意可行解 $z$ 中有 $x_j^+ \ge 0, x_j^- \ge 0$。令 $\delta = \min(x_j^+, x_j^-) \ge 0$，并定义 $\tilde{x}_j^+ = x_j^+ - \delta \ge 0$、$\tilde{x}_j^- = x_j^- - \delta \ge 0$（其余分量不变）。显然：
@@ -373,13 +388,21 @@ print(f"自由变量 x2 拆分验证: x2^+ = {res_std.x[i_pos]:.4f}, x2^- = {res
 
 ### A. 概念与建模语法辨析
 1. 把下面这个含双边区间约束的 LP 手工转化为标准等式型（要求全部变量非负、全部约束为等式、右端全非负）：
-   $$\max \; 2x_1 - 5x_2 \quad \text{s.t.} \quad 3 \le x_1 + 2x_2 \le 10, \quad x_1 \ge -1, \quad x_2 \in \mathbb{R}.$$
+
+$$
+\max \; 2x_1 - 5x_2 \quad \text{s.t.} \quad 3 \le x_1 + 2x_2 \le 10, \quad x_1 \ge -1, \quad x_2 \in \mathbb{R}.
+$$
+
    *(提示：把双边区间约束拆成一条 $\ge 3$ 和一条 $\le 10$；也可以思考能不能只用 **1 条等式 + 1 个有界松弛变量**？)*
 2. 在标准型 $Ax = b, \; x \ge 0$ 中，如果某条约束的松弛变量在最优解处取到 $s_i^* = 0$，说明了什么几何与业务事实？如果 $s_i^* > 0$ 又说明什么？
 
 ### B. 严格证明
 3. **（更紧凑的自由变量拆分技巧：用 $k+1$ 个变量代替 $2k$ 个！）** 假设一个 LP 中有 $k$ 个自由变量 $x_1, \dots, x_k \in \mathbb{R}$。如果逐个拆分 $x_j = x_j^+ - x_j^-$，会膨胀成 $2k$ 个非负变量。有人提出只需引入 **$1$ 个公共负部变量** $x^- \ge 0$ 与 $k$ 个非负变量 $\tilde{x}_1, \dots, \tilde{x}_k \ge 0$，令
-   $$x_j = \tilde{x}_j - x^-, \qquad j = 1, \dots, k.$$
+
+$$
+x_j = \tilde{x}_j - x^-, \qquad j = 1, \dots, k.
+$$
+
    请严格证明：这种只增加 $1$ 个变量的替换方案，与原线性规划完全等价！（提示：对任意 $x_1, \dots, x_k \in \mathbb{R}$，取 $x^- = \max\bigl(0, -\min_j x_j\bigr)$ 构造满射原像。）
 4. **（行满秩预处理等价性）** 在标准型 $Ax = b, \; x \ge 0$ 中，假设 $A \in \mathbb{R}^{m \times n}$ 的第 $m$ 行是前 $m-1$ 行的线性组合：$a_m^T = \sum_{i=1}^{m-1} \lambda_i a_i^T$。证明：
    * 若 $b_m \ne \sum_{i=1}^{m-1} \lambda_i b_i$，原 LP 必**不可行**；

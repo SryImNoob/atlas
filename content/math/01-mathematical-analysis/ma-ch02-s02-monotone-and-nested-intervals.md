@@ -1,5 +1,5 @@
 ---
-title: "单调有界定理、闭区间套定理与复利极限常数 e"
+title: "2.2 单调有界、区间套与常数 e"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -58,9 +58,17 @@ updated: 2026-12-11
 
 > [!info]- 背景补给（代数与前章衔接）：证明 $e$ 存在只需要三把初等小刀
 > 1. **二项式定理（Binomial Theorem）**：对任意实数 $a, b$ 与正整数 $n$，
->    $$(a + b)^n = \sum_{k=0}^n \binom{n}{k} a^{n-k} b^k, \qquad \binom{n}{k} = \frac{n(n-1)\cdots(n-k+1)}{k!}.$$
+>
+> $$
+> (a + b)^n = \sum_{k=0}^n \binom{n}{k} a^{n-k} b^k, \qquad \binom{n}{k} = \frac{n(n-1)\cdots(n-k+1)}{k!}.
+> $$
+>
 > 2. **阶乘与等比级数放缩**：对一切整数 $k \ge 1$，有 $k! = 1 \cdot 2 \cdot 3 \cdots k \ge 1 \cdot 2 \cdot 2 \cdots 2 = 2^{k-1}$，故 $\frac{1}{k!} \le \frac{1}{2^{k-1}}$。结合有限等比求和公式：
->    $$\sum_{k=1}^n \frac{1}{2^{k-1}} = 1 + \frac{1}{2} + \frac{1}{4} + \dots + \frac{1}{2^{n-1}} = 2 - \frac{1}{2^{n-1}} < 2.$$
+>
+> $$
+> \sum_{k=1}^n \frac{1}{2^{k-1}} = 1 + \frac{1}{2} + \frac{1}{4} + \dots + \frac{1}{2^{n-1}} = 2 - \frac{1}{2^{n-1}} < 2.
+> $$
+>
 > 3. **上确界的 $\varepsilon$-刻画**（回顾 [[ma-ch01-s03-completeness-and-supremum|定理 1.3.3]]）：设 $s = \sup A$，则对任意 $\varepsilon > 0$，必存在某个元素 $a \in A$ 满足 $s - \varepsilon < a \le s$。
 
 ---
@@ -82,7 +90,11 @@ updated: 2026-12-11
 
 > [!note] 定义 2.2.2（闭区间套 / Nested Closed Intervals）
 > 一列非空有界闭区间 $I_n = [a_n, b_n]$（其中 $a_n \le b_n$）如果满足层层包含关系
-> $$I_1 \supseteq I_2 \supseteq I_3 \supseteq \dots \supseteq I_n \supseteq I_{n+1} \supseteq \dots$$
+>
+> $$
+> I_1 \supseteq I_2 \supseteq I_3 \supseteq \dots \supseteq I_n \supseteq I_{n+1} \supseteq \dots
+> $$
+>
 > （即 $a_1 \le a_2 \le \dots \le a_n \le \dots \le b_n \le \dots \le b_2 \le b_1$），则称 $(I_n)_{n=1}^\infty$ 为一列**闭区间套**。
 
 > [!warning] 为什么“闭”与“有界”缺一不可？两个致命反例！
@@ -113,9 +125,17 @@ updated: 2026-12-11
 >
 > 令集合 $A = \{a_n : n \in \mathbb{N}\}$。因 $a_1 \in A$ 且 $(a_n)$ 有上界，由实数完备性公理，上确界 $s = \sup A \in \mathbb{R}$ 存在。
 > 任取 $\varepsilon > 0$。由上确界的 $\varepsilon$-刻画（[[ma-ch01-s03-completeness-and-supremum|定理 1.3.3]]），存在某个自然数 $N \in \mathbb{N}$ 使得
-> $$s - \varepsilon < a_N \le s.$$
+>
+> $$
+> s - \varepsilon < a_N \le s.
+> $$
+>
 > 因为 $(a_n)$ 单调递增，且 $s$ 是 $A$ 的上界，对一切 $n \ge N$ 均有
-> $$s - \varepsilon < a_N \le a_n \le s < s + \varepsilon \implies |a_n - s| < \varepsilon.$$
+>
+> $$
+> s - \varepsilon < a_N \le a_n \le s < s + \varepsilon \implies |a_n - s| < \varepsilon.
+> $$
+>
 > 由极限定义，$\lim_{n\to\infty} a_n = s = \sup\{a_n : n \in \mathbb{N}\}$。 $\blacksquare$
 
 ---
@@ -136,9 +156,17 @@ updated: 2026-12-11
 
 > [!example]- 正式证明（点击展开自测）
 > 由 $I_1 \supseteq I_2 \supseteq \dots \supseteq I_n \supseteq I_{n+1} \supseteq \dots$ 可知，对一切 $n \in \mathbb{N}$ 有
-> $$a_1 \le a_n \le a_{n+1} \le b_{n+1} \le b_n \le b_1.$$
+>
+> $$
+> a_1 \le a_n \le a_{n+1} \le b_{n+1} \le b_n \le b_1.
+> $$
+>
 > 因此，$(a_n)$ 单调递增且有上界 $b_1$；$(b_n)$ 单调递减且有下界 $a_1$。由定理 2.2.3（单调有界定理），极限
-> $$\alpha = \lim_{n\to\infty} a_n = \sup_n a_n, \qquad \beta = \lim_{n\to\infty} b_n = \inf_n b_n$$
+>
+> $$
+> \alpha = \lim_{n\to\infty} a_n = \sup_n a_n, \qquad \beta = \lim_{n\to\infty} b_n = \inf_n b_n
+> $$
+>
 > 均存在。又因对一切 $n$ 有 $a_n \le b_n$，由极限保序性（定理 2.1.6）得 $\alpha \le \beta$。
 >
 > **验证（1）交集非空**：对任意 $k \in \mathbb{N}$，有 $a_k \le \sup_n a_n = \alpha \le \beta = \inf_n b_n \le b_k$。因此 $[\alpha, \beta] \subseteq [a_k, b_k] = I_k$ 对一切 $k$ 成立，从而 $\alpha \in [\alpha, \beta] \subseteq \bigcap_{k=1}^\infty I_k \neq \emptyset$。
@@ -155,35 +183,61 @@ updated: 2026-12-11
 > 设 $x_n = \left(1 + \frac{1}{n}\right)^n$，$s_n = \sum_{k=0}^n \frac{1}{k!} = 1 + 1 + \frac{1}{2!} + \dots + \frac{1}{n!}$。则：
 > 1. 序列 $(x_n)$ 严格单调递增且有上界 $3$，故极限 $e := \lim_{n\to\infty}\left(1 + \frac{1}{n}\right)^n \in (2, 3]$ 存在；
 > 2. 阶乘部分和序列 $(s_n)$ 也单调递增且有上界 $3$，并且两者的极限完全相等：
->    $$e = \lim_{n\to\infty}\left(1 + \frac{1}{n}\right)^n = \lim_{n\to\infty}\sum_{k=0}^n \frac{1}{k!} \approx 2.718281828459045\dots$$
+>
+> $$
+> e = \lim_{n\to\infty}\left(1 + \frac{1}{n}\right)^n = \lim_{n\to\infty}\sum_{k=0}^n \frac{1}{k!} \approx 2.718281828459045\dots
+> $$
 
 > [!tip] 草稿思维（Scratchwork：展开后逐项比大小 + 神奇的“先固定 $m$ 再让 $n\to\infty$”双极限法！）
 > 用二项式定理把 $x_n$ 展开，奇迹立刻显现：
-> $$x_n = \sum_{k=0}^n \binom{n}{k} \frac{1}{n^k} = 1 + 1 + \sum_{k=2}^n \frac{1}{k!} \underbrace{\left(1 - \frac{1}{n}\right)\left(1 - \frac{2}{n}\right)\cdots\left(1 - \frac{k-1}{n}\right)}_{\text{每个括号都严格介于 } 0 \text{ 与 } 1 \text{ 之间！}}.$$
+>
+> $$
+> x_n = \sum_{k=0}^n \binom{n}{k} \frac{1}{n^k} = 1 + 1 + \sum_{k=2}^n \frac{1}{k!} \underbrace{\left(1 - \frac{1}{n}\right)\left(1 - \frac{2}{n}\right)\cdots\left(1 - \frac{k-1}{n}\right)}_{\text{每个括号都严格介于 } 0 \text{ 与 } 1 \text{ 之间！}}.
+> $$
+>
 > 盯着这一行式子，**三个绝妙事实**同时跃入眼帘：
 > 1. **为什么 $x_n < x_{n+1}$？** 把 $n$ 换成 $n+1$ 时：（i）求和多了最后一项正数；（ii）原来每一项里的每个因子 $1 - \frac{j}{n}$ 都严格变大成了 $1 - \frac{j}{n+1}$！于是 $x_n < x_{n+1}$ 一眼看穿！
 > 2. **为什么 $x_n \le s_n < 3$？** 把每个小于 $1$ 的括号直接扔掉放大成 $1$，就得到 $x_n \le s_n$！而 $s_n = 1 + \sum_{k=1}^n \frac{1}{k!} \le 1 + \sum_{k=1}^n \frac{1}{2^{k-1}} = 3 - \frac{1}{2^{n-1}} < 3$！所以 $x_n$ 与 $s_n$ 都单调递增且被 $3$ 封顶，由 MCT 两者极限 $e := \lim x_n$ 和 $S := \lim s_n$ 均存在，且立刻有 $e \le S$！
 > 3. **怎么证明反向不等式 $S \le e$？** 如果直接对 $x_n$ 整行令 $n \to \infty$，项数 $n$ 也在变多，四则运算法则只能管**有限多项**的和！
 >    **分析学黄金套路（截断固定 $m$ 法）**：任取一个**固定的**整数 $m \ge 2$，然后只考虑 $n \ge m$，把 $x_n$ 展开式里第 $m$ 项后面的正项全部丢掉：
->    $$x_n \ge 1 + 1 + \sum_{k=2}^m \frac{1}{k!}\left(1 - \frac{1}{n}\right)\cdots\left(1 - \frac{k-1}{n}\right).$$
+>
+> $$
+> x_n \ge 1 + 1 + \sum_{k=2}^m \frac{1}{k!}\left(1 - \frac{1}{n}\right)\cdots\left(1 - \frac{k-1}{n}\right).
+> $$
+>
 >    太妙了！右边现在只有**固定的有限个（$m+1$ 个）加项**！固定 $m$，放心让 $n \to \infty$，每个括号都趋于 $1$，于是右边极限正好是 $s_m$！由保序性得 $e = \lim_{n\to\infty} x_n \ge s_m$。既然这对**一切** $m$ 成立，再令 $m \to \infty$，立得 $e \ge S$！夹在一起就是 $e = S$！
 
 > [!example]- 正式证明（点击展开自测）
 > 对任意 $n \in \mathbb{N}$，由二项式定理：
-> $$x_n = \left(1 + \frac{1}{n}\right)^n = \sum_{k=0}^n \frac{n(n-1)\cdots(n-k+1)}{k!\,n^k} = 1 + 1 + \sum_{k=2}^n \frac{1}{k!}\prod_{j=1}^{k-1}\left(1 - \frac{j}{n}\right).$$
+>
+> $$
+> x_n = \left(1 + \frac{1}{n}\right)^n = \sum_{k=0}^n \frac{n(n-1)\cdots(n-k+1)}{k!\,n^k} = 1 + 1 + \sum_{k=2}^n \frac{1}{k!}\prod_{j=1}^{k-1}\left(1 - \frac{j}{n}\right).
+> $$
 >
 > **第 1 步（单调性与有界性）**：
 > 对任意 $k \in \{2, \dots, n\}$ 和 $j \in \{1, \dots, k-1\}$，均有 $0 < 1 - \frac{j}{n} < 1 - \frac{j}{n+1} < 1$。因此，将 $n$ 换为 $n+1$ 时，上述展开式原有的每一项都严格增大（$k \ge 2$），且还多出一项正的 $k = n+1$ 项，故 $x_n < x_{n+1}$（特别地，$x_1 = 2 < x_2 = 2.25$）。
 >
 > 同时，放缩每个乘积因子 $\le 1$，得 $x_n \le \sum_{k=0}^n \frac{1}{k!} = s_n$。注意到 $s_n < s_{n+1}$ 且对一切 $k \ge 1$ 有 $k! \ge 2^{k-1}$，故
-> $$x_n \le s_n = 1 + \sum_{k=1}^n \frac{1}{k!} \le 1 + \sum_{k=1}^n \frac{1}{2^{k-1}} = 1 + \left(2 - \frac{1}{2^{n-1}}\right) < 3.$$
+>
+> $$
+> x_n \le s_n = 1 + \sum_{k=1}^n \frac{1}{k!} \le 1 + \sum_{k=1}^n \frac{1}{2^{k-1}} = 1 + \left(2 - \frac{1}{2^{n-1}}\right) < 3.
+> $$
+>
 > 由定理 2.2.3（单调有界定理），极限 $e := \lim_{n\to\infty} x_n$ 与 $S := \lim_{n\to\infty} s_n$ 均存在，且 $2 < e \le S \le 3$。
 >
 > **第 2 步（证明 $e = S$）**：
 > 任意固定正整数 $m \ge 2$。对一切 $n \ge m$，舍去 $x_n$ 展开式中 $k > m$ 的正项，得
-> $$x_n \ge 1 + 1 + \sum_{k=2}^m \frac{1}{k!}\prod_{j=1}^{k-1}\left(1 - \frac{j}{n}\right).$$
+>
+> $$
+> x_n \ge 1 + 1 + \sum_{k=2}^m \frac{1}{k!}\prod_{j=1}^{k-1}\left(1 - \frac{j}{n}\right).
+> $$
+>
 > 固定 $m$，令 $n \to \infty$。因右边是有限项的和与有限项的积，由四则运算法则（定理 2.1.7），右边的极限为 $1 + 1 + \sum_{k=2}^m \frac{1}{k!} = s_m$。由极限保序性（定理 2.1.6），得
-> $$e = \lim_{n\to\infty} x_n \ge s_m.$$
+>
+> $$
+> e = \lim_{n\to\infty} x_n \ge s_m.
+> $$
+>
 > 由于上述不等式对一切 $m \ge 2$ 成立，令 $m \to \infty$ 再次应用保序性，得 $e \ge \lim_{m\to\infty} s_m = S$。结合第 1 步的 $e \le S$，最终得 $e = S$。 $\blacksquare$
 
 ---
@@ -193,18 +247,33 @@ updated: 2026-12-11
 
 > [!tip] 草稿思维（Scratchwork：把整数夹在 $0$ 和 $1$ 之间的秒杀术！）
 > 阶乘表示 $e = \sum_{k=0}^\infty \frac{1}{k!}$ 不仅收敛极快，还直接送给了我们一个紧致得吓人的余项估计：
-> $$0 < e - s_n = \frac{1}{(n+1)!} + \frac{1}{(n+2)!} + \dots < \frac{1}{(n+1)!}\left(1 + \frac{1}{n+1} + \frac{1}{(n+1)^2} + \dots\right) = \frac{1}{n! \cdot n}!$$
+>
+> $$
+> 0 < e - s_n = \frac{1}{(n+1)!} + \frac{1}{(n+2)!} + \dots < \frac{1}{(n+1)!}\left(1 + \frac{1}{n+1} + \frac{1}{(n+1)^2} + \dots\right) = \frac{1}{n! \cdot n}!
+> $$
+>
 > 现在假设 $e = \frac{p}{q}$（$p, q \in \mathbb{N}$），把 $n$ 就取成这个分母 $q$，然后在不等式 $0 < e - s_q < \frac{1}{q! \cdot q}$ 两边同乘 $q!$！
 > 看看中间发生了什么：$q! \cdot e = (q-1)! \cdot p$ 是**整数**，$q! \cdot s_q = \sum_{k=0}^q \frac{q!}{k!}$ 也是**整数**！于是两个整数之差被死死夹在了 $0$ 和 $\frac{1}{q} \le 1$ 之间——可 $0$ 和 $1$ 之间根本不存在整数！
 
 > [!example]- 正式证明（点击展开自测）
 > 先估计 $e - s_n$ 的上界。对任意固定的 $n \ge 1$ 和任意 $m > n$，利用 $(n+j)! \ge (n+1)! \cdot (n+1)^{j-1}$（$j \ge 1$），有
-> $$s_m - s_n = \sum_{j=1}^{m-n} \frac{1}{(n+j)!} \le \frac{1}{(n+1)!} \sum_{j=0}^{m-n-1} \frac{1}{(n+1)^j} < \frac{1}{(n+1)!} \cdot \frac{1}{1 - \frac{1}{n+1}} = \frac{1}{n!\,n}.$$
+>
+> $$
+> s_m - s_n = \sum_{j=1}^{m-n} \frac{1}{(n+j)!} \le \frac{1}{(n+1)!} \sum_{j=0}^{m-n-1} \frac{1}{(n+1)^j} < \frac{1}{(n+1)!} \cdot \frac{1}{1 - \frac{1}{n+1}} = \frac{1}{n!\,n}.
+> $$
+>
 > 令 $m \to \infty$，由于 $(s_m)$ 严格递增且等号取不到（$j \ge 2$ 时 $(n+2)! = (n+1)!(n+2) > (n+1)!(n+1)$），可得严格不等式：
-> $$0 < e - s_n < \frac{1}{n!\,n} \qquad (\forall n \in \mathbb{N}).$$
+>
+> $$
+> 0 < e - s_n < \frac{1}{n!\,n} \qquad (\forall n \in \mathbb{N}).
+> $$
 >
 > 现用反证法：假设 $e \in \mathbb{Q}$，可写为 $e = \frac{p}{q}$，其中 $p, q \in \mathbb{N}$。在上式中取 $n = q$ 并两边同乘 $q!$，得到
-> $$0 < q!\,(e - s_q) < \frac{1}{q} \le 1.$$
+>
+> $$
+> 0 < q!\,(e - s_q) < \frac{1}{q} \le 1.
+> $$
+>
 > 然而，$q!\,e = q!\,\frac{p}{q} = (q-1)!\,p \in \mathbb{Z}$，且 $q!\,s_q = \sum_{k=0}^q \frac{q!}{k!} \in \mathbb{Z}$（因 $k \le q$ 时 $k!$ 整除 $q!$）。故 $q!\,(e - s_q)$ 必为一个严格介于 $0$ 与 $1$ 之间的整数，矛盾！因此 $e \notin \mathbb{Q}$。 $\blacksquare$
 
 *(注：1873 年，法国数学家 Charles Hermite 进一步证明了 $e$ 甚至是**超越数**——它不是任何非零整系数多项式方程的根。另外，在 [[ma-ch08-s03-rigorous-transcendental-functions|第 8.3 节]] 中，我们将用幂级数把 $e^x = \sum_{k=0}^\infty \frac{x^k}{k!}$ 推广到全体实数并彻底摆脱几何循环论证。)*
@@ -324,7 +393,10 @@ n = 10^17  ->  (1 + 1/n)^n = 1.000000000000000  |  |x_n - e| = 1.718e+00
    > [!tip]- 思路提示
    > 要证 $y_{n-1} > y_n$，计算比值 $\frac{y_{n-1}}{y_n} = \left(\frac{n^2}{n^2 - 1}\right)^n \cdot \frac{n}{n+1} = \left(1 + \frac{1}{n^2 - 1}\right)^n \cdot \frac{n}{n+1}$，利用 Bernoulli 不等式 $(1 + h)^n > 1 + nh$（$h > 0, n \ge 2$）即可得比值严格大于 $1$！
 6. **（挑战题：证明 $\lim_{n\to\infty} \left(1 - \frac{1}{n}\right)^n = e^{-1}$）** 仅用本节结论与四则运算法则，无需对数或洛必达法则，证明对 $n \ge 2$：
-   $$\lim_{n\to\infty}\left(1 - \frac{1}{n}\right)^n = \frac{1}{e}.$$
+
+$$
+\lim_{n\to\infty}\left(1 - \frac{1}{n}\right)^n = \frac{1}{e}.
+$$
    > [!tip]- 思路提示
    > 写倒数：$\left(1 - \frac{1}{n}\right)^{-n} = \left(\frac{n}{n-1}\right)^n = \left(1 + \frac{1}{n-1}\right)^{n-1} \cdot \left(1 + \frac{1}{n-1}\right) \to e \cdot 1 = e$！
 

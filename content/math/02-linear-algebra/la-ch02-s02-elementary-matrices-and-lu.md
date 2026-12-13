@@ -1,5 +1,5 @@
 ---
-title: "初等矩阵与 LU 分解：把消元变成乘法与复杂度革命"
+title: "2.2 初等矩阵与 LU 分解"
 book: linear-algebra
 part: "Part I"
 chapter: "02"
@@ -45,7 +45,10 @@ updated: 2026-12-11
 1948 年，现代计算机科学之父**艾伦·图灵（Alan Turing）**在英国国家物理实验室（NPL）发表了一篇划时代的数值计算论文《矩阵过程中的舍入误差》（*Rounding-Off Errors in Matrix Processes*）。在论文中，图灵与波兰数学家 Tadeusz Banachiewicz、美国工程师 Prescott Crout 几乎处于同一历史浪潮之中，共同把拥有两千年历史的**高斯消元法**完成了一次惊艳的“代数变身”：
 
 > **与其把高斯消元看作“盯着右端项 $b$ 一步步把 $A$ 毁掉变成 $U$ 的一次性手艺”，不如把它写成一条优雅的矩阵分解恒等式：**
-> $$A = LU \quad \text{（或在需要行交换时写作 } PA = LU\text{）！}$$
+>
+> $$
+> A = LU \quad \text{（或在需要行交换时写作 } PA = LU\text{）！}
+> $$
 
 为什么要大费周章把“消元步骤”存成矩阵 $L$ 和 $U$？想象你是一名航空结构工程师，正在用有限元方法模拟一架波音 787 机翼的受力形变：
 * 机翼的几何与材料刚度决定了一个巨大的线性方程组系数矩阵 $A$（比如 $n = 10{,}000$ 阶）；
@@ -54,7 +57,11 @@ updated: 2026-12-11
 如果你每次换一个新载荷 $b^{(k)}$ 都从头对 $[A \mid b^{(k)}]$ 做高斯消元，你就要把同样繁重的消元过程白白重复 **500 遍**！而一旦你把 $A$ 事先分解成 $PA = LU$ 并永久保存下来：
 * 最烧脑的消元分解只需做 **1 次**（开销 $\frac{2}{3} n^3$ 次浮点运算）；
 * 此后每来一个全新载荷 $b^{(k)}$，方程 $Ax = b \iff LUx = Pb$ 自动拆成两个几乎瞬间算完的**三角方程组**：
-  $$Ly = Pb \quad \text{（前代，仅 } n^2 \text{ 步）}, \qquad Ux = y \quad \text{（回代，仅 } n^2 \text{ 步）}!$$
+
+$$
+Ly = Pb \quad \text{（前代，仅 } n^2 \text{ 步）}, \qquad Ux = y \quad \text{（回代，仅 } n^2 \text{ 步）}!
+$$
+
 * 每新增一个右端项只需 $2n^2$ 步——比从头消元快上**成百上千倍**！
 
 更令人震撼的是，在现代运筹学工业求解器（如 HiGHS、Gurobi、CPLEX）的**[[co-ch03-s05-revised-simplex-and-klee-minty|修正单纯形法（Revised Simplex Method）]]**内部，动辄百万变量的线性规划每一步迭代都要反复解基矩阵方程 $B d = a_j$ 与 $B^T \pi = c_B$。工业求解器绝不会每步暴力重算消元，而是维护基矩阵 $B$ 的**稀疏 $PA = LU$ 分解**，每换一次基就用 Forrest-Tomlin 稀疏更新轻巧修补 $L, U$ 因子，这正是全球供应链、航空排班与电力调度能秒级出解的底层计算引擎！
@@ -88,7 +95,11 @@ updated: 2026-12-11
 > [!note] 定义 2.2.1（三类初等矩阵 / Elementary Matrices）
 > 对 $m \times m$ 单位矩阵 $I_m$ 施加一次初等行变换所得到的矩阵称为**初等矩阵**：
 > 1. **倍加消元矩阵（Elimination / Shear Matrix）$E_{ij}(\ell)$**（$i \ne j$）：将 $I_m$ 第 $j$ 行的 $\ell$ 倍加到第 $i$ 行，即仅在 $(i, j)$ 位置为 $\ell$、主对角全为 $1$、其余全为 $0$：
->    $$E_{ij}(\ell) = I_m + \ell e_i e_j^T.$$
+>
+> $$
+> E_{ij}(\ell) = I_m + \ell e_i e_j^T.
+> $$
+>
 >    * 作用：$E_{ij}(\ell) A$ 将 $A$ 的第 $j$ 行的 $\ell$ 倍加到第 $i$ 行；
 >    * 显式逆矩阵：$E_{ij}(\ell)^{-1} = E_{ij}(-\ell)$（加了 $\ell$ 倍，减去 $\ell$ 倍就完美复原！）。
 > 2. **对换置换矩阵（Transposition / Swap Matrix）$P_{ij}$**（$i \ne j$）：交换 $I_m$ 的第 $i$ 行与第 $j$ 行。
@@ -99,11 +110,19 @@ updated: 2026-12-11
 >    * 显式逆矩阵：$D_i(c)^{-1} = D_i(1/c)$。
 
 以 $3 \times 3$ 矩阵为例，把第 1 行的 $-2$ 倍加到第 2 行，对应的初等矩阵及其逆矩阵一目了然：
-$$E_{21}(-2) = \begin{pmatrix} 1 & 0 & 0 \\ -2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad E_{21}(-2)^{-1} = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} = E_{21}(+2).$$
+
+$$
+E_{21}(-2) = \begin{pmatrix} 1 & 0 & 0 \\ -2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}, \qquad E_{21}(-2)^{-1} = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} = E_{21}(+2).
+$$
+
 请你用心算检验 $E_{21}(-2) E_{21}(+2) = I_3$——简直像齿轮咬合一样严丝合缝！
 
 更一般地，把任意有限个对换矩阵 $P_{ij}$ 乘在一起，得到的就是**置换矩阵（Permutation Matrix）$P$**：它的每一行、每一列都恰好只有一个 $1$，其余全是 $0$。对 $n \times n$ 矩阵，全世界共有 $n!$ 个不同的置换矩阵；而且任意置换矩阵都满足极美的**正交性**：
-$$P^T P = P P^T = I_n \iff P^{-1} = P^T!$$
+
+$$
+P^T P = P P^T = I_n \iff P^{-1} = P^T!
+$$
+
 *(直觉验证：$P$ 左乘把第 $\pi(i)$ 行搬到第 $i$ 行，那么 $P^T$ 左乘恰好把第 $i$ 行搬回第 $\pi(i)$ 行，正好逆操作！)*
 
 ---
@@ -117,26 +136,43 @@ $$P^T P = P P^T = I_n \iff P^{-1} = P^T!$$
 2. **第 2 列消元**：用更新后的第 2 行消去 $(3, 2)$，乘数为 $\ell_{32}$，即左乘 $E_{32}(-\ell_{32})$。
 
 三步之后，矩阵 $A$ 化为上三角矩阵 $U$：
-$$\underbrace{E_{32}(-\ell_{32})\, E_{31}(-\ell_{31})\, E_{21}(-\ell_{21})}_{E} A = U.$$
+
+$$
+\underbrace{E_{32}(-\ell_{32})\, E_{31}(-\ell_{31})\, E_{21}(-\ell_{21})}_{E} A = U.
+$$
 
 现在请停下来，**亲自把左边这三个矩阵乘起来**算一下 $E$：
-$$E = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -\ell_{32} & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -\ell_{31} & 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ -\ell_{21} & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 0 & 0 \\ -\ell_{21} & 1 & 0 \\ -\ell_{31} + \color{crimson}{\ell_{32}\ell_{21}} & -\ell_{32} & 1 \end{pmatrix}!$$
+
+$$
+E = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -\ell_{32} & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -\ell_{31} & 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ -\ell_{21} & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 0 & 0 \\ -\ell_{21} & 1 & 0 \\ -\ell_{31} + \color{crimson}{\ell_{32}\ell_{21}} & -\ell_{32} & 1 \end{pmatrix}!
+$$
 
 看见 $(3, 1)$ 位置那个讨厌的交叉项 $\color{crimson}{+\ell_{32}\ell_{21}}$ 了吗？原因很直观：第 3 行先减了 $\ell_{31}$ 倍的第 1 行，后来又减了 $\ell_{32}$ 倍的新第 2 行——可新第 2 行里已经掺进了 $-\ell_{21}$ 倍的第 1 行！所以往左乘合成总消元矩阵 $E$ 时，**乘数全串味了**！
 
 **现在，施展魔法！** 把三个初等矩阵按**倒序求逆**（穿脱鞋法则）搬到等号右边 $A = L U$：
-$$L = E^{-1} = E_{21}(\ell_{21})\, E_{31}(\ell_{31})\, E_{32}(\ell_{32}) = \begin{pmatrix} 1 & 0 & 0 \\ \ell_{21} & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ \ell_{31} & 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & \ell_{32} & 1 \end{pmatrix} = \begin{pmatrix} 1 & 0 & 0 \\ \ell_{21} & 1 & 0 \\ \ell_{31} & \ell_{32} & 1 \end{pmatrix}!$$
+
+$$
+L = E^{-1} = E_{21}(\ell_{21})\, E_{31}(\ell_{31})\, E_{32}(\ell_{32}) = \begin{pmatrix} 1 & 0 & 0 \\ \ell_{21} & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ \ell_{31} & 0 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & \ell_{32} & 1 \end{pmatrix} = \begin{pmatrix} 1 & 0 & 0 \\ \ell_{21} & 1 & 0 \\ \ell_{31} & \ell_{32} & 1 \end{pmatrix}!
+$$
 
 **交叉项人间蒸发了！！每一个消元乘数 $\ell_{ij}$ 竟然原封不动、干干净净地坐进了 $L$ 的第 $(i, j)$ 个位置！**
 
 > [!tip] 为什么 $L = E^{-1}$ 奇迹般地绝不串味？（行视角一秒看穿！）
 > 盯住乘积 $A = L U$ 的第 $i$ 行（用 [[la-ch01-s03-matrix-multiplication-four-views|第 1.3 节视角 ③ 行视角]]）：
 > * 在消元中，我们从原矩阵的第 3 行减去了 $\ell_{31}$ 倍的**最终第 1 主元行** $u_1^T$，又减去了 $\ell_{32}$ 倍的**最终第 2 主元行** $u_2^T$，才得到**最终第 3 主元行** $u_3^T$：
->   $$a_3^T - \ell_{31} u_1^T - \ell_{32} u_2^T = u_3^T \iff a_3^T = \ell_{31} u_1^T + \ell_{32} u_2^T + 1 \cdot u_3^T!$$
+>
+> $$
+> a_3^T - \ell_{31} u_1^T - \ell_{32} u_2^T = u_3^T \iff a_3^T = \ell_{31} u_1^T + \ell_{32} u_2^T + 1 \cdot u_3^T!
+> $$
+>
 > * 看右边！把原矩阵的每一行还原成 $U$ 各主元行的线性组合时，所用的系数**逐字逐句就是消元时减去的那些乘数 $\ell_{31}, \ell_{32}, 1$**——根本没有中间行的二次污染！这就是为什么正向看 $EA = U$ 一团乱麻，反向看 $A = LU$ 却水晶般透亮！
 
 同时，用 [[la-ch01-s03-matrix-multiplication-four-views|第 1.3 节视角 ④（秩一外积视角）]] 看 $A = LU$ 同样美不胜收：
-$$A = LU = \sum_{k=1}^n \ell_k u_k^T = \ell_1 u_1^T + \ell_2 u_2^T + \dots + \ell_n u_n^T.$$
+
+$$
+A = LU = \sum_{k=1}^n \ell_k u_k^T = \ell_1 u_1^T + \ell_2 u_2^T + \dots + \ell_n u_n^T.
+$$
+
 每执行完第 $k$ 步高斯消元，实质上就是从当前剩余矩阵里**剥离掉第 $k$ 张秩一图层 $\ell_k u_k^T$**，剩下的正好是右下角 $(n-k) \times (n-k)$ 待消元子矩阵！
 
 ---
@@ -146,25 +182,44 @@ $$A = LU = \sum_{k=1}^n \ell_k u_k^T = \ell_1 u_1^T + \ell_2 u_2^T + \dots + \el
 ### 4.1 高斯变换矩阵的“无串味乘积定理”
 
 为了把上面 $3 \times 3$ 里的神迹严格推广到任意 $n$ 阶矩阵，我们先把同一列的所有消元步骤打包成一个**列高斯变换矩阵（Gauss Transformation）** $M_k$：
-$$M_k := I_n - \tau_k e_k^T, \qquad \text{其中 } \tau_k = (\underbrace{0, \dots, 0}_{k\text{ 个 }0}, \ell_{k+1, k}, \dots, \ell_{nk})^T.$$
+
+$$
+M_k := I_n - \tau_k e_k^T, \qquad \text{其中 } \tau_k = (\underbrace{0, \dots, 0}_{k\text{ 个 }0}, \ell_{k+1, k}, \dots, \ell_{nk})^T.
+$$
+
 $M_k$ 仅在第 $k$ 列主对角线下方存放 $-\ell_{ik}$，左乘 $M_k$ 一次性消光第 $k$ 列对角线下方所有元素；它的逆矩阵显然是 $L_k := M_k^{-1} = I_n + \tau_k e_k^T$（因为 $e_k^T \tau_k = 0 \implies (I - \tau_k e_k^T)(I + \tau_k e_k^T) = I - \tau_k (e_k^T \tau_k) e_k^T = I$！）。
 
 > [!abstract] 定理 2.2.2（$L$ 矩阵无串味叠加定理 / Multiplier Storage Theorem）
 > 设 $L_k = I_n + \tau_k e_k^T$（$k = 1, \dots, n-1$），其中向量 $\tau_k \in \mathbb{R}^n$ 的前 $k$ 个分量全为 $0$，其余分量为 $\ell_{ik}$（$i > k$）。则它们的顺序乘积恰好等于所有外积的直接相加：
-> $$L = L_1 L_2 \cdots L_{n-1} = I_n + \sum_{k=1}^{n-1} \tau_k e_k^T = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ \ell_{21} & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ \ell_{n1} & \ell_{n2} & \cdots & 1 \end{pmatrix}.$$
+>
+> $$
+> L = L_1 L_2 \cdots L_{n-1} = I_n + \sum_{k=1}^{n-1} \tau_k e_k^T = \begin{pmatrix} 1 & 0 & \cdots & 0 \\ \ell_{21} & 1 & \cdots & 0 \\ \vdots & \vdots & \ddots & \vdots \\ \ell_{n1} & \ell_{n2} & \cdots & 1 \end{pmatrix}.
+> $$
 
 > [!tip] 草稿思维（Scratchwork）
 > 看看任意两项 $L_j$ 和 $L_k$（要求 $j < k$，即左边的列号严格小于右边的列号！）相乘会发生什么：
-> $$(\tau_j e_j^T)(\tau_k e_k^T) = \tau_j \underbrace{(e_j^T \tau_k)}_{(\tau_k)_j} e_k^T!$$
+>
+> $$
+> (\tau_j e_j^T)(\tau_k e_k^T) = \tau_j \underbrace{(e_j^T \tau_k)}_{(\tau_k)_j} e_k^T!
+> $$
+>
 > 盯住中间那个标量 $e_j^T \tau_k$——它提取的是向量 $\tau_k$ 的第 $j$ 个分量！可是 $\tau_k$ 的前 $k$ 个分量**全为 $0$**，而 $j < k$，所以 $e_j^T \tau_k = 0$！所有交叉项在展开括号的一瞬间**全军覆没**！
 
 > [!example]- 正式证明（点击展开自测）
 > 对乘积项数 $m \in \{1, \dots, n-1\}$ 施数学归纳法，证明 $L_1 L_2 \cdots L_m = I_n + \sum_{k=1}^m \tau_k e_k^T$。
 > * **基础情形（$m = 1$）**：$L_1 = I_n + \tau_1 e_1^T$ 显然成立。
 > * **归纳步骤**：假设对 $m - 1$ 成立（$2 \le m \le n-1$）。右乘 $L_m = I_n + \tau_m e_m^T$：
->   $$\begin{aligned} (L_1 \cdots L_{m-1}) L_m &= \left(I_n + \sum_{k=1}^{m-1} \tau_k e_k^T\right)(I_n + \tau_m e_m^T) \\ &= I_n + \sum_{k=1}^{m-1} \tau_k e_k^T + \tau_m e_m^T + \sum_{k=1}^{m-1} \tau_k (e_k^T \tau_m) e_m^T. \end{aligned}$$
+>
+> $$
+> \begin{aligned} (L_1 \cdots L_{m-1}) L_m &= \left(I_n + \sum_{k=1}^{m-1} \tau_k e_k^T\right)(I_n + \tau_m e_m^T) \\ &= I_n + \sum_{k=1}^{m-1} \tau_k e_k^T + \tau_m e_m^T + \sum_{k=1}^{m-1} \tau_k (e_k^T \tau_m) e_m^T. \end{aligned}
+> $$
+>
 >   对每个 $1 \le k \le m - 1$，由于 $k < m$ 且 $\tau_m$ 的前 $m$ 个分量全为 $0$，故标量 $e_k^T \tau_m = (\tau_m)_k = 0$。于是最后一项求和恒为零矩阵，得
->   $$L_1 \cdots L_m = I_n + \sum_{k=1}^m \tau_k e_k^T.$$
+>
+> $$
+> L_1 \cdots L_m = I_n + \sum_{k=1}^m \tau_k e_k^T.
+> $$
+>
 > 取 $m = n - 1$，注意到外积 $\tau_k e_k^T$ 仅在第 $k$ 列主对角线下方非零且第 $(i, k)$ 元为 $\ell_{ik}$，故各外积占据互不重叠的列，直接相加即得目标单位下三角矩阵 $L$。 $\blacksquare$
 
 *(反观反向乘积 $M_{n-1} \cdots M_1$，遇到的是 $e_m^T \tau_k = \ell_{mk} \ne 0$（因为 $m > k$！），所以反向乘积一定会爆出交叉项！一行标量点积 $e_k^T \tau_m = 0$ vs $e_m^T \tau_k \ne 0$，就把整个奥秘剖析到了原子级别！)*
@@ -180,11 +235,19 @@ $M_k$ 仅在第 $k$ 列主对角线下方存放 $-\ell_{ik}$，左乘 $M_k$ 一�
 
 > [!tip] 草稿思维（Scratchwork：用分块乘法一口气吃掉充要性与唯一性！）
 > * **必要性（$\Rightarrow$）太爽了**：假设已经有了 $A = LU$。把 $A, L, U$ 统统在左上角切出一个 $k \times k$ 块！按 [[la-ch01-s03-matrix-multiplication-four-views|第 1.3 节视角 ⑤ 分块乘法]]，因为 $L$ 右上块是 $0$、$U$ 左下块是 $0$，左上角立刻爆出一个独立闭环等式：
->   $$A_k = L_{11} U_{11}!$$
+>
+> $$
+> A_k = L_{11} U_{11}!
+> $$
+>
 >   $L_{11}$ 是单位下三角（可逆），$U_{11}$ 继承了 $U$ 的非零对角元（可逆），两个可逆阵相乘 $A_k$ 必可逆！
 > * **充分性（$\Leftarrow$）与唯一性：用对阶数 $n$ 的“套娃分块归纳”！**
 >   假设 $A_{n-1}$ 已经唯一拆成了 $L_{11} U_{11}$，现在把 $A$ 写成“$(n-1) \times (n-1)$ 左上块镶上一条右边和底边”的模样：
->   $$\begin{pmatrix} A_{n-1} & b \\ c^T & a_{nn} \end{pmatrix} = \begin{pmatrix} L_{11} & 0 \\ \ell^T & 1 \end{pmatrix} \begin{pmatrix} U_{11} & u \\ 0 & u_{nn} \end{pmatrix} = \begin{pmatrix} L_{11} U_{11} & L_{11} u \\ \ell^T U_{11} & \ell^T u + u_{nn} \end{pmatrix}!$$
+>
+> $$
+> \begin{pmatrix} A_{n-1} & b \\ c^T & a_{nn} \end{pmatrix} = \begin{pmatrix} L_{11} & 0 \\ \ell^T & 1 \end{pmatrix} \begin{pmatrix} U_{11} & u \\ 0 & u_{nn} \end{pmatrix} = \begin{pmatrix} L_{11} U_{11} & L_{11} u \\ \ell^T U_{11} & \ell^T u + u_{nn} \end{pmatrix}!
+> $$
+>
 >   比对四个块：
 >   1. 右上块 $L_{11} u = b \implies u = L_{11}^{-1} b$（唯一！）；
 >   2. 左下块 $\ell^T U_{11} = c^T \implies \ell^T = c^T U_{11}^{-1}$（唯一！）；
@@ -194,17 +257,29 @@ $M_k$ 仅在第 $k$ 列主对角线下方存放 $-\ell_{ik}$，左乘 $M_k$ 一�
 > [!example]- 正式证明（点击展开自测）
 > **必要性（$\Rightarrow$）**：
 > 设 $A = LU$，其中 $L$ 为单位下三角矩阵，$U$ 为可逆上三角矩阵（故 $U$ 的所有对角元 $u_{11}, \dots, u_{nn}$ 皆非零）。对任意 $1 \le k \le n$，将 $A, L, U$ 按前 $k$ 行/列与后 $n-k$ 行/列做 $2 \times 2$ 分块：
-> $$\begin{pmatrix} A_k & B \\ C & D \end{pmatrix} = \begin{pmatrix} L_{11} & 0 \\ L_{21} & L_{22} \end{pmatrix} \begin{pmatrix} U_{11} & U_{12} \\ 0 & U_{22} \end{pmatrix} = \begin{pmatrix} L_{11} U_{11} & L_{11} U_{12} \\ L_{21} U_{11} & L_{21} U_{12} + L_{22} U_{22} \end{pmatrix}.$$
+>
+> $$
+> \begin{pmatrix} A_k & B \\ C & D \end{pmatrix} = \begin{pmatrix} L_{11} & 0 \\ L_{21} & L_{22} \end{pmatrix} \begin{pmatrix} U_{11} & U_{12} \\ 0 & U_{22} \end{pmatrix} = \begin{pmatrix} L_{11} U_{11} & L_{11} U_{12} \\ L_{21} U_{11} & L_{21} U_{12} + L_{22} U_{22} \end{pmatrix}.
+> $$
+>
 > 比对左上角 $k \times k$ 块得 $A_k = L_{11} U_{11}$。其中 $L_{11}$ 为 $k \times k$ 单位下三角矩阵，对任意右端项均可唯一前代求解，故 $L_{11}$ 可逆；$U_{11}$ 为 $k \times k$ 上三角矩阵且其对角元 $u_{11}, \dots, u_{kk}$ 全非零，对任意右端项均可唯一回代求解，故 $U_{11}$ 可逆。两可逆矩阵之积 $A_k = L_{11} U_{11}$ 必可逆（其逆为 $U_{11}^{-1} L_{11}^{-1}$）。
 >
 > **充分性与唯一性（$\Leftarrow$）**：
 > 对阶数 $n \ge 1$ 施数学归纳法。
 > * **基础情形（$n = 1$）**：$A = (a_{11})$ 可逆 $\iff a_{11} \ne 0$。此时取 $L = (1)$、$U = (a_{11})$ 即满足条件，且因 $L$ 规定为单位下三角，分解显然唯一。
 > * **归纳步骤**：设结论对 $n - 1$ 阶成立（$n \ge 2$）。已知 $A_1, \dots, A_{n-1}, A_n = A$ 全部可逆。将 $A$ 按 $(n-1) + 1$ 分块为：
->   $$A = \begin{pmatrix} A_{n-1} & b \\ c^T & a_{nn} \end{pmatrix}, \qquad b, c \in \mathbb{R}^{n-1},\; a_{nn} \in \mathbb{R}.$$
+>
+> $$
+> A = \begin{pmatrix} A_{n-1} & b \\ c^T & a_{nn} \end{pmatrix}, \qquad b, c \in \mathbb{R}^{n-1},\; a_{nn} \in \mathbb{R}.
+> $$
+>
 >   由归纳假设，$A_{n-1}$ 存在唯一的单位下三角矩阵 $L_{11}$ 与可逆上三角矩阵 $U_{11}$ 使得 $A_{n-1} = L_{11} U_{11}$。
 >   现考察任意满足 $A = LU$ 的单位下三角 $L$ 与上三角 $U$，将其同尺寸分块为：
->   $$L = \begin{pmatrix} L_{11}' & 0 \\ \ell^T & 1 \end{pmatrix}, \qquad U = \begin{pmatrix} U_{11}' & u \\ 0 & u_{nn} \end{pmatrix}.$$
+>
+> $$
+> L = \begin{pmatrix} L_{11}' & 0 \\ \ell^T & 1 \end{pmatrix}, \qquad U = \begin{pmatrix} U_{11}' & u \\ 0 & u_{nn} \end{pmatrix}.
+> $$
+>
 >   展开分块乘积 $LU = A$ 等价于以下四组方程同时成立：
 >   1. $L_{11}' U_{11}' = A_{n-1}$；
 >   2. $L_{11}' u = b$；
@@ -212,7 +287,11 @@ $M_k$ 仅在第 $k$ 列主对角线下方存放 $-\ell_{ik}$，左乘 $M_k$ 一�
 >   4. $\ell^T u + u_{nn} = a_{nn}$。
 >
 >   由归纳假设的唯一性，方程 (1) 唯一强制 $L_{11}' = L_{11}$ 且 $U_{11}' = U_{11}$（注意 $A_{n-1}$ 可逆保证了 $U_{11}'$ 必可逆）。继而因 $L_{11}$ 与 $U_{11}$ 均可逆，方程 (2)、(3)、(4) 依次**存在且唯一地**解出：
->   $$u = L_{11}^{-1} b, \qquad \ell^T = c^T U_{11}^{-1}, \qquad u_{nn} = a_{nn} - \ell^T u.$$
+>
+> $$
+> u = L_{11}^{-1} b, \qquad \ell^T = c^T U_{11}^{-1}, \qquad u_{nn} = a_{nn} - \ell^T u.
+> $$
+>
 >   由此构造出的 $L$ 为单位下三角矩阵、$U$ 为上三角矩阵且精确满足 $LU = A$，并且任何满足条件的 $(L, U)$ 都必须与此完全一致（唯一性已证）。
 >
 >   最后验证 $U$ 可逆（即 $u_{nn} \ne 0$）：因 $L$ 是单位下三角矩阵故 $L^{-1}$ 存在，于是 $U = L^{-1} A$。又因 $A = A_n$ 可逆，故 $U$ 为两可逆阵之积，必然可逆；特别地，方程 $U x = e_n$ 有解，其第 $n$ 行方程为 $u_{nn} x_n = 1$，从而必有 $u_{nn} \ne 0$。归纳完成！ $\blacksquare$
@@ -227,18 +306,30 @@ $M_k$ 仅在第 $k$ 列主对角线下方存放 $-\ell_{ik}$，左乘 $M_k$ 一�
 只要允许在消元途中把下方的非零行换上来（甚至在 [[la-ch02-s04-numerical-pivoting-and-stability|第 2.4 节]] 中为了数值稳定主动把绝对值最大的元素换上来！），**任意可逆方阵都能完美分解成 $PA = LU$**！
 
 你可能会疑惑：行交换 $P_1, P_2, \dots, P_{n-1}$ 明明是**穿插在**消元矩阵 $M_1, M_2, \dots, M_{n-1}$ 中间交替发生的：
-$$M_{n-1} P_{n-1} \cdots M_2 P_2 M_1 P_1 A = U,$$
+
+$$
+M_{n-1} P_{n-1} \cdots M_2 P_2 M_1 P_1 A = U,
+$$
+
 凭什么可以把所有 $P_k$ 一口气全部“拽到最左边”合并成同一个总置换矩阵 $P = P_{n-1} \cdots P_2 P_1$，同时让乘数矩阵依然保持完美的单位下三角形式？
 
 > [!abstract] 定理 2.2.4（$PA = LU$ 分解存在性定理）
 > 对**任意可逆方阵** $A \in \mathbb{R}^{n \times n}$，存在置换矩阵 $P$、单位下三角矩阵 $L$ 与可逆上三角矩阵 $U$，使得：
-> $$PA = LU.$$
+>
+> $$
+> PA = LU.
+> $$
+>
 > *(注：对奇异方阵甚至长方形矩阵 $A \in \mathbb{R}^{m \times n}$，该结论同样成立，只需放宽 $U$ 为行阶梯形上三角矩阵即可。)*
 
 > [!tip] 草稿思维（Scratchwork：“让置换矩阵穿过消元矩阵”的同步换行术！）
 > 看看第 2 步的行交换 $P_2$（只交换第 2 行或更下方的某两行，绝不碰第 1 行！）和第 1 步的消元矩阵 $M_1 = I - \tau_1 e_1^T$ 怎么交换顺序！
 > 利用 $P_2^2 = I$（或一般置换 $P_2^{-1} P_2 = I$），硬塞一个 $P_2^{-1} P_2$ 到 $M_1$ 右边：
-> $$P_2 M_1 = (P_2 M_1 P_2^{-1}) P_2 = \Big(I - (P_2 \tau_1)(e_1^T P_2^{-1})\Big) P_2!$$
+>
+> $$
+> P_2 M_1 = (P_2 M_1 P_2^{-1}) P_2 = \Big(I - (P_2 \tau_1)(e_1^T P_2^{-1})\Big) P_2!
+> $$
+>
 > 奇迹瞬间发生：
 > 1. 因为 $P_2$ 根本不动第 1 行，所以 $e_1^T P_2^{-1} = e_1^T$ 纹丝不动！
 > 2. 向量 $P_2 \tau_1$ 只是把第 1 列的乘数向量 $\tau_1$ 里第 2 行以下的分量**跟着一起换了个行**，它的第 1 个分量依然是 $0$！
@@ -247,18 +338,29 @@ $$M_{n-1} P_{n-1} \cdots M_2 P_2 M_1 P_1 A = U,$$
 > [!example]- 正式证明（点击展开自测）
 > **步骤 1（消元过程总能找到非零主元）**：
 > 在第 $k$ 步消元（$k = 1, \dots, n-1$），当前矩阵 $A^{(k-1)} = M_{k-1} P_{k-1} \cdots M_1 P_1 A$ 因是可逆阵乘积故依然可逆，且其前 $k-1$ 列主对角线下方已全为 $0$。断言第 $k$ 列从第 $k$ 行到第 $n$ 行的元素不可能全为 $0$——否则 $A^{(k-1)}$ 的前 $k$ 列仅在前 $k-1$ 行可能非零，截取其前 $k$ 列构成 $(k-1) \times k$ 胖矩阵，必有非零解 $v \in \mathbb{R}^k$ 满足 $A^{(k-1)} (v, 0)^T = 0$，与 $A^{(k-1)}$ 可逆矛盾！因此必存在行号 $p_k \ge k$ 使该位置非零。令 $P_k$ 为交换第 $k$ 行与第 $p_k$ 行的置换矩阵（若 $p_k = k$ 则 $P_k = I_n$），再构造第 $k$ 列高斯变换 $M_k = I_n - \tau_k e_k^T$ 消去第 $k$ 列对角线下方所有元素。经过 $n-1$ 步，得到可逆上三角矩阵
-> $$M_{n-1} P_{n-1} \cdots M_2 P_2 M_1 P_1 A = U.$$
+>
+> $$
+> M_{n-1} P_{n-1} \cdots M_2 P_2 M_1 P_1 A = U.
+> $$
 >
 > **步骤 2（将全部置换矩阵向右推至 $A$ 左侧）**：
 > 对每个 $k = 1, \dots, n-1$，定义从第 $k+1$ 步起到末尾的累计置换 $Q_k := P_{n-1} P_{n-2} \cdots P_{k+1}$（约定 $Q_{n-1} = I_n$），并令总置换矩阵 $P := P_{n-1} P_{n-2} \cdots P_1$。
 > 反复插入 $Q_k^{-1} Q_k = I_n$，可将左侧乘积恒等改写为：
-> $$(\underbrace{Q_{n-1} M_{n-1} Q_{n-1}^{-1}}_{\tilde{M}_{n-1}}) \cdots (\underbrace{Q_2 M_2 Q_2^{-1}}_{\tilde{M}_2}) (\underbrace{Q_1 M_1 Q_1^{-1}}_{\tilde{M}_1}) P A = U.$$
+>
+> $$
+> (\underbrace{Q_{n-1} M_{n-1} Q_{n-1}^{-1}}_{\tilde{M}_{n-1}}) \cdots (\underbrace{Q_2 M_2 Q_2^{-1}}_{\tilde{M}_2}) (\underbrace{Q_1 M_1 Q_1^{-1}}_{\tilde{M}_1}) P A = U.
+> $$
+>
 > 考察每个 $\tilde{M}_k = Q_k (I_n - \tau_k e_k^T) Q_k^{-1} = I_n - (Q_k \tau_k)(e_k^T Q_k^{-1})$：
 > * 组成 $Q_k$ 的每一个置换 $P_{k+1}, \dots, P_{n-1}$ 仅涉及行号 $\ge k + 1$ 的行，对前 $k$ 行丝毫不动；
 > * 因此 $e_k^T Q_k^{-1} = e_k^T$；且记 $\tilde{\tau}_k := Q_k \tau_k$，由于 $\tau_k$ 的前 $k$ 个分量为 $0$，重排后 $n-k$ 个分量所得的 $\tilde{\tau}_k$ 前 $k$ 个分量依然全为 $0$！
 >
 > 故每个 $\tilde{M}_k = I_n - \tilde{\tau}_k e_k^T$ 仍是标准第 $k$ 列高斯变换，其逆为 $\tilde{L}_k = I_n + \tilde{\tau}_k e_k^T$。将 $\tilde{M}_{n-1}\cdots \tilde{M}_1$ 倒序求逆移至等号右侧，由定理 2.2.2 立得：
-> $$PA = \tilde{L}_1 \tilde{L}_2 \cdots \tilde{L}_{n-1} U = LU,$$
+>
+> $$
+> PA = \tilde{L}_1 \tilde{L}_2 \cdots \tilde{L}_{n-1} U = LU,
+> $$
+>
 > 其中 $L = I_n + \sum_{k=1}^{n-1} \tilde{\tau}_k e_k^T$ 是单位下三角矩阵！ $\blacksquare$
 
 > [!tip] 这就是 LAPACK / `scipy.linalg.lu` 内部的真实写法！
@@ -276,15 +378,26 @@ $$M_{n-1} P_{n-1} \cdots M_2 P_2 M_1 P_1 A = U,$$
    * **更新右下角 $j \times j$ 子阵**：对每一行 $i \in \{k+1, \dots, n\}$ 和每一列 $c \in \{k+1, \dots, n\}$，执行一次乘加 $u_{ic} \leftarrow u_{ic} - \ell_{ik} u_{kc}$（1 次乘法 + 1 次减法 = 2 FLOPs），共 **$2 j^2$ FLOPs**！
 
    把 $j$ 从 $1$ 加到 $n - 1$，调用平方和公式 $\sum_{j=1}^{n-1} j^2 = \frac{(n-1)n(2n-1)}{6}$ 与等差和公式 $\sum_{j=1}^{n-1} j = \frac{(n-1)n}{2}$：
-   $$\text{FLOPs}_{\text{LU}} = \sum_{j=1}^{n-1} (2 j^2 + j) = 2 \cdot \frac{(n-1)n(2n-1)}{6} + \frac{(n-1)n}{2} = \mathbf{\frac{2}{3} n^3 - \frac{1}{2} n^2 - \frac{1}{6} n \approx \frac{2}{3} n^3}.$$
+
+$$
+\text{FLOPs}_{\text{LU}} = \sum_{j=1}^{n-1} (2 j^2 + j) = 2 \cdot \frac{(n-1)n(2n-1)}{6} + \frac{(n-1)n}{2} = \mathbf{\frac{2}{3} n^3 - \frac{1}{2} n^2 - \frac{1}{6} n \approx \frac{2}{3} n^3}.
+$$
 
 2. **三角求解阶段（前代 + 回代）**：
    * **前代求解（Forward Substitution）$Ly = Pb$**（因 $L_{ii} = 1$，无需除法！）：
      对第 $i$ 行（$i = 1, \dots, n$），算 $y_i = (Pb)_i - \sum_{j=1}^{i-1} L_{ij} y_j$，需 $i-1$ 次乘加 $= 2(i-1)$ FLOPs。总计：
-     $$\text{FLOPs}_{\text{fwd}} = \sum_{i=1}^n 2(i - 1) = n(n - 1) \approx n^2.$$
+
+$$
+\text{FLOPs}_{\text{fwd}} = \sum_{i=1}^n 2(i - 1) = n(n - 1) \approx n^2.
+$$
+
    * **回代求解（Back Substitution）$Ux = y$**：
      从底向上对 $i = n, \dots, 1$，算 $x_i = \big(y_i - \sum_{j=i+1}^n U_{ij} x_j\big) / U_{ii}$，需 $2(n-i)$ 次乘加 + $1$ 次除法。总计：
-     $$\text{FLOPs}_{\text{bwd}} = \sum_{i=1}^n \bigl[2(n - i) + 1\bigr] = n(n - 1) + n = n^2.$$
+
+$$
+\text{FLOPs}_{\text{bwd}} = \sum_{i=1}^n \bigl[2(n - i) + 1\bigr] = n(n - 1) + n = n^2.
+$$
+
    * **单次右端项三角回代总开销**：$\mathbf{2n^2 - n \approx 2n^2}$ FLOPs！
 
 | 计算任务 | 精确首项 FLOPs | 当 $n = 1{,}000$ 时运算量 | 核心特征 |
@@ -462,14 +575,22 @@ n = 1600 | 最佳 LU 耗时 =   79.34 ms  (较上一规模 5.85x)
 ### A. 概念与手算训练
 
 1. **（手算 $A = LU$ 与 $LDU$ 对称分解）** 对矩阵
-   $$A = \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}$$
+
+$$
+A = \begin{pmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{pmatrix}
+$$
+
    * (a) 一步步写出消元矩阵 $E_{21}, E_{32}$ 与单位下三角矩阵 $L$、上三角矩阵 $U$，验证 $A = LU$；
    * (b) 把 $U$ 的主对角元抽成一个对角矩阵 $D$，写成 $A = L D \tilde{U}$（其中 $\tilde{U}$ 对角元全为 $1$）。观察对称矩阵 $A = A^T$ 的 $\tilde{U}$ 和 $L^T$ 之间有什么关系？
    > [!tip]- 思路提示
    > 对称矩阵在无行交换分解下必满足 $\tilde{U} = L^T$，即 $A = L D L^T$！如果 $A$ 还是正定矩阵（$D$ 对角元全正），再把 $D$ 开平方拆成 $D^{1/2} D^{1/2}$，就诞生了大名鼎鼎的 **Cholesky 分解** $A = R^T R$（开销仅为 LU 的一半：$\frac{1}{3}n^3$ FLOPs！）！
 
 2. **（含零主元的 $PA = LU$ 手算）** 对矩阵
-   $$A = \begin{pmatrix} 0 & 1 & 2 \\ 1 & 2 & 1 \\ 2 & 4 & 3 \end{pmatrix}$$
+
+$$
+A = \begin{pmatrix} 0 & 1 & 2 \\ 1 & 2 & 1 \\ 2 & 4 & 3 \end{pmatrix}
+$$
+
    验证为什么不存在无行交换的 $A = LU$，然后构造置换矩阵 $P$、单位下三角矩阵 $L$ 与上三角矩阵 $U$，满足 $PA = LU$（注意检查中途是否发生了第二次行交换，并记得把已算出的乘数同步换行！）。
    > [!tip]- 思路提示
    > 先交换第 1、2 行（或第 1、3 行），消去第 1 列下方后你会发现第 2 列主元位置又变成了 $0$！此时必须再次交换第 2、3 行，并把第 1 列已存下的乘数也跟着交换，再验证 $PA = LU$！

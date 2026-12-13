@@ -1,5 +1,5 @@
 ---
-title: "集合、映射与康托尔的无穷阶梯：可数性、对角线与不可计算性"
+title: "1.2 集合、映射与无穷基数"
 book: mathematical-analysis
 part: "Part I"
 chapter: "01"
@@ -36,7 +36,11 @@ updated: 2026-12-10
 ## 1. 历史与现实引子：康托尔 1874 年的惊雷、克罗内克的怒火与希尔伯特旅馆
 
 1638 年，软禁中的**伽利略（Galileo Galilei）**在《关于两门新科学的对话》中抛出了一个令人头晕目眩的谜题：自然数集 $\{1, 2, 3, 4, \dots\}$ 里显然包含很多**不是**完全平方数的数（如 $2, 3, 5, 6, \dots$），但我们却能把每个自然数 $n$ 与它的平方 $n^2$ 完美地一一配对：
-$$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \quad 4 \leftrightarrow 16, \quad \dots$$
+
+$$
+1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \quad 4 \leftrightarrow 16, \quad \dots
+$$
+
 “部分竟然和整体一样多！”伽利略被这个违背欧几里得公理的现象震住了，最终无奈地写下结论：“相等、大于、小于这些概念，只适用于有限，不适用于无穷。”
 
 两百多年后，一位原本在研究**傅里叶级数唯一性**（参见 [[ma-ch01-s01-why-calculus-needed-rigor|第 1.1 节]]）的 29 岁德国数学家**格奥尔格·康托尔（Georg Cantor）**，却把伽利略避之不及的悖论变成了打开新大陆的钥匙。
@@ -60,7 +64,11 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 
 > [!info]- 背景补给（集合论通用语法）：并交补、单满双射、原像与等价关系
 > 1. **集合运算与 De Morgan 律**：给定全集 $U$ 及其子集族 $\{A_\alpha\}_{\alpha \in I}$，补集记作 $A^c = U \setminus A$，笛卡尔积 $A \times B = \{(a, b) : a \in A, \, b \in B\}$，幂集 $\mathcal{P}(A) = \{E : E \subseteq A\}$（$A$ 的全体子集构成的集合）。对任意指标集 $I$（哪怕不可数！），恒有广义 **De Morgan 律**：
->    $$\left(\bigcup_{\alpha \in I} A_\alpha\right)^c = \bigcap_{\alpha \in I} A_\alpha^c, \qquad \left(\bigcap_{\alpha \in I} A_\alpha\right)^c = \bigcup_{\alpha \in I} A_\alpha^c.$$
+>
+> $$
+> \left(\bigcup_{\alpha \in I} A_\alpha\right)^c = \bigcap_{\alpha \in I} A_\alpha^c, \qquad \left(\bigcap_{\alpha \in I} A_\alpha\right)^c = \bigcup_{\alpha \in I} A_\alpha^c.
+> $$
+>
 > 2. **映射（Function / Map）$f: A \to B$ 的三种基本性格**（在线代 [[la-ch04-s01-linear-maps-kernel-and-image|第 4.1 节]] 中同样是核心基石）：
 >    * **单射（Injective / One-to-one）**：不同输入绝不撞车，即 $f(a_1) = f(a_2) \implies a_1 = a_2$。
 >    * **满射（Surjective / Onto）**：靶集 $B$ 无一落空，即 $\forall b \in B, \, \exists a \in A$ 使得 $f(a) = b$。
@@ -92,7 +100,11 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 
 > [!tip] 希尔伯特旅馆背后的数学真相
 > 容易验证全体整数 $\mathbb{Z}$ 是可数无穷的：只需按“正负交替往外排”构造双射 $f: \mathbb{N} \to \mathbb{Z}$：
-> $$f(n) = \begin{cases} \frac{n}{2}, & n \text{ 为偶数}, \\ -\frac{n - 1}{2}, & n \text{ 为奇数}, \end{cases} \quad \text{即 } 1 \mapsto 0, \; 2 \mapsto 1, \; 3 \mapsto -1, \; 4 \mapsto 2, \; 5 \mapsto -2, \dots$$
+>
+> $$
+> f(n) = \begin{cases} \frac{n}{2}, & n \text{ 为偶数}, \\ -\frac{n - 1}{2}, & n \text{ 为奇数}, \end{cases} \quad \text{即 } 1 \mapsto 0, \; 2 \mapsto 1, \; 3 \mapsto -1, \; 4 \mapsto 2, \; 5 \mapsto -2, \dots
+> $$
+>
 > 事实上，“**能与自己的某个真子集等势**”恰恰就是无穷集合与有限集合最本质的分水岭（戴德金无穷，Dedekind-Infinite）！
 
 ---
@@ -108,7 +120,11 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 > [!abstract] 定理 1.2.3（$\mathbb{N} \times \mathbb{N}$ 与有理数集 $\mathbb{Q}$ 的可数性）
 > 1. 若 $E \subseteq \mathbb{N}$ 是无限子集，则 $E \sim \mathbb{N}$。（推论：集合 $A$ 至多可数 $\iff$ 存在单射 $A \hookrightarrow \mathbb{N}$。）
 > 2. 笛卡尔积 $\mathbb{N}_0 \times \mathbb{N}_0$ 是可数无穷的；特别地，**Cantor 配对函数**
->    $$\pi(m, n) = \frac{(m + n)(m + n + 1)}{2} + n$$
+>
+> $$
+> \pi(m, n) = \frac{(m + n)(m + n + 1)}{2} + n
+> $$
+>
 >    构成 $\mathbb{N}_0 \times \mathbb{N}_0 \to \mathbb{N}_0$ 的显式双射。
 > 3. **有理数集 $\mathbb{Q}$ 是可数无穷的**（$\mathbb{Q} \sim \mathbb{N}$）。更一般地，**可数个可数集合的并集仍然可数**。
 
@@ -137,7 +153,11 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 > * **单射性**：若 $\pi(m_1, n_1) = \pi(m_2, n_2) = z$，由区间不交性知必有 $s_1 = s_2$，进而 $n_1 = z - T_{s_1} = n_2$，故 $m_1 = s_1 - n_1 = m_2$。因此 $\pi$ 为双射。
 >
 > **证明（3）**：定义映射 $\phi: \mathbb{Q} \to \mathbb{N}$：令 $\phi(0) = 1$；对任意非零有理数 $r$，唯一表示为最简分数 $r = \pm \frac{p}{q}$（$p, q \in \mathbb{N}, \, \gcd(p, q) = 1$），规定
-> $$\phi\!\left(+\frac{p}{q}\right) = 2^p 3^q, \qquad \phi\!\left(-\frac{p}{q}\right) = 2^p 3^q \cdot 5.$$
+>
+> $$
+> \phi\!\left(+\frac{p}{q}\right) = 2^p 3^q, \qquad \phi\!\left(-\frac{p}{q}\right) = 2^p 3^q \cdot 5.
+> $$
+>
 > 由正整数质因数分解的唯一性，$2, 3, 5$ 的指数唯一确定符号与 $(p, q)$，故 $\phi$ 是单射。因为 $\mathbb{N} \subseteq \mathbb{Q}$ 故 $\mathbb{Q}$ 无限，由（1）立得 $\mathbb{Q} \sim \mathbb{N}$。
 >
 > 最后，对可数个至多可数集 $\{A_k\}_{k \in \mathbb{N}}$，为每个 $A_k$ 选定单射 $g_k: A_k \to \mathbb{N}$。对 $x \in \bigcup_{k=1}^{\infty} A_k$，记 $k(x) = \min\{k \in \mathbb{N} : x \in A_k\}$，定义 $x \mapsto \pi\bigl(k(x) - 1, \, g_{k(x)}(x) - 1\bigr) + 1 \in \mathbb{N}$，容易验证它是单射，故 $\bigcup_{k=1}^{\infty} A_k$ 至多可数。 $\blacksquare$
@@ -153,26 +173,46 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 
 > [!tip] 草稿思维（Scratchwork：揪出教科书最常忽略的“$0.999\dots$ 陷阱”！）
 > 反证法思路无比大胆：假设你宣称自己已经把 $(0, 1)$ 里的所有实数一个不漏地排成了一张无穷清单 $x_1, x_2, x_3, \dots$，并展开成十进制小数：
-> $$\begin{aligned} x_1 &= 0.\mathbf{d_{11}} d_{12} d_{13} d_{14} \dots \\ x_2 &= 0.d_{21} \mathbf{d_{22}} d_{23} d_{24} \dots \\ x_3 &= 0.d_{31} d_{32} \mathbf{d_{33}} d_{34} \dots \\ &\;\;\vdots \end{aligned}$$
+>
+> $$
+> \begin{aligned} x_1 &= 0.\mathbf{d_{11}} d_{12} d_{13} d_{14} \dots \\ x_2 &= 0.d_{21} \mathbf{d_{22}} d_{23} d_{24} \dots \\ x_3 &= 0.d_{31} d_{32} \mathbf{d_{33}} d_{34} \dots \\ &\;\;\vdots \end{aligned}
+> $$
+>
 > 我们想要当场造出一个新实数 $y = 0.b_1 b_2 b_3 \dots \in (0, 1)$，让它在第 $n$ 位小数上故意跟第 $n$ 个数 $x_n$ 唱反调（$b_n \neq d_{nn}$）。这样 $y$ 跟清单里的每一个 $x_n$ 都至少在第 $n$ 位上不同，岂不就打脸“清单包罗万象”了吗？
 >
 > **等等！严谨的分析学家必须立刻拉响警报！**
 > 两个**外观不同的小数展开**，有没有可能代表**同一个实数**？**有！** 例如：
-> $$0.500000\dots = 0.499999\dots$$
+>
+> $$
+> 0.500000\dots = 0.499999\dots
+> $$
+>
 > 如果你随便把对角线数字加 $1$（比如 $8 \to 9$，或 $9 \to 0$），万一你造出的 $y$ 刚好是 $0.499999\dots$，而清单里恰好早就列着 $0.500000\dots$，那“数字位不同”就**推不出“实数不同”**，证明就会出现致命漏洞！
 >
 > **一招封喉的完美修补**：
 > 只要强制规定我们构造的新数 $y$ 的每一位数字**只从 $\{3, 7\}$ 中挑选**（绝对不出现 $0$ 和 $9$！）：
-> $$b_n = \begin{cases} 7, & \text{若 } d_{nn} = 3, \\ 3, & \text{若 } d_{nn} \neq 3. \end{cases}$$
+>
+> $$
+> b_n = \begin{cases} 7, & \text{若 } d_{nn} = 3, \\ 3, & \text{若 } d_{nn} \neq 3. \end{cases}
+> $$
+>
 > 既然 $y$ 既不以无限个 $0$ 结尾，也不以无限个 $9$ 结尾，它的十进制表示就是**绝对唯一**的！而且 $y$ 显然落在 $(0.3, 0.8) \subset (0, 1)$ 里。这样 $y$ 绝无可能与任何 $x_n$ 撞车！
 
 > [!example]- 正式证明（点击展开自测）
 > 用反证法。假设开区间 $(0, 1)$ 是可数的（显然 $(0, 1)$ 无限，故若可数必存在满射 $n \mapsto x_n$ 将 $\mathbb{N}$ 映到 $(0, 1)$）。
 >
 > 对每个 $n \in \mathbb{N}$，为 $x_n \in (0, 1)$ 选定一个十进制小数展开（若有双表示，任选其一，例如选不含无限循环 $9$ 的展开）：
-> $$x_n = 0.d_{n1} d_{n2} d_{n3} \dots, \qquad d_{nk} \in \{0, 1, \dots, 9\}.$$
+>
+> $$
+> x_n = 0.d_{n1} d_{n2} d_{n3} \dots, \qquad d_{nk} \in \{0, 1, \dots, 9\}.
+> $$
+>
 > 现在按如下规则构造序列 $(b_n)_{n=1}^{\infty}$：
-> $$b_n = \begin{cases} 7, & \text{若 } d_{nn} = 3, \\ 3, & \text{若 } d_{nn} \neq 3, \end{cases}$$
+>
+> $$
+> b_n = \begin{cases} 7, & \text{若 } d_{nn} = 3, \\ 3, & \text{若 } d_{nn} \neq 3, \end{cases}
+> $$
+>
 > 并定义实数 $y = \sum_{n=1}^{\infty} \frac{b_n}{10^n} = 0.b_1 b_2 b_3 \dots$（该正项级数每项被 $\frac{7}{10^n}$ 控制，且 $0.3 < y < 0.8$，故 $y \in (0, 1)$；严格收敛性将在第 2 章由单调有界定理保证）。
 >
 > 宣称对一切 $n \in \mathbb{N}$，均有 $y \neq x_n$。事实上，两个实数 $u = 0.u_1 u_2 \dots$ 与 $v = 0.v_1 v_2 \dots$ 具有不同十进制展开却数值相等，**当且仅当**其中一个在某位之后全为 $0$、另一个在同一位之后全为 $9$（这是因为如果首次出现差异的第 $k$ 位满足 $|u_k - v_k| \ge 2$，或虽差 $1$ 但后续位不构成 $000\dots$ 与 $999\dots$ 的极端组合，则 $|u - v| > 0$）。由于 $b_k \in \{3, 7\}$ 对一切 $k$ 成立，$y$ 既不以无限个 $0$ 结尾也不以无限个 $9$ 结尾，因此 $y$ 的十进制展开唯一。
@@ -189,23 +229,38 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 
 > [!abstract] 定理 1.2.5（康托尔幂集定理 / Cantor's Power Set Theorem）
 > 对**任意**集合 $A$（有限或无限），恒有严格不等式
-> $$|A| < |\mathcal{P}(A)|.$$
+>
+> $$
+> |A| < |\mathcal{P}(A)|.
+> $$
+>
 > 也就是说，永远不存在从 $A$ 到其幂集 $\mathcal{P}(A)$ 的满射。
 
 > [!tip] 草稿思维（Scratchwork：把对角线“提纯”成罗素式的自指构造）
 > * $|A| \le |\mathcal{P}(A)|$ 几乎白送：把每个元素 $a \in A$ 映到单元素子集 $\{a\} \in \mathcal{P}(A)$，显然是单射！
 > * 怎么证明不存在满射 $f: A \to \mathcal{P}(A)$？设想 $f$ 给每个成员 $a \in A$ 分配了一个“俱乐部名单” $f(a) \subseteq A$。那么成员 $a$ 只有两种可能：要么 $a$ 在自己分到的名单里（$a \in f(a)$），要么不在（$a \notin f(a)$）。
 > * 现在把所有**不在自己名单里**的“叛逆者”聚在一起，组建一个新集合：
->   $$B := \{ a \in A : a \notin f(a) \} \in \mathcal{P}(A).$$
+>
+> $$
+> B := \{ a \in A : a \notin f(a) \} \in \mathcal{P}(A).
+> $$
+>
 > * 如果 $f$ 是满射，就必须有某个 $a_0 \in A$ 对应这份“叛逆者名单”，即 $f(a_0) = B$。此时只需问一句灵魂拷问：**$a_0$ 到底属不属于 $B$？** 无论答“是”还是“否”，立刻自相矛盾！
 > * 仔细看，这正是前面小数对角线法的终极抽象版！由此我们得到了永无尽头的**康托尔无穷阶梯（Cantor's Hierarchy of Infinities）**：
->   $$|\mathbb{N}| < |\mathcal{P}(\mathbb{N})| < |\mathcal{P}(\mathcal{P}(\mathbb{N}))| < |\mathcal{P}(\mathcal{P}(\mathcal{P}(\mathbb{N})))| < \cdots$$
+>
+> $$
+> |\mathbb{N}| < |\mathcal{P}(\mathbb{N})| < |\mathcal{P}(\mathcal{P}(\mathbb{N}))| < |\mathcal{P}(\mathcal{P}(\mathcal{P}(\mathbb{N})))| < \cdots
+> $$
 
 > [!example]- 正式证明（点击展开自测）
 > 首先，映射 $\iota: A \to \mathcal{P}(A), \; a \mapsto \{a\}$ 显然是单射（因为 $\{a_1\} = \{a_2\} \implies a_1 = a_2$），故 $|A| \le |\mathcal{P}(A)|$。
 >
 > 其次，任取一个映射 $f: A \to \mathcal{P}(A)$，我们证明 $f$ 绝不是满射。构造 $A$ 的子集
-> $$B = \{ a \in A : a \notin f(a) \}.$$
+>
+> $$
+> B = \{ a \in A : a \notin f(a) \}.
+> $$
+>
 > 显然 $B \in \mathcal{P}(A)$。反设存在 $a_0 \in A$ 使得 $f(a_0) = B$，考察逻辑命题 $a_0 \in B$：
 > * 若 $a_0 \in B$，按 $B$ 的定义有 $a_0 \notin f(a_0) = B$，矛盾；
 > * 若 $a_0 \notin B$，则 $a_0 \notin f(a_0)$，按 $B$ 的定义反推得 $a_0 \in B$，矛盾！
@@ -233,16 +288,27 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 > 3. **永无止境（闭环或无穷回溯链）**：既不靠 $A$ 孤儿也不靠 $B$ 孤儿，整条链走 $f$ 或走 $g^{-1}$ 都可以完美配对！
 >
 > **奇迹发生了**：为了写出滴水不漏、完全不需要费力讨论“无限链”的形式化证明，我们只需把 **第 1 类（$A$-起源的所有后代）** 精确写成一个简单的并集：
-> $$C_0 = A \setminus g(B), \qquad C_{n+1} = g\bigl(f(C_n)\bigr), \qquad C = \bigcup_{n=0}^{\infty} C_n.$$
+>
+> $$
+> C_0 = A \setminus g(B), \qquad C_{n+1} = g\bigl(f(C_n)\bigr), \qquad C = \bigcup_{n=0}^{\infty} C_n.
+> $$
+>
 > 然后令 $C$ 里的点全走 $f$，$A \setminus C$ 里的点（涵盖了 $B$-起源和所有无穷链！）全走 $g^{-1}$！马上检验，双射性质如同齿轮咬合般严丝合缝！
 
 > [!example]- 正式证明（点击展开自测）
 > 递归定义 $A$ 的一列子集：
-> $$C_0 = A \setminus g(B), \qquad C_{n+1} = g\bigl(f(C_n)\bigr) \quad (n = 0, 1, 2, \dots),$$
+>
+> $$
+> C_0 = A \setminus g(B), \qquad C_{n+1} = g\bigl(f(C_n)\bigr) \quad (n = 0, 1, 2, \dots),
+> $$
+>
 > 并令 $C = \bigcup_{n=0}^{\infty} C_n \subseteq A$。
 >
 > 定义映射 $h: A \to B$ 为：
-> $$h(a) = \begin{cases} f(a), & \text{若 } a \in C, \\ g^{-1}(a), & \text{若 } a \in A \setminus C. \end{cases}$$
+>
+> $$
+> h(a) = \begin{cases} f(a), & \text{若 } a \in C, \\ g^{-1}(a), & \text{若 } a \in A \setminus C. \end{cases}
+> $$
 >
 > **第 1 步（良定义性）**：若 $a \in A \setminus C$，则特别有 $a \notin C_0 = A \setminus g(B)$，因此 $a \in g(B)$。又因 $g: B \to A$ 是单射，存在唯一的 $b \in B$ 使得 $g(b) = a$，即 $g^{-1}(a)$ 良定义。
 >
@@ -250,7 +316,11 @@ $$1 \leftrightarrow 1, \quad 2 \leftrightarrow 4, \quad 3 \leftrightarrow 9, \qu
 > * 若 $a_1, a_2 \in C$，则 $f(a_1) = f(a_2)$，由 $f$ 单射得 $a_1 = a_2$；
 > * 若 $a_1, a_2 \notin C$，则 $g^{-1}(a_1) = g^{-1}(a_2)$，两边作用 $g$ 得 $a_1 = a_2$；
 > * 若其中一个在 $C$ 中、另一个不在 $C$ 中（不妨设 $a_1 \in C, \, a_2 \notin C$），则 $f(a_1) = g^{-1}(a_2)$，两边作用 $g$ 得 $a_2 = g(f(a_1))$。因 $a_1 \in C$，必存在某个 $k \ge 0$ 使得 $a_1 \in C_k$，从而
->   $$a_2 = g\bigl(f(a_1)\bigr) \in g\bigl(f(C_k)\bigr) = C_{k+1} \subseteq C,$$
+>
+> $$
+> a_2 = g\bigl(f(a_1)\bigr) \in g\bigl(f(C_k)\bigr) = C_{k+1} \subseteq C,
+> $$
+>
 >   与 $a_2 \notin C$ 矛盾！故混合情形不可能发生。由此 $h$ 是单射。
 >
 > **第 3 步（满射性）**：任取 $b \in B$，考察元素 $a = g(b) \in A$。
@@ -459,7 +529,11 @@ r_8 =  1/5 = 0. 2  0  0  0  0  0  0 [0]...
 5. **（挑战题：正方形里的点和线段一样多！）** 利用 Schröder-Bernstein 定理，证明单位区间 $[0, 1]$ 与单位正方形 $[0, 1] \times [0, 1]$ 等势（这个结论连康托尔本人在 1877 年证出来时都写信给戴德金惊呼：“*我看到了，但我简直不敢相信！*”）。
    > [!tip]- 思路提示
    > 显然 $x \mapsto (x, 0)$ 是单射 $[0, 1] \hookrightarrow [0, 1]^2$。反方向构造单射 $[0, 1]^2 \hookrightarrow [0, 1]$：为每个 $x, y \in [0, 1]$ 统一选取不含无限循环 $9$ 的十进制展开（约定 $1 = 1.000\dots$ 或先缩放到 $(0, 1)$ 内部！），然后把两者的小数位**交错穿插**：
-   > $$(0.a_1 a_2 a_3 \dots, \; 0.b_1 b_2 b_3 \dots) \longmapsto 0.a_1 b_1 a_2 b_2 a_3 b_3 \dots$$
+>
+> $$
+> (0.a_1 a_2 a_3 \dots, \; 0.b_1 b_2 b_3 \dots) \longmapsto 0.a_1 b_1 a_2 b_2 a_3 b_3 \dots
+> $$
+>
    > 为什么这一定是单射？（关键检查：交错后的小数会不会出现无限循环 $9$？只要原始 $x, y$ 都不以无限循环 $9$ 结尾，奇偶位就绝不可能同时从某处起全为 $9$！）
 
 ### C. 计算建模实验

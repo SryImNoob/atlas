@@ -1,5 +1,5 @@
 ---
-title: "Math：数学与优化知识库"
+title: "📐 Math 数学与优化"
 description: "数学分析、线性代数、连续优化、离散与组合优化（五支柱体系）"
 tags:
   - math/home

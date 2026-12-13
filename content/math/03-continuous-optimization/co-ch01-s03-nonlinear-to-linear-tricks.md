@@ -1,5 +1,5 @@
 ---
-title: "化非线为线性的建模艺术：绝对值、极小极大、分段凸函数与分式规划"
+title: "1.3 化非线为线性的建模技巧"
 book: continuous-optimization
 part: "Part I"
 chapter: "01"
@@ -39,7 +39,10 @@ updated: 2026-12-11
 ## 1. 历史与现实引子：比高斯早半个世纪的 $L_1$ 回归，如何靠 LP 复活？
 
 1757 年，克罗地亚博学家**罗杰·博斯科维奇（Roger Boscovich）**在测量地球子午线弧长以推断地球扁率时，遇到了一堆令人头疼的天文观测数据——里面夹杂着个别离谱的人为记录错误（离群点）。为了不让一两个坏点毁掉整条拟合直线，他与后来的**拉普拉斯（Laplace，1799）**提出：不要去最小化误差的平方和，而应该最小化**误差绝对值之和（Least Absolute Deviations, LAD / $L_1$ 回归）**：
-$$\min_{w, b} \sum_{i=1}^n \bigl|w x_i + b - y_i\bigr|.$$
+
+$$
+\min_{w, b} \sum_{i=1}^n \bigl|w x_i + b - y_i\bigr|.
+$$
 
 这套思路比**高斯（1801）**发明最小二乘法（$L_2$ 回归，见 [[la-ch06-s02-least-squares-and-normal-equations|《线性代数》第 6.2 节]]）还要早整整 44 年！然而接下来的一个半世纪里，$L_2$ 回归却一统江湖，把 $L_1$ 回归彻底压进故纸堆。为什么？因为绝对值函数 $|r|$ 在 $r = 0$ 处有一个尖锐的“折角”，**不可微**！微积分求导令导数为零的老办法彻底失效，手工计算 $L_1$ 回归几乎是不可能的任务。
 
@@ -57,7 +60,11 @@ $$\min_{w, b} \sum_{i=1}^n \bigl|w x_i + b - y_i\bigr|.$$
 >    * **$\ell_2$ 范数（欧氏范数）**：$\|r\|_2 = \sqrt{\sum_{i=1}^n r_i^2}$，平方项让大离群点的话语权呈二次方爆炸。
 >    * **$\ell_\infty$ 范数（切比雪夫 / 最大范数）**：$\|r\|_\infty = \max_{1 \le i \le n} |r_i|$，只关心**最坏的那一个误差**，极度厌恶单点失控。
 > 2. **函数的上方图（Epigraph）**：函数 $f: \mathbb{R}^n \to \mathbb{R}$ 的上方图定义为躺在函数图像之上（含图像本身）的全体点：
->    $$\operatorname{epi}(f) = \bigl\{(x, t) \in \mathbb{R}^n \times \mathbb{R} : f(x) \le t\bigr\}.$$
+>
+> $$
+> \operatorname{epi}(f) = \bigl\{(x, t) \in \mathbb{R}^n \times \mathbb{R} : f(x) \le t\bigr\}.
+> $$
+>
 >    最小化 $f(x)$ 永远等价于在上方图里找**海拔 $t$ 最低的点**：$\min_{x} f(x) \iff \min_{x, t} t \;\text{s.t.}\; f(x) \le t$！
 > 3. **为什么“最小化若干条直线的最大值”是凸的？** 若干仿射函数 $a_k^T x + b_k$ 的逐点最大值 $f(x) = \max_k (a_k^T x + b_k)$，其上方图是有限个线性半空间 $a_k^T x + b_k \le t$ 的交集——一个**凸多面体**（详见 [[co-ch06-s01-convex-functions-epigraphs-and-jensen|第 6.1 节]]）！
 
@@ -67,7 +74,11 @@ $$\min_{w, b} \sum_{i=1}^n \bigl|w x_i + b - y_i\bigr|.$$
 
 ### 3.1 秘籍一：最小化绝对值之和 $\min \sum w_j |x_j|$ 与 $L_1$ 鲁棒回归
 假设我们要最小化带正权重的绝对值之和（例如投资组合换手率交易成本 $\sum_j c_j |x_j - x_j^{\text{old}}|$，或 $L_1$ 线性回归 $\min_{\theta} \|A\theta - y\|_1$）：
-$$\min_{x \in \mathcal{F}} \sum_{j=1}^p w_j |a_j^T x - b_j|, \qquad (w_j > 0).$$
+
+$$
+\min_{x \in \mathcal{F}} \sum_{j=1}^p w_j |a_j^T x - b_j|, \qquad (w_j > 0).
+$$
+
 注意等式 $|u| = \max(u, -u)$。我们有**两种完全等价的 LP 写法**：
 
 * **写法 A（上方图 Epigraph 法，最通用）**：为每个绝对值项引入一个辅助上界变量 $t_j$，把非光滑的 $|a_j^T x - b_j|$ 替换成 $t_j$ 和两条线性不等式：
@@ -88,7 +99,11 @@ $$\min_{x \in \mathcal{F}} \sum_{j=1}^p w_j |a_j^T x - b_j|, \qquad (w_j > 0).$$
 
 ### 3.2 秘籍二：极小极大（Minimax）与 $L_\infty$ 切比雪夫逼近
 工业与博弈中经常要**最小化最坏情况（Minimax）**：例如最小化多台机器的最大完工时间（Makespan）、最小化通信网络中最拥堵链路的最大负载率，或做切比雪夫最佳一致逼近 $\min_{\theta} \|A\theta - y\|_\infty = \min_{\theta} \max_{1 \le i \le n} |a_i^T \theta - y_i|$：
-$$\min_{x \in \mathcal{F}} \max_{i=1, \dots, m} (a_i^T x + b_i).$$
+
+$$
+\min_{x \in \mathcal{F}} \max_{i=1, \dots, m} (a_i^T x + b_i).
+$$
+
 只需引入**单个标量天花板变量 $t \in \mathbb{R}$**，强迫它压住所有项，再拼命把天花板往下拉：
 $$\begin{aligned}
 \min_{x, t} \quad & t \\
@@ -103,10 +118,18 @@ $$\begin{aligned}
 
 ### 3.3 秘籍三：一般分段线性凸函数（Piecewise-Linear Convex Functions）
 上面两招其实是一个更宏大结构的特例！只要一个分段线性函数可以写成若干条仿射函数的**逐点最大值**：
-$$f(x) = \max_{k=1, \dots, K} \bigl(d_k^T x + e_k\bigr),$$
+
+$$
+f(x) = \max_{k=1, \dots, K} \bigl(d_k^T x + e_k\bigr),
+$$
+
 或者它们带正权重的和 $\sum_{i=1}^p w_i f_i(x)$（$w_i > 0$），都可以直接套用上方图技巧完美线性化！看看三个无处不在的真实案例：
 1. **阶梯递增电价 / 边际递增成本**：用电量 $x \ge 0$ 在 $[0, 100]$ 度内单价 $0.5$ 元，超过 $100$ 度后超出部分单价 $0.8$ 元，则总电费为
-   $$C(x) = \max\bigl(0.5x, \; 50 + 0.8(x - 100)\bigr) = \max(0.5x, \; 0.8x - 30).$$
+
+$$
+C(x) = \max\bigl(0.5x, \; 50 + 0.8(x - 100)\bigr) = \max(0.5x, \; 0.8x - 30).
+$$
+
    最小化电费只需引入 $t \ge 0.5x$ 且 $t \ge 0.8x - 30$！
 2. **供应链非对称超储/缺货惩罚**：库存偏差 $r = x - d$，多备 1 件亏 $h > 0$（仓储费），少备 1 件亏 $p > 0$（违约金），则损失函数为 $\max(h r, -p r)$——依然是两条直线的极大值！
 3. **机器学习分类器：线性 $L_1$-SVM 的 Hinge Loss**：给定二分类标签 $y_i \in \{-1, +1\}$ 与特征 $x_i$，软间隔合页损失 $\sum_i \max\bigl(0, \; 1 - y_i (w^T x_i + b)\bigr)$ 只需引入松弛变量 $\xi_i \ge 0$ 且 $\xi_i \ge 1 - y_i(w^T x_i + b)$，配上 $\ell_1$ 正则化 $\lambda \|w\|_1$，**整套线性支持向量机就能直接用单纯形法精确求解**！
@@ -160,16 +183,28 @@ $$\begin{aligned}
 
 > [!abstract] 定理 1.3.1（分段线性凸目标的 Epigraph 等价定理）
 > 设 $\mathcal{F} \subseteq \mathbb{R}^n$ 为任意可行域，对每个 $i = 1, \dots, p$ 给定正权重 $w_i > 0$ 与有限个仿射函数 $f_{ik}(x) = a_{ik}^T x + b_{ik}$（$k = 1, \dots, K_i$）。则原问题
-> $$(P): \quad \min_{x \in \mathcal{F}} \sum_{i=1}^p w_i \max_{1 \le k \le K_i} \bigl(a_{ik}^T x + b_{ik}\bigr)$$
+>
+> $$
+> (P): \quad \min_{x \in \mathcal{F}} \sum_{i=1}^p w_i \max_{1 \le k \le K_i} \bigl(a_{ik}^T x + b_{ik}\bigr)
+> $$
+>
 > 与引入辅助变量 $t = (t_1, \dots, t_p)^T \in \mathbb{R}^p$ 后的问题
-> $$(P_{\text{epi}}): \quad \min_{x \in \mathcal{F}, \, t \in \mathbb{R}^p} \sum_{i=1}^p w_i t_i \quad \text{s.t.} \quad a_{ik}^T x + b_{ik} \le t_i \;\; (\forall i, k)$$
+>
+> $$
+> (P_{\text{epi}}): \quad \min_{x \in \mathcal{F}, \, t \in \mathbb{R}^p} \sum_{i=1}^p w_i t_i \quad \text{s.t.} \quad a_{ik}^T x + b_{ik} \le t_i \;\; (\forall i, k)
+> $$
+>
 > **严格等价**：两者的最优值相等；若 $(x^*, t^*)$ 是 $(P_{\text{epi}})$ 的最优解，则必有 $t_i^* = \max_k (a_{ik}^T x^* + b_{ik})$，且 $x^*$ 是 $(P)$ 的最优解。
 > *(特别地，取 $K_i = 2, \; f_{i1} = a_i^T x - b_i, \; f_{i2} = -(a_i^T x - b_i)$ 即得 $L_1$ 线性化；取 $p = 1$ 即得 Minimax 与 $L_\infty$ 线性化！)*
 
 > [!example]- 正式证明（点击展开自测）
 > 记 $F_i(x) = \max_{1 \le k \le K_i} (a_{ik}^T x + b_{ik})$。注意对任意 $(x, t)$，约束 $a_{ik}^T x + b_{ik} \le t_i \; (\forall k)$ 成立当且仅当 $F_i(x) \le t_i$。
 > 1. **$(P_{\text{epi}})$ 下界不低于 $(P)$**：任取 $(P_{\text{epi}})$ 的可行解 $(x, t)$，有 $x \in \mathcal{F}$ 且 $t_i \ge F_i(x)$。由于所有权重 $w_i > 0$，得
->    $$\sum_{i=1}^p w_i t_i \ge \sum_{i=1}^p w_i F_i(x) \ge \inf_{u \in \mathcal{F}} \sum_{i=1}^p w_i F_i(u).$$
+>
+> $$
+> \sum_{i=1}^p w_i t_i \ge \sum_{i=1}^p w_i F_i(x) \ge \inf_{u \in \mathcal{F}} \sum_{i=1}^p w_i F_i(u).
+> $$
+>
 > 2. **$(P_{\text{epi}})$ 上界不高于 $(P)$**：任取 $x \in \mathcal{F}$，令 $\hat{t}_i = F_i(x)$，显然 $(x, \hat{t})$ 对 $(P_{\text{epi}})$ 可行，且目标值恰好等于 $\sum_{i=1}^p w_i F_i(x)$。由此两式夹逼，立刻得出两问题最优值严格相等（且不可行/无界状态完全一致）。
 > 3. **最优解压紧性**：若 $(x^*, t^*)$ 是 $(P_{\text{epi}})$ 的最优解，假设存在某个下标 $j$ 使 $t_j^* > F_j(x^*)$。则把 $t_j^*$ 替换为 $\hat{t}_j = F_j(x^*)$ 仍保持可行，但因 $w_j > 0$，目标值严格减少 $w_j(t_j^* - F_j(x^*)) > 0$，与 $(x^*, t^*)$ 最优矛盾！故对所有 $i$ 均有 $t_i^* = F_i(x^*)$，进而 $\sum_i w_i F_i(x^*) = \sum_i w_i t_i^*$ 达到 $(P)$ 的全局最优值。 $\blacksquare$
 
@@ -200,9 +235,17 @@ $$\begin{aligned}
 >
 > **第二步：验证双射与保目标值**。
 > * **前向映射** $\psi(x) = \bigl(\frac{x}{d^T x + \beta}, \; \frac{1}{d^T x + \beta}\bigr)$：对任意 $x \in \mathcal{F}$，因 $d^T x + \beta > 0$，故 $t = \frac{1}{d^T x + \beta} > 0$、$y = t x \ge 0$，且 $Ay - bt = t(Ax - b) \le 0$、$d^T y + \beta t = t(d^T x + \beta) = 1$，故 $\psi(x) \in \mathcal{G}$，且目标值
->   $$c^T y + \alpha t = t(c^T x + \alpha) = \frac{c^T x + \alpha}{d^T x + \beta}.$$
+>
+> $$
+> c^T y + \alpha t = t(c^T x + \alpha) = \frac{c^T x + \alpha}{d^T x + \beta}.
+> $$
+>
 > * **逆映射** $\phi(y, t) = y / t$：对任意 $(y, t) \in \mathcal{G}$，由第一步知 $t > 0$，故 $x = y / t \ge 0$ 良定义，且 $Ax = (Ay)/t \le (bt)/t = b$，故 $x \in \mathcal{F}$；再由 $d^T y + \beta t = 1$ 两边除以 $t$ 得 $d^T x + \beta = 1/t$，从而
->   $$\frac{c^T x + \alpha}{d^T x + \beta} = \frac{(c^T y + \alpha t)/t}{1/t} = c^T y + \alpha t.$$
+>
+> $$
+> \frac{c^T x + \alpha}{d^T x + \beta} = \frac{(c^T y + \alpha t)/t}{1/t} = c^T y + \alpha t.
+> $$
+>
 > 显然 $\phi(\psi(x)) = x$ 且 $\psi(\phi(y, t)) = (y, t)$，故两问题可行集双射、目标值恒等，最优解一一对应！ $\blacksquare$
 
 ---
@@ -218,7 +261,11 @@ $$\begin{aligned}
 
 ### 实战 B：最大化投资回报率（ROI）的 Charnes-Cooper 分式规划
 某高科技工厂安排两类产线 $x_1, x_2$，要最大化综合投入产出比：
-$$\max \; \frac{5x_1 + 3x_2 + 2}{2x_1 + 4x_2 + 6} \quad \text{s.t.} \quad x_1 + x_2 \le 8, \;\; 2x_1 + x_2 \le 12, \;\; x_1 \ge 1, \;\; x_2 \ge 0.$$
+
+$$
+\max \; \frac{5x_1 + 3x_2 + 2}{2x_1 + 4x_2 + 6} \quad \text{s.t.} \quad x_1 + x_2 \le 8, \;\; 2x_1 + x_2 \le 12, \;\; x_1 \ge 1, \;\; x_2 \ge 0.
+$$
+
 我们先用 Charnes-Cooper LP 一步求得全局最优解，再请出非线性优化器 `scipy.optimize.minimize(..., method="SLSQP")` 独立校验！
 
 ```python
@@ -374,14 +421,22 @@ SLSQP 非线性校验解 : x* = [6. 0.], 最大比率 = 1.777778
 
 ### B. 严格证明
 3. **（正负拆分法线性化 $L_1$ 的严格证明）** 设 $w_j > 0$（$j=1,\dots,p$），证明：
-   $$\min_{x \in \mathcal{F}} \sum_{j=1}^p w_j |a_j^T x - b_j| \quad \Longleftrightarrow \quad \min_{x \in \mathcal{F}, \, u, v \ge 0} \sum_{j=1}^p w_j (u_j + v_j) \;\;\text{s.t.}\;\; a_j^T x - b_j = u_j - v_j.$$
+
+$$
+\min_{x \in \mathcal{F}} \sum_{j=1}^p w_j |a_j^T x - b_j| \quad \Longleftrightarrow \quad \min_{x \in \mathcal{F}, \, u, v \ge 0} \sum_{j=1}^p w_j (u_j + v_j) \;\;\text{s.t.}\;\; a_j^T x - b_j = u_j - v_j.
+$$
+
    并严格证明：在任意最优解 $(x^*, u^*, v^*)$ 中，对每个 $j$ 必有 $u_j^* v_j^* = 0$。
 4. **（一维 $L_1$ 极小点即中位数）** 给定实数样本 $y_1 \le y_2 \le \dots \le y_n$，证明函数 $g(b) = \sum_{i=1}^n |y_i - b|$ 在 $b^*$ 处取得全局最小值，当且仅当 $b^*$ 是这组数的中位数（当 $n$ 为奇数时唯一等于 $y_{(n+1)/2}$；当 $n$ 为偶数时是闭区间 $[y_{n/2}, y_{n/2+1}]$ 中的任意一点）。
 5. **（思考：若分式规划的可行域 $\mathcal{F}$ 无界，Charnes-Cooper 里的 $t=0$ 意味着什么？）** 在定理 1.3.2 中我们假设了 $\mathcal{F}$ 有界以排除 $t = 0$。如果去掉有界性，假设 $(CC\text{-}LP)$ 的最优解取在 $(y^*, 0)$ 处（$t^* = 0$），请说明此时原分式规划 $(LFP)$ 的下确界等于 $c^T y^*$，且这个下确界是在沿着射线 $x_0 + \lambda y^*$（$\lambda \to +\infty$）趋向无穷远时**渐近逼近但可能永不可达**的！
 
 ### C. Python 建模实验
 6. **用纯粹的线性规划训练一个软间隔线性分类器（$L_1$-SVM）**：随机生成两组二维近似线性可分的点云（类别 $y_i \in \{-1, +1\}$），写出优化模型
-   $$\min_{w \in \mathbb{R}^2, \, b \in \mathbb{R}, \, \xi \ge 0} \; \|w\|_1 + C \sum_{i=1}^n \xi_i \quad \text{s.t.} \quad y_i(w^T x_i + b) \ge 1 - \xi_i,$$
+
+$$
+\min_{w \in \mathbb{R}^2, \, b \in \mathbb{R}, \, \xi \ge 0} \; \|w\|_1 + C \sum_{i=1}^n \xi_i \quad \text{s.t.} \quad y_i(w^T x_i + b) \ge 1 - \xi_i,
+$$
+
    将 $\|w\|_1$ 线性化后用 `scipy.optimize.linprog`（或 `cvxpy`）求解，画出分类超平面 $w^T x + b = 0$ 与两条间隔边界 $w^T x + b = \pm 1$，观察调节惩罚系数 $C$ 如何权衡“宽间隔”与“误分类容忍度”！
 
 ---

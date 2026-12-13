@@ -1,5 +1,5 @@
 ---
-title: "计算建模专题：收敛阶、牛顿法二次收敛与 Aitken 序列加速"
+title: "2.7 收敛阶、牛顿法与加速"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -61,7 +61,11 @@ updated: 2026-12-11
 >    * $e_k = O(\alpha_k)$ 表示存在常数 $M > 0$ 使最终有 $e_k \le M \alpha_k$；
 >    * $e_k = o(\alpha_k)$ 表示 $\lim_{k\to\infty} \frac{e_k}{\alpha_k} = 0$（即 $e_k$ 比 $\alpha_k$ 衰减得严格更快）。
 > 2. **局部二阶泰勒公式（Taylor's Theorem 预告）**：若函数 $f$ 在 $x^*$ 邻域内二阶连续可微（记作 $f \in C^2$），则对任意靠近 $x^*$ 的 $x$，存在介于 $x$ 与 $x^*$ 之间的中值 $\xi$，使得
->    $$f(x^*) = f(x) + f'(x)(x^* - x) + \frac{1}{2} f''(\xi)(x^* - x)^2.$$
+>
+> $$
+> f(x^*) = f(x) + f'(x)(x^* - x) + \frac{1}{2} f''(\xi)(x^* - x)^2.
+> $$
+>
 >    *(注：本节先以计算建模视角使用这条经典展开式推导牛顿法与割线法的精确误差阶；它的完整严密证明将在 [[ma-ch05-s03-lhopital-and-taylor-expansions|第 5.3 节：泰勒展开]] 中给出。)*
 > 3. **不动点迭代（Fixed-Point Iteration）**：求解方程 $x = g(x)$ 的最直接迭代是 $x_{k+1} = g(x_k)$。若 $g$ 连续可微且在不动点 $x^*$ 处满足 $|g'(x^*)| < 1$，则局部满足 $|x_{k+1} - x^*| \approx |g'(x^*)|\,|x_k - x^*|$（回顾 [[ma-ch02-s04-cauchy-sequences-and-equivalences|第 2.4 节]] 的压缩序列！更一般的高维理论详见 [[ma-ch03-s05-complete-metric-spaces-and-baire|第 3.5 节：Banach 压缩映射定理]]）。
 
@@ -74,7 +78,11 @@ updated: 2026-12-11
 > [!note] 定义 2.7.1（收敛阶与渐近误差常数 / Order of Convergence & Asymptotic Error Constant）
 > 设序列 $(x_k)$ 收敛于 $x^*$，记误差 $e_k := |x_k - x^*|$，并设对充分大的 $k$ 有 $e_k > 0$。
 > 1. 若存在实数 $p \ge 1$ 与正实数 $C > 0$，使得
->    $$\lim_{k\to\infty} \frac{e_{k+1}}{e_k^p} = C$$
+>
+> $$
+> \lim_{k\to\infty} \frac{e_{k+1}}{e_k^p} = C
+> $$
+>
 >    （若 $p = 1$ 则额外要求 $0 < C < 1$），则称 $(x_k)$ 以 **$p$ 阶收敛（Convergence of Order $p$）**，称 $C$ 为**渐近误差常数（Asymptotic Error Constant）**。
 > 2. 由此可将绝大多数算法收敛速度划分为**四级阶梯**：
 >    * **次线性收敛（Sublinear）**：$\lim_{k\to\infty} \frac{e_{k+1}}{e_k} = 1$，典型代表为多项式速率 $e_k = O(1/k)$ 或 $O(1/k^2)$（如 Leibniz 级数、光滑凸函数的 [[co-ch09-s01-gradient-descent-and-line-search|梯度下降收敛率]]）；
@@ -105,42 +113,79 @@ updated: 2026-12-11
 
 求解非线性方程 $f(x) = 0$ 时，牛顿法的几何思想极度简洁：**在当前点 $(x_k, f(x_k))$ 处做一条切线，用切线近似曲线，把切线与 $x$ 轴的交点作为下一步 $x_{k+1}$！**
 切线方程 $y = f(x_k) + f'(x_k)(x - x_k)$ 令 $y = 0$，立即解出**牛顿迭代格式**：
-$$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}.$$
+
+$$
+x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}.
+$$
 
 > [!abstract] 定理 2.7.2（牛顿法局部二次收敛定理 / Local Quadratic Convergence of Newton's Method）
 > 设 $x^*$ 是方程 $f(x) = 0$ 的**单根**（即 $f(x^*) = 0$ 且 **$f'(x^*) \neq 0$**），且 $f$ 在 $x^*$ 的某个闭邻域 $I = [x^* - r, \, x^* + r]$ 上二阶连续可微（$f \in C^2(I)$）。
 > 则存在充分小的半径 $\delta \in (0, r]$，使得对任意初值 $x_0 \in [x^* - \delta, \, x^* + \delta]$，牛顿迭代序列 $x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}$ 永不逃出该邻域并收敛于 $x^*$；若 $f''(x^*) \neq 0$ 且 $x_k \neq x^*$，则其**二次收敛**：
-> $$\lim_{k\to\infty} \frac{|x_{k+1} - x^*|}{|x_k - x^*|^2} = \left|\frac{f''(x^*)}{2 f'(x^*)}\right|.$$
+>
+> $$
+> \lim_{k\to\infty} \frac{|x_{k+1} - x^*|}{|x_k - x^*|^2} = \left|\frac{f''(x^*)}{2 f'(x^*)}\right|.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：泰勒展开让一次误差项奇迹蒸发！）
 > 想知道 $x_{k+1} - x^*$ 到底有多小？先把 $f(x^*) = 0$ 在当前点 $x_k$ 处做二阶泰勒展开：
-> $$0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{1}{2} f''(\xi_k)(x^* - x_k)^2.$$
+>
+> $$
+> 0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{1}{2} f''(\xi_k)(x^* - x_k)^2.
+> $$
+>
 > 两边同除以 $f'(x_k)$（因为 $f'(x^*) \neq 0$ 且连续，在足够小的邻域里 $f'(x_k)$ 离 $0$ 很远！）：
-> $$0 = \frac{f(x_k)}{f'(x_k)} + (x^* - x_k) + \frac{f''(\xi_k)}{2 f'(x_k)}(x^* - x_k)^2.$$
+>
+> $$
+> 0 = \frac{f(x_k)}{f'(x_k)} + (x^* - x_k) + \frac{f''(\xi_k)}{2 f'(x_k)}(x^* - x_k)^2.
+> $$
+>
 > 瞪大眼睛看前两项！牛顿迭代正是 $x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}$，于是把前两项移到左边：
-> $$x_{k+1} - x^* = \left(x_k - \frac{f(x_k)}{f'(x_k)}\right) - x^* = \mathbf{\frac{f''(\xi_k)}{2 f'(x_k)}(x_k - x^*)^2}!!$$
+>
+> $$
+> x_{k+1} - x^* = \left(x_k - \frac{f(x_k)}{f'(x_k)}\right) - x^* = \mathbf{\frac{f''(\xi_k)}{2 f'(x_k)}(x_k - x^*)^2}!!
+> $$
+>
 > **一次误差项 $(x_k - x^*)$ 被切线精确对消归零了！** 剩下的误差一上来就是平方级！
 > 怎么确保初值离 $x^*$ 足够近时绝对不发散？在紧邻域上记 $M = \frac{\max |f''|}{2 \min |f'|}$，我们有 $e_{k+1} \le M e_k^2$。只要把初始半径 $\delta$ 选成满足 **$M \delta < 1$**（比如 $q = M\delta < 1$），归纳立得 $e_{k+1} \le (M e_k) e_k \le q e_k < \delta$——不仅一步比一步小、永不逃出邻域，而且递推得到超指数级的 $M e_k \le (M e_0)^{2^k} \to 0$！
 
 > [!example]- 正式证明（点击展开自测）
 > 因 $f' \in C^1(I)$ 且 $f'(x^*) \neq 0$，由连续性存在 $r_1 \in (0, r]$ 使得对一切 $x \in I_1 := [x^* - r_1, \, x^* + r_1]$ 有 $|f'(x)| \ge \frac{1}{2}|f'(x^*)| > 0$。
 > 记闭区间 $I_1$ 上的连续函数极值（闭区间连续函数有界，详见第 4.3 节）：
-> $$m_1 := \min_{x \in I_1} |f'(x)| > 0, \qquad M_2 := \max_{x \in I_1} |f''(x)| < +\infty, \qquad K := \frac{M_2}{2 m_1} \ge 0.$$
+>
+> $$
+> m_1 := \min_{x \in I_1} |f'(x)| > 0, \qquad M_2 := \max_{x \in I_1} |f''(x)| < +\infty, \qquad K := \frac{M_2}{2 m_1} \ge 0.
+> $$
+>
 > 选取半径 $\delta \in (0, r_1]$ 使得 $K \delta < 1$（若 $K = 0$ 则直接取 $\delta = r_1$），令 $q := K \delta \in [0, 1)$。
 >
 > **第 1 步（误差恒等式与局部不变收敛）**：
 > 用数学归纳法证明对一切 $k \ge 0$ 均有 $x_k \in [x^* - \delta, \, x^* + \delta]$ 且 $e_{k+1} \le K e_k^2 \le q e_k$（其中 $e_k = |x_k - x^*|$）。
 > 基例 $k = 0$ 由初值假设成立。设 $x_k \in [x^* - \delta, \, x^* + \delta] \subseteq I_1$，则 $f'(x_k) \neq 0$，故 $x_{k+1}$ 良定义。由泰勒公式，存在介于 $x_k$ 与 $x^*$ 之间的点 $\xi_k \in I_1$ 使得
-> $$0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{1}{2} f''(\xi_k)(x^* - x_k)^2.$$
+>
+> $$
+> 0 = f(x^*) = f(x_k) + f'(x_k)(x^* - x_k) + \frac{1}{2} f''(\xi_k)(x^* - x_k)^2.
+> $$
+>
 > 两边同除以 $f'(x_k)$ 并整理得精确误差公式：
-> $$x_{k+1} - x^* = x_k - \frac{f(x_k)}{f'(x_k)} - x^* = \frac{f''(\xi_k)}{2 f'(x_k)}(x_k - x^*)^2.$$
+>
+> $$
+> x_{k+1} - x^* = x_k - \frac{f(x_k)}{f'(x_k)} - x^* = \frac{f''(\xi_k)}{2 f'(x_k)}(x_k - x^*)^2.
+> $$
+>
 > 取绝对值得：
-> $$e_{k+1} = \left|\frac{f''(\xi_k)}{2 f'(x_k)}\right| e_k^2 \le K e_k^2 \le (K \delta) e_k = q e_k \le q \delta < \delta,$$
+>
+> $$
+> e_{k+1} = \left|\frac{f''(\xi_k)}{2 f'(x_k)}\right| e_k^2 \le K e_k^2 \le (K \delta) e_k = q e_k \le q \delta < \delta,
+> $$
+>
 > 故 $x_{k+1} \in [x^* - \delta, \, x^* + \delta]$！归纳完成，且 $0 \le e_k \le q^k e_0 \to 0$，故 $\lim_{k\to\infty} x_k = x^*$。
 >
 > **第 2 步（精确二次收敛阶）**：
 > 由于 $\xi_k$ 夹在 $x_k$ 与 $x^*$ 之间，由夹逼定理知 $\xi_k \to x^*$。又因 $f', f''$ 均连续且 $f'(x^*) \neq 0$，在精确误差公式两边除以 $e_k^2$（设 $e_k > 0$）并令 $k \to \infty$，得
-> $$\lim_{k\to\infty} \frac{e_{k+1}}{e_k^2} = \lim_{k\to\infty} \left|\frac{f''(\xi_k)}{2 f'(x_k)}\right| = \left|\frac{f''(x^*)}{2 f'(x^*)}\right|. \qquad \blacksquare$$
+>
+> $$
+> \lim_{k\to\infty} \frac{e_{k+1}}{e_k^2} = \lim_{k\to\infty} \left|\frac{f''(\xi_k)}{2 f'(x_k)}\right| = \left|\frac{f''(x^*)}{2 f'(x^*)}\right|. \qquad \blacksquare
+> $$
 
 > [!warning] 牛顿法的三大现实警报（一定要记住！）
 > 1. **重根降阶灾难**：如果 $x^*$ 是 **$m$ 重根**（$m \ge 2$，即 $f'(x^*) = 0$，如 $f(x) = x^2$），牛顿迭代变成 $x_{k+1} = x_k - \frac{x_k^2}{2x_k} = \frac{1}{2} x_k$！二次收敛瞬间退化为**线性收敛**，收敛因子 $C = 1 - \frac{1}{m}$！（若已知重数 $m$，改写为修正牛顿法 $x_{k+1} = x_k - m \frac{f(x_k)}{f'(x_k)}$ 即可恢复二次收敛！）
@@ -152,43 +197,90 @@ $$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}.$$
 ### 4.2 割线法与神奇的黄金比例阶 $\phi = \frac{1+\sqrt{5}}{2} \approx 1.618$
 
 如果不想（或无法）计算导数 $f'(x_k)$，最自然的想法是用前两步的函数值构造**差商（割线斜率）**代替导数：$f'(x_k) \approx \frac{f(x_k) - f(x_{k-1})}{x_k - x_{k-1}}$。代回牛顿公式，立刻得到**割线法（Secant Method）**：
-$$x_{k+1} = x_k - f(x_k) \frac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}.$$
+
+$$
+x_{k+1} = x_k - f(x_k) \frac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}.
+$$
 
 > [!abstract] 定理 2.7.3（割线法的黄金比例超线性收敛阶）
 > 在与定理 2.7.2 相同的光滑单根假设（$f(x^*) = 0, \, f'(x^*) \neq 0, \, f''(x^*) \neq 0$）下，若初值 $x_0, x_1$ 充分靠近 $x^*$，则割线法收敛于 $x^*$，误差满足双项乘积渐近关系
-> $$e_{k+1} \approx K e_k e_{k-1}, \qquad K = \left|\frac{f''(x^*)}{2 f'(x^*)}\right|,$$
+>
+> $$
+> e_{k+1} \approx K e_k e_{k-1}, \qquad K = \left|\frac{f''(x^*)}{2 f'(x^*)}\right|,
+> $$
+>
 > 且其收敛阶精确等于**黄金分割比（Golden Ratio）**：
-> $$p = \phi = \frac{1 + \sqrt{5}}{2} \approx 1.618034, \qquad \lim_{k\to\infty} \frac{e_{k+1}}{e_k^\phi} = K^{\phi - 1} = K^{1/\phi}.$$
+>
+> $$
+> p = \phi = \frac{1 + \sqrt{5}}{2} \approx 1.618034, \qquad \lim_{k\to\infty} \frac{e_{k+1}}{e_k^\phi} = K^{\phi - 1} = K^{1/\phi}.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：斐波那契指数与黄金比例从何而来？）
 > 为什么求根算法里会凭空冒出古希腊美学的**黄金比例 $\phi = 1.618\dots$**？推导过程美得令人窒息！
 > 记误差 $\varepsilon_k = x_k - x^*$（带符号）。把割线公式通分并利用 $f(x^*) = 0$：
-> $$\varepsilon_{k+1} = \varepsilon_k - f(x_k)\frac{\varepsilon_k - \varepsilon_{k-1}}{f(x_k) - f(x_{k-1})} = \frac{\varepsilon_{k-1} f(x_k) - \varepsilon_k f(x_{k-1})}{f(x_k) - f(x_{k-1})}.$$
+>
+> $$
+> \varepsilon_{k+1} = \varepsilon_k - f(x_k)\frac{\varepsilon_k - \varepsilon_{k-1}}{f(x_k) - f(x_{k-1})} = \frac{\varepsilon_{k-1} f(x_k) - \varepsilon_k f(x_{k-1})}{f(x_k) - f(x_{k-1})}.
+> $$
+>
 > 把 $f(x_k)$ 和 $f(x_{k-1})$ 都在根 $x^*$ 处展开到二阶：$f(x_k) = f'(x^*)\varepsilon_k + \frac{1}{2}f''(x^*)\varepsilon_k^2 + o(\varepsilon_k^2)$！代入分子分母：
 > * 分子里一次项 $f'(x^*)\varepsilon_{k-1}\varepsilon_k - f'(x^*)\varepsilon_k\varepsilon_{k-1}$ **奇迹般彻底抵消**！留下二次主项 $\frac{1}{2}f''(x^*)\varepsilon_k \varepsilon_{k-1}(\varepsilon_k - \varepsilon_{k-1})$；
 > * 分母的主项恰好是 $f'(x^*)(\varepsilon_k - \varepsilon_{k-1})$！
 > * 分子分母的 $(\varepsilon_k - \varepsilon_{k-1})$ 一刀约光，只剩晶莹剔透的：
->   $$\varepsilon_{k+1} \approx \frac{f''(x^*)}{2 f'(x^*)} \varepsilon_k \varepsilon_{k-1} \implies \mathbf{e_{k+1} \approx K \, e_k e_{k-1}}!$$
+>
+> $$
+> \varepsilon_{k+1} \approx \frac{f''(x^*)}{2 f'(x^*)} \varepsilon_k \varepsilon_{k-1} \implies \mathbf{e_{k+1} \approx K \, e_k e_{k-1}}!
+> $$
 >
 > **接下来解出阶数 $p$**：两边同乘 $K$ 并记 $d_k := K e_k \to 0$，递推变成纯洁的 $d_{k+1} \approx d_k d_{k-1}$！两边取负对数 $L_k := -\ln d_k > 0$：
-> $$\mathbf{L_{k+1} \approx L_k + L_{k-1}}!!$$
+>
+> $$
+> \mathbf{L_{k+1} \approx L_k + L_{k-1}}!!
+> $$
+>
 > **天呐！误差的准确有效位数（$L_k$）竟然精确服从斐波那契数列（Fibonacci Sequence）！**
 > 而斐波那契相邻项之比 $L_{k+1}/L_k$ 的极限正是黄金比例 $\phi$！用幂次 ansatz $e_{k+1} \sim C e_k^p$ 直接匹配指数也一眼得出：
-> $$C(C e_{k-1}^p)^p = K (C e_{k-1}^p) e_{k-1} \implies C^{p+1} e_{k-1}^{p^2} = K C e_{k-1}^{p+1} \implies \begin{cases} p^2 = p + 1 \implies p = \frac{1 + \sqrt{5}}{2} = \phi, \\ C^p = K \implies C = K^{1/\phi} = K^{\phi - 1}! \end{cases}$$
+>
+> $$
+> C(C e_{k-1}^p)^p = K (C e_{k-1}^p) e_{k-1} \implies C^{p+1} e_{k-1}^{p^2} = K C e_{k-1}^{p+1} \implies \begin{cases} p^2 = p + 1 \implies p = \frac{1 + \sqrt{5}}{2} = \phi, \\ C^p = K \implies C = K^{1/\phi} = K^{\phi - 1}! \end{cases}
+> $$
 
 > [!example]- 正式证明（误差关系与收敛阶，点击展开自测）
 > 设 $x_k \to x^*$ 且 $\varepsilon_k = x_k - x^* \neq 0$。定义一阶差商 $f[x_k, x_{k-1}] = \frac{f(x_k) - f(x_{k-1})}{x_k - x_{k-1}}$。将 $f(x_k)$ 与 $f(x_{k-1})$ 在 $x^*$ 处作带 Peano 余项的二阶展开（因 $f \in C^2$ 且 $f(x^*) = 0$）：
-> $$f(x_k) = f'(x^*)\varepsilon_k + \frac{1}{2}f''(x^*)\varepsilon_k^2 + o(\varepsilon_k^2), \qquad f(x_{k-1}) = f'(x^*)\varepsilon_{k-1} + \frac{1}{2}f''(x^*)\varepsilon_{k-1}^2 + o(\varepsilon_{k-1}^2).$$
+>
+> $$
+> f(x_k) = f'(x^*)\varepsilon_k + \frac{1}{2}f''(x^*)\varepsilon_k^2 + o(\varepsilon_k^2), \qquad f(x_{k-1}) = f'(x^*)\varepsilon_{k-1} + \frac{1}{2}f''(x^*)\varepsilon_{k-1}^2 + o(\varepsilon_{k-1}^2).
+> $$
+>
 > 计算分子（使用二阶差商恒等式更为严格：由中值定理与二阶差商性质，$\frac{\varepsilon_{k-1} f(x_k) - \varepsilon_k f(x_{k-1})}{\varepsilon_k - \varepsilon_{k-1}} = \varepsilon_k \varepsilon_{k-1} \frac{f[x_k, x^*] - f[x_{k-1}, x^*]}{x_k - x_{k-1}} = \varepsilon_k \varepsilon_{k-1} f[x_k, x_{k-1}, x^*]$！）：
-> $$\varepsilon_{k+1} = \frac{\varepsilon_{k-1} f(x_k) - \varepsilon_k f(x_{k-1})}{f(x_k) - f(x_{k-1})} = \frac{f[x_k, x_{k-1}, x^*]}{f[x_k, x_{k-1}]} \, \varepsilon_k \varepsilon_{k-1}.$$
+>
+> $$
+> \varepsilon_{k+1} = \frac{\varepsilon_{k-1} f(x_k) - \varepsilon_k f(x_{k-1})}{f(x_k) - f(x_{k-1})} = \frac{f[x_k, x_{k-1}, x^*]}{f[x_k, x_{k-1}]} \, \varepsilon_k \varepsilon_{k-1}.
+> $$
+>
 > 由 Rolle 定理的经典推论，存在 $\eta_k$ 位于 $\min(x_k, x_{k-1}, x^*)$ 与 $\max(x_k, x_{k-1}, x^*)$ 之间使 $f[x_k, x_{k-1}, x^*] = \frac{1}{2}f''(\eta_k)$，且存在 $\zeta_k$ 位于 $x_k, x_{k-1}$ 之间使 $f[x_k, x_{k-1}] = f'(\zeta_k)$。因此**精确等式**为：
-> $$e_{k+1} = \left|\frac{f''(\eta_k)}{2 f'(\zeta_k)}\right| e_k e_{k-1} =: K_k \, e_k e_{k-1}, \qquad \lim_{k\to\infty} K_k = K = \left|\frac{f''(x^*)}{2 f'(x^*)}\right| > 0.$$
+>
+> $$
+> e_{k+1} = \left|\frac{f''(\eta_k)}{2 f'(\zeta_k)}\right| e_k e_{k-1} =: K_k \, e_k e_{k-1}, \qquad \lim_{k\to\infty} K_k = K = \left|\frac{f''(x^*)}{2 f'(x^*)}\right| > 0.
+> $$
+>
 > 设 $r_k := \frac{e_{k+1}}{e_k^\phi}$。为证 $\lim r_k = K^{1/\phi}$，先选充分小邻域使 $K_k \le \overline{K}$ 且 $\overline{K} e_0 < 1, \, \overline{K} e_1 < 1$，确保 $e_k \to 0$。进一步对 $K_k$ 的任意 $\delta$-夹逼 $K - \delta \le K_k \le K + \delta$（$k \ge N$），令 $u_k = -\ln(\overline{K} e_k)$ 可证 $\lim_{k\to\infty} \frac{\ln e_{k+1}}{\ln e_k} = \phi$，进而将精确递推式改写为
-> $$\frac{e_{k+1}}{e_k^\phi} = K_k \left(\frac{e_k}{e_{k-1}^\phi}\right)^{-1/\phi} \quad \text{（利用 } \phi - 1 = 1/\phi \text{，故 } e_k e_{k-1} / e_k^\phi = e_{k-1} / e_k^{1/\phi} = (e_k / e_{k-1}^\phi)^{-1/\phi}\text{！）}$$
+>
+> $$
+> \frac{e_{k+1}}{e_k^\phi} = K_k \left(\frac{e_k}{e_{k-1}^\phi}\right)^{-1/\phi} \quad \text{（利用 } \phi - 1 = 1/\phi \text{，故 } e_k e_{k-1} / e_k^\phi = e_{k-1} / e_k^{1/\phi} = (e_k / e_{k-1}^\phi)^{-1/\phi}\text{！）}
+> $$
+>
 > 令 $w_k := \ln\!\left(\frac{e_{k+1}}{e_k^\phi}\right) - \frac{1}{\phi}\ln K$，则上式化为：
-> $$w_k = -\frac{1}{\phi} w_{k-1} + \ln\!\left(\frac{K_k}{K}\right)!$$
+>
+> $$
+> w_k = -\frac{1}{\phi} w_{k-1} + \ln\!\left(\frac{K_k}{K}\right)!
+> $$
+>
 > 太美妙了！因压缩系数 $\left|-\frac{1}{\phi}\right| \approx 0.618 < 1$ 且扰动项 $\ln(K_k / K) \to 0$，简单的等比衰减递推立刻给出 $\lim_{k\to\infty} w_k = 0$，即
-> $$\lim_{k\to\infty} \frac{e_{k+1}}{e_k^\phi} = K^{1/\phi}! \qquad \blacksquare$$
+>
+> $$
+> \lim_{k\to\infty} \frac{e_{k+1}}{e_k^\phi} = K^{1/\phi}! \qquad \blacksquare
+> $$
 
 > [!tip] 令人惊喜的工程性价比：割线法有时竟然比牛顿法更省算力！
 > 牛顿法每走 $1$ 步要计算 **2 次**函数评估（$f(x_k)$ 和 $f'(x_k)$），精度阶提升 $2$ 倍；而割线法每走 $1$ 步只需计算 **1 次**新函数值 $f(x_k)$（旧值直接复用！）！如果 $f'$ 和 $f$ 的计算耗时相当，同样的 2 次计算代价足够割线法连走 **2 步**，合并阶数高达 $\phi^2 = \phi + 1 \approx \mathbf{2.618} > 2$！这正是工业库（如 `scipy.optimize.brentq` 与高维拟牛顿法 [[co-ch11-s02-bfgs-lbfgs-and-conjugate-gradient|BFGS]]）对免导数/割线思想爱不释手的原因！
@@ -203,29 +295,61 @@ $$x_{k+1} = x_k - f(x_k) \frac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}.$$
 
 > [!tip] 草稿思维（Scratchwork：三点消元法，10 秒推导出 Aitken 公式！）
 > 假如一条序列近似按等比速度收敛到未知极限 $x^*$：
-> $$x_n - x^* \approx C \lambda^n \qquad (0 < |\lambda| < 1).$$
+>
+> $$
+> x_n - x^* \approx C \lambda^n \qquad (0 < |\lambda| < 1).
+> $$
+>
 > 看看连续三项 $x_n, x_{n+1}, x_{n+2}$：误差的相邻比值应该近似恒等于常数 $\lambda$！
-> $$\frac{x_{n+2} - x^*}{x_{n+1} - x^*} \approx \lambda \approx \frac{x_{n+1} - x^*}{x_n - x^*}!$$
+>
+> $$
+> \frac{x_{n+2} - x^*}{x_{n+1} - x^*} \approx \lambda \approx \frac{x_{n+1} - x^*}{x_n - x^*}!
+> $$
+>
 > 交叉相乘把 $x^*$ 当成未知数直接解出来（注意 $(x^*)^2$ 项在两边神奇地**直接消掉**了，变成一次方程！）：
-> $$(x_{n+2} - x^*)(x_n - x^*) = (x_{n+1} - x^*)^2 \implies (x_n + x_{n+2} - 2 x_{n+1}) x^* = x_n x_{n+2} - x_{n+1}^2.$$
+>
+> $$
+> (x_{n+2} - x^*)(x_n - x^*) = (x_{n+1} - x^*)^2 \implies (x_n + x_{n+2} - 2 x_{n+1}) x^* = x_n x_{n+2} - x_{n+1}^2.
+> $$
+>
 > 把分子配成差分形式 $\Delta x_n := x_{n+1} - x_n$ 与二阶差分 $\Delta^2 x_n := \Delta(\Delta x_n) = x_{n+2} - 2x_{n+1} + x_n$（写成与 $x_n$ 的修正量，更能避免大数相减的浮点灾难！）：
-> $$\hat{x}_n := x_n - \frac{(x_{n+1} - x_n)^2}{x_{n+2} - 2 x_{n+1} + x_n} = x_n - \frac{(\Delta x_n)^2}{\Delta^2 x_n}!$$
+>
+> $$
+> \hat{x}_n := x_n - \frac{(x_{n+1} - x_n)^2}{x_{n+2} - 2 x_{n+1} + x_n} = x_n - \frac{(\Delta x_n)^2}{\Delta^2 x_n}!
+> $$
+>
 > **震撼性质**：如果原序列是**纯粹的**等比序列 $x_n = x^* + C \lambda^n$，Aitken $\Delta^2$ 公式只用前 3 项就能**一步精准命中真极限 $x^*$（误差瞬间归零！）**；对一般渐近线性收敛序列，它虽然不能一步归零，却能把主误差项彻底撕碎！
 
 > [!abstract] 定理 2.7.4（Aitken $\Delta^2$ 加速定理与 Steffensen 二次收敛法）
 > 1. **（Aitken $\Delta^2$ 严格加速）** 设序列 $(x_n)$ 收敛于 $x^*$，记 $\varepsilon_n = x_n - x^* \neq 0$。若 $(x_n)$ 严格线性收敛，即存在常数 $\lambda \in (-1, 1) \setminus \{0\}$ 使得
->    $$\lim_{n\to\infty} \frac{\varepsilon_{n+1}}{\varepsilon_n} = \lambda,$$
+>
+> $$
+> \lim_{n\to\infty} \frac{\varepsilon_{n+1}}{\varepsilon_n} = \lambda,
+> $$
+>
 >    则对充分大的 $n$，Aitken 加速序列 $\hat{x}_n = x_n - \frac{(\Delta x_n)^2}{\Delta^2 x_n}$ 良定义，且严格快于原序列收敛于 $x^*$：
->    $$\lim_{n\to\infty} \frac{\hat{x}_n - x^*}{x_n - x^*} = 0!$$
+>
+> $$
+> \lim_{n\to\infty} \frac{\hat{x}_n - x^*}{x_n - x^*} = 0!
+> $$
+>
 > 2. **（Steffensen 反馈加速法）** 设 $x^* = g(x^*)$ 是光滑函数 $g \in C^3$ 的不动点，且 $g'(x^*) \neq 1$（**甚至不要求 $|g'(x^*)| < 1$，只要初值足够近，连原本发散的不动点迭代都能被救活！**）。定义 **Steffensen 迭代**：从 $x_k$ 出发做两步普通迭代 $y_1 = g(x_k), \, y_2 = g(y_1)$，再用 Aitken 公式**反馈**生成下一步
->    $$x_{k+1} = x_k - \frac{(y_1 - x_k)^2}{y_2 - 2 y_1 + x_k}.$$
+>
+> $$
+> x_{k+1} = x_k - \frac{(y_1 - x_k)^2}{y_2 - 2 y_1 + x_k}.
+> $$
+>
 >    则当 $x_0$ 充分靠近 $x^*$ 时，Steffensen 迭代**无需计算任何导数**，却享有与牛顿法同级的**局部二次收敛**（$e_{k+1} = O(e_k^2)$）！
 
 > [!example]- 正式证明（Aitken 加速完整证明与 Steffensen 阶数提示，点击展开自测）
 > **证明（1）Aitken $\Delta^2$ 加速定理**：
 > 令 $\varepsilon_n = x_n - x^* \neq 0$，由已知可写出 $\frac{\varepsilon_{n+1}}{\varepsilon_n} = \lambda + \delta_n$，其中 $\lim_{n\to\infty} \delta_n = 0$。
 > 先把一阶与二阶差分全用 $\varepsilon_n$ 表示：
-> $$\Delta x_n = x_{n+1} - x_n = \varepsilon_{n+1} - \varepsilon_n = (\lambda - 1 + \delta_n)\,\varepsilon_n,$$
+>
+> $$
+> \Delta x_n = x_{n+1} - x_n = \varepsilon_{n+1} - \varepsilon_n = (\lambda - 1 + \delta_n)\,\varepsilon_n,
+> $$
+>
 > $$\begin{aligned}
 > \Delta^2 x_n &= x_{n+2} - 2x_{n+1} + x_n = \varepsilon_{n+2} - 2\varepsilon_{n+1} + \varepsilon_n \\
 > &= \bigl[(\lambda + \delta_{n+1})(\lambda + \delta_n) - 2(\lambda + \delta_n) + 1\bigr]\,\varepsilon_n \\
@@ -240,11 +364,18 @@ $$x_{k+1} = x_k - f(x_k) \frac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}.$$
 > &= 1 - \frac{(\lambda - 1 + \delta_n)^2}{(\lambda - 1)^2 + \eta_n}.
 > \end{aligned}$$
 > 令 $n \to \infty$，由于 $\delta_n \to 0$ 且 $\eta_n \to 0$，立即得到：
-> $$\lim_{n\to\infty} \frac{\hat{x}_n - x^*}{x_n - x^*} = 1 - \frac{(\lambda - 1)^2}{(\lambda - 1)^2} = 1 - 1 = 0!$$
+>
+> $$
+> \lim_{n\to\infty} \frac{\hat{x}_n - x^*}{x_n - x^*} = 1 - \frac{(\lambda - 1)^2}{(\lambda - 1)^2} = 1 - 1 = 0!
+> $$
 >
 > **（2）Steffensen 二次收敛核心机制**：
 > 把 Steffensen 步写成 $x_{k+1} = \Phi(x_k)$，并令 $f(x) := g(x) - x$（求不动点即求 $f(x) = 0$ 的根！）。代入 $y_1 = x + f(x)$ 与 $y_2 = g(x + f(x))$，惊人的恒等变形出现：
-> $$\Phi(x) = x - \frac{[f(x)]^2}{g(x + f(x)) - g(x) - f(x)} = x - \frac{f(x)}{\dfrac{f(x + f(x)) - f(x)}{f(x)}}!$$
+>
+> $$
+> \Phi(x) = x - \frac{[f(x)]^2}{g(x + f(x)) - g(x) - f(x)} = x - \frac{f(x)}{\dfrac{f(x + f(x)) - f(x)}{f(x)}}!
+> $$
+>
 > **看清分母了吗？** 分母正是以步长 $h = f(x)$ 构造的 $f'(x)$ 的**自适应有限差分近似**！当 $x \to x^*$ 时，步长 $h = f(x) = O(e_k) \to 0$，于是有限差分近似 $f'(x)$ 的误差仅为 $O(h) = O(e_k)$，乘上牛顿步长 $\frac{f(x)}{f'(x)} = O(e_k)$ 后，额外引入的偏差恰好也是 $O(e_k^2)$——与牛顿法本身的二阶泰勒余项同阶！因此 Steffensen 法完美继承了牛顿法的**二次收敛**，却一滴导数都不需要算！ $\blacksquare$
 
 ---
@@ -456,7 +587,11 @@ k = 6 | 原始误差 |x_k - x*| = 4.828e-06  ->  Aitken 误差 |x̂_k - x*| = 4.
 
 ### B. 严格证明
 3. **（巴比伦开方 = 牛顿法！）** 对 $f(x) = x^2 - c$（$c > 0$）写出牛顿迭代公式，验证它恰好就是第 2.2 节习题 4 中的 Heron / 巴比伦开方迭代 $x_{k+1} = \frac{1}{2}\left(x_k + \frac{c}{x_k}\right)$！并直接计算证明精确恒等式
-   $$x_{k+1} - \sqrt{c} = \frac{(x_k - \sqrt{c})^2}{2 x_k},$$
+
+$$
+x_{k+1} - \sqrt{c} = \frac{(x_k - \sqrt{c})^2}{2 x_k},
+$$
+
    从而不借用泰勒公式就严格证明其二次收敛常数恰为 $\frac{1}{2\sqrt{c}}$！
 4. **（重根降阶证明与修正恢复）** 设 $f(x) = (x - x^*)^m h(x)$，其中整数 $m \ge 2$，$h \in C^2$ 且 $h(x^*) \neq 0$。
    * (a) 证明标准牛顿法 $x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}$ 在 $x^*$ 附近退化为**线性收敛**，渐近误差常数恰为 $C = 1 - \frac{1}{m}$；
@@ -464,7 +599,11 @@ k = 6 | 原始误差 |x_k - x*| = 4.828e-06  ->  Aitken 误差 |x̂_k - x*| = 4.
    > [!tip]- 思路提示
    > 记 $g(x) = x - \frac{f(x)}{f'(x)}$。利用 $f'(x) = m(x - x^*)^{m-1} h(x) + (x - x^*)^m h'(x)$ 化简 $\frac{f(x)}{f'(x)} = \frac{x - x^*}{m + (x - x^*) h'(x)/h(x)}$，再计算 $g'(x^*) = 1 - \frac{1}{m}$ 即可！
 5. **（牛顿三阶升级版：Halley 方法）** 1694 年天文学家埃德蒙·哈雷（Edmond Halley，哈雷彗星发现者！）在牛顿法基础上加入了二阶导数修正：
-   $$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k) - \dfrac{f(x_k) f''(x_k)}{2 f'(x_k)}}.$$
+
+$$
+x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k) - \dfrac{f(x_k) f''(x_k)}{2 f'(x_k)}}.
+$$
+
    证明在单根处（$f \in C^3, \, f'(x^*) \neq 0$），Halley 方法具有**三次收敛（Cubic Convergence, $p = 3$）**——每步有效数字位数直接**翻三倍**！
    > [!tip]- 思路提示
    > 巧妙捷径：验证 Halley 方法其实等价于对函数 $F(x) = \frac{f(x)}{\sqrt{|f'(x)|}}$ 施用标准牛顿法，并检查 $F''(x^*) = 0$！

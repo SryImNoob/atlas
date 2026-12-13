@@ -4,6 +4,7 @@ type: moc
 tags:
   - math/home
 updated: 2026-12-10
+unlisted: true
 ---
 
 # HanVault Math：现代数学、优化与计算知识库

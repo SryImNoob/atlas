@@ -1,5 +1,5 @@
 ---
-title: "《线性代数：几何、结构、证明与计算》全书总目录"
+title: "00 总目录（线性代数）"
 type: moc
 aliases:
   - "Linear Algebra MOC"

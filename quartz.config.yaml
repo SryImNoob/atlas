@@ -52,6 +52,19 @@ plugins:
     options:
       renderEngine: katex
     order: 80
+  - source: "@quartz-community/explorer"
+    enabled: true
+    options:
+      title: "知识导航"
+      folderClickBehavior: "link"
+      folderDefaultState: "collapsed"
+      useSavedState: true
+      sort:
+        - folder
+        - title
+    layout:
+      position: left
+      priority: 50
   - source: "@quartz-community/note-properties"
     enabled: true
     options:

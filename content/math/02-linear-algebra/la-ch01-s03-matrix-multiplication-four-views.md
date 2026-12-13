@@ -1,5 +1,5 @@
 ---
-title: "矩阵乘法的四种视角：告别机械“行乘列”"
+title: "1.3 矩阵乘法的四种视角"
 book: linear-algebra
 part: "Part I"
 chapter: "01"
@@ -46,14 +46,29 @@ updated: 2026-12-10
 
 亲手算一遍 $2 \times 2$ 变换的复合，一切豁然开朗：
 * 先对输入向量 $x = (x_1, x_2)^T$ 施加第一个线性变换 $B$，得到中间结果 $y = Bx$：
-  $$\begin{cases} y_1 = b_{11} x_1 + b_{12} x_2, \\ y_2 = b_{21} x_1 + b_{22} x_2. \end{cases}$$
+
+$$
+\begin{cases} y_1 = b_{11} x_1 + b_{12} x_2, \\ y_2 = b_{21} x_1 + b_{22} x_2. \end{cases}
+$$
+
 * 再把 $y$ 喂进第二个线性变换 $A$，得到最终输出 $z = Ay = A(Bx)$：
-  $$\begin{cases} z_1 = a_{11} y_1 + a_{12} y_2, \\ z_2 = a_{21} y_1 + a_{22} y_2. \end{cases}$$
+
+$$
+\begin{cases} z_1 = a_{11} y_1 + a_{12} y_2, \\ z_2 = a_{21} y_1 + a_{22} y_2. \end{cases}
+$$
+
 * 把 $y_1, y_2$ 代入 $z_1$，按 $x_1, x_2$ 合并同类项：
-  $$z_1 = a_{11}(b_{11}x_1 + b_{12}x_2) + a_{12}(b_{21}x_1 + b_{22}x_2) = \underbrace{(a_{11}b_{11} + a_{12}b_{21})}_{c_{11}} x_1 + \underbrace{(a_{11}b_{12} + a_{12}b_{22})}_{c_{12}} x_2!$$
+
+$$
+z_1 = a_{11}(b_{11}x_1 + b_{12}x_2) + a_{12}(b_{21}x_1 + b_{22}x_2) = \underbrace{(a_{11}b_{11} + a_{12}b_{21})}_{c_{11}} x_1 + \underbrace{(a_{11}b_{12} + a_{12}b_{22})}_{c_{12}} x_2!
+$$
 
 看出来了吗？！如果你希望用一个单一矩阵 $C = AB$ 直接表达“先做 $B$、再做 $A$”的复合变换——也就是让宇宙级等式
-$$(AB)x = A(Bx)$$
+
+$$
+(AB)x = A(Bx)
+$$
+
 对所有向量 $x$ 恒成立，那么 $C$ 的元素**别无选择**，只能是 $c_{ij} = \sum_k a_{ik} b_{kj}$！（顺带一提，对应元素相乘在数学里也存在，叫 **Hadamard 积** $A \odot B$，常用于深度学习的门控掩码，但它完全无法表达线性变换的复合。）
 
 而在今天，矩阵乘法（在高性能计算界称为 **GEMM**：General Matrix Multiply）已经成为整个数字文明消耗算力最多的单一运算——从天气预报、物理引擎到 NVIDIA GPU Tensor Core 训练万亿参数大模型，归根结底都是在把巨大的矩阵乘法拆得更快、更省内存。**能不能跳出机械的“行乘列”，从结构上透视 $AB$，决定了你是“只会手算习题的学生”，还是真正驾驭线性代数与现代计算的高手。**
@@ -64,13 +79,25 @@ $$(AB)x = A(Bx)$$
 
 > [!info]- 背景补给（矩阵基础记号速查）：阅读本节前确认这 4 条规则
 > 1. **维度匹配（Dimension Compatibility）**：设 $A \in \mathbb{R}^{m \times p}$、$B \in \mathbb{R}^{p \times n}$。乘积 $C = AB$ 有定义，**当且仅当左矩阵的列数等于右矩阵的行数（内维匹配）**，乘积尺寸由外维决定：
->    $$(m \times \cancel{p})(\cancel{p} \times n) \longrightarrow m \times n.$$
+>
+> $$
+> (m \times \cancel{p})(\cancel{p} \times n) \longrightarrow m \times n.
+> $$
+>
 > 2. **单位矩阵（Identity Matrix）**：$n \times n$ 方阵 $I_n$ 主对角线全为 $1$、其余全为 $0$，满足对任意 $A \in \mathbb{R}^{m \times n}$ 有 $I_m A = A = A I_n$。
 > 3. **转置（Transpose）与“穿脱鞋法则”**：把 $A \in \mathbb{R}^{m \times p}$ 的行与列互换得到 $A^T \in \mathbb{R}^{p \times m}$，即 $(A^T)_{ij} = A_{ji}$。特别记住乘积转置的**顺序翻转**：
->    $$(AB)^T = B^T A^T.$$
+>
+> $$
+> (AB)^T = B^T A^T.
+> $$
+>
 >    *(就像早上先穿袜子再穿鞋，晚上脱的时候必须先脱鞋再脱袜子——我们将在第 4 节严格证明它！)*
 > 4. **秩一矩阵 / 外积（Rank-1 Matrix / Outer Product）**：一个列向量 $u \in \mathbb{R}^{m \times 1}$ 乘以一个行向量 $v^T \in \mathbb{R}^{1 \times n}$，内维 $1 = 1$ 匹配，结果是一个 **$m \times n$ 矩阵** $u v^T$，其 $(i, j)$ 元素为 $u_i v_j$：
->    $$u v^T = \begin{pmatrix} u_1 \\ \vdots \\ u_m \end{pmatrix}\begin{pmatrix} v_1 & \dots & v_n \end{pmatrix} = \begin{pmatrix} u_1 v_1 & \dots & u_1 v_n \\ \vdots & \ddots & \vdots \\ u_m v_1 & \dots & u_m v_n \end{pmatrix}.$$
+>
+> $$
+> u v^T = \begin{pmatrix} u_1 \\ \vdots \\ u_m \end{pmatrix}\begin{pmatrix} v_1 & \dots & v_n \end{pmatrix} = \begin{pmatrix} u_1 v_1 & \dots & u_1 v_n \\ \vdots & \ddots & \vdots \\ u_m v_1 & \dots & u_m v_n \end{pmatrix}.
+> $$
+>
 >    别和内积 $u^T v$（$1 \times 1$ 标量）搞混了！外积 $u v^T$ 的每一列都是 $u$ 的倍数，每一行都是 $v^T$ 的倍数，是所有非零矩阵中最简单、信息最浓缩的“原子图层”。
 
 ---
@@ -82,7 +109,10 @@ $$(AB)x = A(Bx)$$
 * 把 $B$ 按**列**切分：$B = \begin{bmatrix} b_1 & b_2 & \dots & b_n \end{bmatrix}$（$b_j \in \mathbb{R}^p$）；按**行**切分：$B = \begin{bmatrix} \tilde{b}_1^T \\ \vdots \\ \tilde{b}_p^T \end{bmatrix}$（$\tilde{b}_k^T \in \mathbb{R}^{1 \times n}$）。
 
 下面我们用同一个具体例子贯穿全节，亲眼看看**五种截然不同的透视方式**如何算出完全相同的乘积：
-$$A = \begin{pmatrix} 1 & 2 \\ 3 & 0 \\ -1 & 4 \end{pmatrix} \in \mathbb{R}^{3 \times 2}, \qquad B = \begin{pmatrix} 2 & -1 \\ 1 & 3 \end{pmatrix} \in \mathbb{R}^{2 \times 2}.$$
+
+$$
+A = \begin{pmatrix} 1 & 2 \\ 3 & 0 \\ -1 & 4 \end{pmatrix} \in \mathbb{R}^{3 \times 2}, \qquad B = \begin{pmatrix} 2 & -1 \\ 1 & 3 \end{pmatrix} \in \mathbb{R}^{2 \times 2}.
+$$
 
 ---
 
@@ -90,7 +120,10 @@ $$A = \begin{pmatrix} 1 & 2 \\ 3 & 0 \\ -1 & 4 \end{pmatrix} \in \mathbb{R}^{3 \
 
 > [!note] 定义 1.3.1（逐元素内积视角）
 > $C = AB$ 的第 $(i, j)$ 个元素，等于 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的欧氏点积：
-> $$C_{ij} = \tilde{a}_i^T b_j = \sum_{k=1}^p A_{ik} B_{kj} \qquad (1 \le i \le m,\; 1 \le j \le n).$$
+>
+> $$
+> C_{ij} = \tilde{a}_i^T b_j = \sum_{k=1}^p A_{ik} B_{kj} \qquad (1 \le i \le m,\; 1 \le j \le n).
+> $$
 
 * **手算示范**：例如第 $(3, 2)$ 个元素等于 $A$ 第 3 行 $(-1, 4)$ 点乘 $B$ 第 2 列 $(-1, 3)^T$：$(-1)(-1) + 4(3) = 13$。
 * **点评**：它是判断单个元素值的标准定义，但如果只盯着它看，你就永远只见像素点、不见整幅画。
@@ -100,11 +133,18 @@ $$A = \begin{pmatrix} 1 & 2 \\ 3 & 0 \\ -1 & 4 \end{pmatrix} \in \mathbb{R}^{3 \
 ### 视角 ②：列视角（Column View）——线性代数最重要的一双眼睛！
 
 先看最核心的特例——**矩阵乘列向量 $Ax$**：
-$$Ax = \begin{bmatrix} a_1 & a_2 & \dots & a_p \end{bmatrix} \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_p \end{pmatrix} = x_1 a_1 + x_2 a_2 + \dots + x_p a_p.$$
+
+$$
+Ax = \begin{bmatrix} a_1 & a_2 & \dots & a_p \end{bmatrix} \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_p \end{pmatrix} = x_1 a_1 + x_2 a_2 + \dots + x_p a_p.
+$$
+
 **请把这句话刻在脑海里：$Ax$ 是 $A$ 各列的线性组合，组合权重由 $x$ 的分量给出！**
 
 现在把 $x$ 换成并排站成一队的 $n$ 个列向量 $B = [b_1, b_2, \dots, b_n]$，立刻得到：
-$$AB = A \begin{bmatrix} b_1 & b_2 & \dots & b_n \end{bmatrix} = \begin{bmatrix} A b_1 & A b_2 & \dots & A b_n \end{bmatrix}.$$
+
+$$
+AB = A \begin{bmatrix} b_1 & b_2 & \dots & b_n \end{bmatrix} = \begin{bmatrix} A b_1 & A b_2 & \dots & A b_n \end{bmatrix}.
+$$
 
 * **核心洞察**：**$AB$ 的第 $j$ 列等于 $A b_j$——即 $AB$ 的每一列，全都是 $A$ 各列的线性组合**（权重取自 $B$ 的第 $j$ 列）！
 * **手算示范**：
@@ -117,9 +157,16 @@ $$AB = A \begin{bmatrix} b_1 & b_2 & \dots & b_n \end{bmatrix} = \begin{bmatrix}
 ### 视角 ③：行视角（Row View）——高斯消元与行变换的引擎！
 
 对称地，先看**行向量左乘矩阵 $y^T B$**：
-$$y^T B = \begin{pmatrix} y_1 & y_2 & \dots & y_p \end{pmatrix} \begin{bmatrix} \tilde{b}_1^T \\ \tilde{b}_2^T \\ \vdots \\ \tilde{b}_p^T \end{bmatrix} = y_1 \tilde{b}_1^T + y_2 \tilde{b}_2^T + \dots + y_p \tilde{b}_p^T.$$
+
+$$
+y^T B = \begin{pmatrix} y_1 & y_2 & \dots & y_p \end{pmatrix} \begin{bmatrix} \tilde{b}_1^T \\ \tilde{b}_2^T \\ \vdots \\ \tilde{b}_p^T \end{bmatrix} = y_1 \tilde{b}_1^T + y_2 \tilde{b}_2^T + \dots + y_p \tilde{b}_p^T.
+$$
+
 **$y^T B$ 是 $B$ 各行的线性组合！** 把 $m$ 个行向量上下叠成 $A$，立刻得到：
-$$AB = \begin{bmatrix} \tilde{a}_1^T \\ \vdots \\ \tilde{a}_m^T \end{bmatrix} B = \begin{bmatrix} \tilde{a}_1^T B \\ \vdots \\ \tilde{a}_m^T B \end{bmatrix}.$$
+
+$$
+AB = \begin{bmatrix} \tilde{a}_1^T \\ \vdots \\ \tilde{a}_m^T \end{bmatrix} B = \begin{bmatrix} \tilde{a}_1^T B \\ \vdots \\ \tilde{a}_m^T B \end{bmatrix}.
+$$
 
 * **核心洞察**：**$AB$ 的第 $i$ 行等于 $\tilde{a}_i^T B$——即 $AB$ 的每一行，全都是 $B$ 各行的线性组合**（权重取自 $A$ 的第 $i$ 行）！
 * **手算示范**：
@@ -134,10 +181,15 @@ $$AB = \begin{bmatrix} \tilde{a}_1^T \\ \vdots \\ \tilde{a}_m^T \end{bmatrix} B 
 
 前三个视角要么盯一个元素、要么盯一列或一行。现在把 $A$ 切成 $p$ 根**列向量**、把 $B$ 切成 $p$ 条**行向量**，让第 $k$ 列撞上第 $k$ 行，每次撞出一整张 $m \times n$ 的**秩一矩阵（图层）**，再把 $p$ 张图层全部叠在一起：
 
-$$AB = \begin{bmatrix} a_1 & a_2 & \dots & a_p \end{bmatrix} \begin{bmatrix} \tilde{b}_1^T \\ \tilde{b}_2^T \\ \vdots \\ \tilde{b}_p^T \end{bmatrix} = \sum_{k=1}^p a_k \tilde{b}_k^T = (\text{col}_1 A)(\text{row}_1 B) + \dots + (\text{col}_p A)(\text{row}_p B).$$
+$$
+AB = \begin{bmatrix} a_1 & a_2 & \dots & a_p \end{bmatrix} \begin{bmatrix} \tilde{b}_1^T \\ \tilde{b}_2^T \\ \vdots \\ \tilde{b}_p^T \end{bmatrix} = \sum_{k=1}^p a_k \tilde{b}_k^T = (\text{col}_1 A)(\text{row}_1 B) + \dots + (\text{col}_p A)(\text{row}_p B).
+$$
 
 * **手算示范**（只需把 2 张 $3 \times 2$ 秩一图层相加！）：
-  $$AB = \underbrace{\begin{pmatrix} 1 \\ 3 \\ -1 \end{pmatrix}\begin{pmatrix} 2 & -1 \end{pmatrix}}_{\text{第 1 张秩一图层}} + \underbrace{\begin{pmatrix} 2 \\ 0 \\ 4 \end{pmatrix}\begin{pmatrix} 1 & 3 \end{pmatrix}}_{\text{第 2 张秩一图层}} = \begin{pmatrix} 2 & -1 \\ 6 & -3 \\ -2 & 1 \end{pmatrix} + \begin{pmatrix} 2 & 6 \\ 0 & 0 \\ 4 & 12 \end{pmatrix} = \begin{pmatrix} 4 & 5 \\ 6 & -3 \\ 2 & 13 \end{pmatrix}!$$
+
+$$
+AB = \underbrace{\begin{pmatrix} 1 \\ 3 \\ -1 \end{pmatrix}\begin{pmatrix} 2 & -1 \end{pmatrix}}_{\text{第 1 张秩一图层}} + \underbrace{\begin{pmatrix} 2 \\ 0 \\ 4 \end{pmatrix}\begin{pmatrix} 1 & 3 \end{pmatrix}}_{\text{第 2 张秩一图层}} = \begin{pmatrix} 2 & -1 \\ 6 & -3 \\ -2 & 1 \end{pmatrix} + \begin{pmatrix} 2 & 6 \\ 0 & 0 \\ 4 & 12 \end{pmatrix} = \begin{pmatrix} 4 & 5 \\ 6 & -3 \\ 2 & 13 \end{pmatrix}!
+$$
 
 > [!tip] 重磅跨章剧透：你刚刚看到了全书“皇冠明珠”的骨架！
 > 几乎所有现代数据科学与 AI 里的矩阵分解，本质上都是在用**视角 ④**把一张复杂的矩阵拆成若干张简单秩一图层的叠加：
@@ -150,7 +202,10 @@ $$AB = \begin{bmatrix} a_1 & a_2 & \dots & a_p \end{bmatrix} \begin{bmatrix} \ti
 ### 视角 ⑤：分块矩阵乘法（Block Matrix Multiplication）
 
 如果把大矩阵 $A$ 和 $B$ 用横竖虚线切成更小的子矩阵块，只要 **$A$ 的列划分尺寸** 与 **$B$ 的行划分尺寸** 严格对齐，就可以把每个子矩阵当成“超级标量”一样照常相乘相加（**唯一铁律：子块乘法不能交换左右顺序！**）：
-$$\begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatrix} B_{11} & B_{12} \\ B_{21} & B_{22} \end{pmatrix} = \begin{pmatrix} A_{11} B_{11} + A_{12} B_{21} & A_{11} B_{12} + A_{12} B_{22} \\ A_{21} B_{11} + A_{22} B_{21} & A_{21} B_{12} + A_{22} B_{22} \end{pmatrix}.$$
+
+$$
+\begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatrix} B_{11} & B_{12} \\ B_{21} & B_{22} \end{pmatrix} = \begin{pmatrix} A_{11} B_{11} + A_{12} B_{21} & A_{11} B_{12} + A_{12} B_{22} \\ A_{21} B_{11} + A_{22} B_{21} & A_{21} B_{12} + A_{22} B_{22} \end{pmatrix}.
+$$
 
 分块乘法不仅是推导 **Schur 补**（[[la-ch02-s03-inverses-and-block-matrices|第 2.3 节]]）与分块三角阵的理论利器，更是现代数值库 **BLAS / cuBLAS** 把千万维矩阵切成能塞进 CPU L1/L2 高速缓存（或 GPU Shared Memory）的小块以榨干硬件算力的核心秘诀！
 
@@ -183,13 +238,21 @@ $$\begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatri
 > [!example]- 正式证明（点击展开自测）
 > **1. 外积展开恒等式**：
 > 任取 $1 \le i \le m$ 与 $1 \le j \le n$。由外积定义，秩一矩阵 $a_k \tilde{b}_k^T \in \mathbb{R}^{m \times n}$ 的第 $(i, j)$ 个元素为 $(a_k)_i (\tilde{b}_k^T)_j = A_{ik} B_{kj}$。按矩阵逐元素加法，和矩阵 $\sum_{k=1}^p a_k \tilde{b}_k^T$ 的第 $(i, j)$ 个元素为：
-> $$\left(\sum_{k=1}^p a_k \tilde{b}_k^T\right)_{ij} = \sum_{k=1}^p (a_k \tilde{b}_k^T)_{ij} = \sum_{k=1}^p A_{ik} B_{kj} = (AB)_{ij}.$$
+>
+> $$
+> \left(\sum_{k=1}^p a_k \tilde{b}_k^T\right)_{ij} = \sum_{k=1}^p (a_k \tilde{b}_k^T)_{ij} = \sum_{k=1}^p A_{ik} B_{kj} = (AB)_{ij}.
+> $$
+>
 > 因所有位置 $(i, j)$ 元素相等，故 $AB = \sum_{k=1}^p a_k \tilde{b}_k^T$。
 >
 > **2. 转置反序律**：
 > 先检查维度：$AB \in \mathbb{R}^{m \times n} \implies (AB)^T \in \mathbb{R}^{n \times m}$；同时 $B^T \in \mathbb{R}^{n \times p}$，$A^T \in \mathbb{R}^{p \times m}$，故 $B^T A^T \in \mathbb{R}^{n \times m}$，维度一致。
 > 任取 $1 \le i \le n$ 与 $1 \le j \le m$，逐元素比对：
-> $$\bigl((AB)^T\bigr)_{ij} = (AB)_{ji} = \sum_{k=1}^p A_{jk} B_{ki} = \sum_{k=1}^p B_{ki} A_{jk} = \sum_{k=1}^p (B^T)_{ik} (A^T)_{kj} = (B^T A^T)_{ij}.$$
+>
+> $$
+> \bigl((AB)^T\bigr)_{ij} = (AB)_{ji} = \sum_{k=1}^p A_{jk} B_{ki} = \sum_{k=1}^p B_{ki} A_{jk} = \sum_{k=1}^p (B^T)_{ik} (A^T)_{kj} = (B^T A^T)_{ij}.
+> $$
+>
 > 故 $(AB)^T = B^T A^T$。 $\blacksquare$
 
 ---
@@ -198,26 +261,45 @@ $$\begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatri
 
 > [!abstract] 定理 1.3.3（矩阵乘法结合律 / Associativity of Matrix Multiplication）
 > 设 $A \in \mathbb{R}^{m \times p}$，$B \in \mathbb{R}^{p \times q}$，$C \in \mathbb{R}^{q \times n}$。则矩阵乘法满足结合律：
-> $$(AB)C = A(BC).$$
+>
+> $$
+> (AB)C = A(BC).
+> $$
 
 > [!tip] 草稿思维（Scratchwork：两种证明，两种截然不同的数学美学！）
 > * **思路 A（代数暴力展开）**：把 $((AB)C)_{ij}$ 和 $(A(BC))_{ij}$ 都展开成对 $k, \ell$ 的双重有限和 $\sum_{k=1}^p \sum_{\ell=1}^q A_{ik} B_{k\ell} C_{\ell j}$，交换有限求和次序即证。这绝对严密，但你可能会觉得像是在搬砖，没看出“它为什么本该成立”。
 > * **思路 B（概念本质——复合函数结合律！）**：回到第 1 节凯莱的初心！矩阵 $A, B, C$ 分别代表线性映射 $T_A, T_B, T_C$。只要先验证一步 $(AB)x = A(Bx)$，那么 $(AB)C$ 和 $A(BC)$ 作用在**任意**向量 $x$ 上，算出来的都是
->   $$(T_A \circ T_B) \circ T_C(x) = T_A\bigl(T_B(T_C(x))\bigr) = T_A \circ (T_B \circ T_C)(x)!$$
+>
+> $$
+> (T_A \circ T_B) \circ T_C(x) = T_A\bigl(T_B(T_C(x))\bigr) = T_A \circ (T_B \circ T_C)(x)!
+> $$
+>
 >   **一切函数复合都天然满足结合律**（不需要任何代数计算，纯逻辑恒等！）——因此矩阵乘法结合律不是凑巧的代数巧合，而是复合映射结合律的必然投影！
 
 > [!example]- 正式证明（双版本：本质复合法 + 指标求和法，点击展开自测）
 > **证法一（线性映射复合视角——推荐细品）**：
 > 先证引理：对任意 $A \in \mathbb{R}^{m \times p}, B \in \mathbb{R}^{p \times q}$ 与任意 $x \in \mathbb{R}^q$，有 $(AB)x = A(Bx)$。
 > 由列视角（视角 ②）及映射 $v \mapsto Av$ 的线性性：
-> $$A(Bx) = A\!\left(\sum_{\ell=1}^q x_\ell b_\ell\right) = \sum_{\ell=1}^q x_\ell (A b_\ell) = \sum_{\ell=1}^q x_\ell \operatorname{col}_\ell(AB) = (AB)x.$$
+>
+> $$
+> A(Bx) = A\!\left(\sum_{\ell=1}^q x_\ell b_\ell\right) = \sum_{\ell=1}^q x_\ell (A b_\ell) = \sum_{\ell=1}^q x_\ell \operatorname{col}_\ell(AB) = (AB)x.
+> $$
+>
 > 现在对任意 $x \in \mathbb{R}^n$，连续两次应用上述引理：
-> $$\bigl((AB)C\bigr)x = (AB)(Cx) = A\bigl(B(Cx)\bigr) = A\bigl((BC)x\bigr) = \bigl(A(BC)\bigr)x.$$
+>
+> $$
+> \bigl((AB)C\bigr)x = (AB)(Cx) = A\bigl(B(Cx)\bigr) = A\bigl((BC)x\bigr) = \bigl(A(BC)\bigr)x.
+> $$
+>
 > 分别代入标准基向量 $x = e_1, \dots, e_n$，得到 $(AB)C$ 与 $A(BC)$ 的每一列完全相等，故 $(AB)C = A(BC)$。
 >
 > **证法二（双求和指标验证）**：
 > 任取 $1 \le i \le m,\; 1 \le j \le n$：
-> $$\begin{aligned} \bigl((AB)C\bigr)_{ij} &= \sum_{\ell=1}^q (AB)_{i\ell} C_{\ell j} = \sum_{\ell=1}^q \left(\sum_{k=1}^p A_{ik} B_{k\ell}\right) C_{\ell j} \\ &= \sum_{k=1}^p \sum_{\ell=1}^q A_{ik} B_{k\ell} C_{\ell j} = \sum_{k=1}^p A_{ik} \left(\sum_{\ell=1}^q B_{k\ell} C_{\ell j}\right) \\ &= \sum_{k=1}^p A_{ik} (BC)_{kj} = \bigl(A(BC)\bigr)_{ij}. \end{aligned}$$
+>
+> $$
+> \begin{aligned} \bigl((AB)C\bigr)_{ij} &= \sum_{\ell=1}^q (AB)_{i\ell} C_{\ell j} = \sum_{\ell=1}^q \left(\sum_{k=1}^p A_{ik} B_{k\ell}\right) C_{\ell j} \\ &= \sum_{k=1}^p \sum_{\ell=1}^q A_{ik} B_{k\ell} C_{\ell j} = \sum_{k=1}^p A_{ik} \left(\sum_{\ell=1}^q B_{k\ell} C_{\ell j}\right) \\ &= \sum_{k=1}^p A_{ik} (BC)_{kj} = \bigl(A(BC)\bigr)_{ij}. \end{aligned}
+> $$
+>
 > 故 $(AB)C = A(BC)$。 $\blacksquare$
 
 > [!warning] 告别标量代数的三大致命陷阱！
@@ -225,10 +307,18 @@ $$\begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatri
 > 1. **一般不可交换（$AB \ne BA$）**：
 >    * *几何直觉*：把手里的书平放桌上，比较“先绕竖直轴顺时针转 $90^\circ$，再向前翻转 $90^\circ$”和“先向前翻转 $90^\circ$，再绕竖直轴顺时针转 $90^\circ$”——书的最终朝向完全不同！
 >    * *极简代数反例*：取水平剪切 $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ 与 $90^\circ$ 旋转 $B = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$，立刻算出
->      $$AB = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix} \ne \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix} = BA.$$
+>
+> $$
+> AB = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix} \ne \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix} = BA.
+> $$
+>
 >    *(也因此，在矩阵代数里 $(A+B)^2 = A^2 + AB + BA + B^2$，千万不要写成 $A^2 + 2AB + B^2$！)*
 > 2. **存在非零“零因子”**：$AB = 0$ **绝不意味着** $A = 0$ 或 $B = 0$！例如：
->    $$A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \quad B = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \implies AB = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}, \quad \text{但 } BA = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} \ne 0!$$
+>
+> $$
+> A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}, \quad B = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \implies AB = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}, \quad \text{但 } BA = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix} \ne 0!
+> $$
+>
 > 3. **没有普遍的消去律**：即使 $AB = AC$ 且 $A \ne 0$，也**不能**随便两边消掉 $A$ 推出 $B = C$！（只有在 $A$ 可逆时，才能通过左乘 $A^{-1}$ 消去。）
 
 *(跨书预告：在《数学分析》[[ma-ch10-s03-chain-rule-hessian-and-taylor|第 10.3 节]] 中，多元复合函数的链式法则 $J_{F \circ G}(x) = J_F(G(x))\, J_G(x)$ 正是线性变换复合的局部版本——矩阵乘法顺序不可交换，正是因为复合函数 $F \circ G$ 与 $G \circ F$ 顺序不可交换！)*
@@ -257,7 +347,10 @@ $$\begin{pmatrix} A_{11} & A_{12} \\ A_{21} & A_{22} \end{pmatrix} \begin{pmatri
 * **方案 B（利用结合律改打括号 $U (V^T x)$）**：先算 $z = V^T x \in \mathbb{R}^{16}$（仅 $2dr$ FLOPs），再算 $Uz \in \mathbb{R}^{4096}$（仅 $2dr$ FLOPs），总计只需 **$4dr = 262{,}144$ FLOPs**！
 
 理论算力直接狂降
-$$\frac{2 d^2 r + 2 d^2}{4 d r} = \frac{d(r + 1)}{2r} = \frac{4096 \times 17}{32} = \mathbf{2{,}176\text{ 倍}}!$$
+
+$$
+\frac{2 d^2 r + 2 d^2}{4 d r} = \frac{d(r + 1)}{2r} = \frac{4096 \times 17}{32} = \mathbf{2{,}176\text{ 倍}}!
+$$
 
 ### 5.3 Python 实战：四种视角等价验证 + 速度阶梯 + LoRA 括号千倍加速实测
 
@@ -412,7 +505,11 @@ print(f"两种括号结果最大绝对误差 = {np.max(np.abs(y_bad - y_good)):.
 ### A. 概念与手算训练
 
 1. **（一题三算：三种视角手算乘积并洞察“低秩天花板”）** 设
-   $$A = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ -1 & 3 \end{pmatrix} \in \mathbb{R}^{3 \times 2}, \qquad B = \begin{pmatrix} 2 & -1 & 4 \\ 0 & 3 & 1 \end{pmatrix} \in \mathbb{R}^{2 \times 3}.$$
+
+$$
+A = \begin{pmatrix} 1 & 0 \\ 2 & 1 \\ -1 & 3 \end{pmatrix} \in \mathbb{R}^{3 \times 2}, \qquad B = \begin{pmatrix} 2 & -1 & 4 \\ 0 & 3 & 1 \end{pmatrix} \in \mathbb{R}^{2 \times 3}.
+$$
+
    分别用**列视角**、**行视角**与**视角 ④（两张 $3 \times 3$ 秩一外积图层之和）**手算 $AB \in \mathbb{R}^{3 \times 3}$。然后不用求行列式，仅凭列视角说明：为什么 $3 \times 2$ 矩阵乘以 $2 \times 3$ 矩阵得到的 $3 \times 3$ 方阵，永远不可能铺满整个 $\mathbb{R}^3$（必然不可逆）？
    > [!tip]- 思路提示
    > 按列视角，$AB$ 的 3 根列向量全都是 $A$ 那 **2 根**列向量的线性组合——它们全部被关在 $\mathbb{R}^3$ 里一张二维平面上，撑不起三维体积！
@@ -427,7 +524,11 @@ print(f"两种括号结果最大绝对误差 = {np.max(np.abs(y_bad - y_good)):.
    > 从列视角思考 $AB = 0$：只要让 $B$ 的每一列都被 $A$ 压成 $0$（例如令 $A$ 把所有向量投影到 $x$ 轴，$B$ 把所有向量映射到 $y$ 轴或令 $A$ 的行与 $B$ 的列处处垂直）即可轻松造出无穷多组反例！
 4. **（迹的循环不变性与量子力学的有限维禁令）** 对方阵 $M \in \mathbb{R}^{m \times m}$，定义其**迹（Trace）**为主对角元素之和：$\operatorname{tr}(M) = \sum_{i=1}^m M_{ii}$。
    * (a) 设 $A \in \mathbb{R}^{m \times n}$、$B \in \mathbb{R}^{n \times m}$（注意 $AB$ 是 $m \times m$ 方阵，而 $BA$ 是 $n \times n$ 方阵！）。严格证明：
-     $$\operatorname{tr}(AB) = \operatorname{tr}(BA).$$
+
+$$
+\operatorname{tr}(AB) = \operatorname{tr}(BA).
+$$
+
    * (b) 利用 (a) 一行证明：不存在任何有限维实（或复）方阵 $A, B \in \mathbb{C}^{n \times n}$ 满足海森堡正则对易关系 $AB - BA = I_n$！（这正是为什么量子力学的位置算符 $\hat{x}$ 与动量算符 $\hat{p}$ 必须在**无限维**函数空间上定义！）
    > [!tip]- 思路提示
    > (a) 直接写出 $\operatorname{tr}(AB) = \sum_{i=1}^m \sum_{k=1}^n A_{ik} B_{ki}$，交换两重有限求和次序并交换标量因子顺序，立刻变成 $\sum_{k=1}^n \sum_{i=1}^m B_{ki} A_{ik} = \operatorname{tr}(BA)$！(b) 两边取迹：左端 $\operatorname{tr}(AB - BA) = \operatorname{tr}(AB) - \operatorname{tr}(BA) = 0$，右端 $\operatorname{tr}(I_n) = n \ge 1$，矛盾！

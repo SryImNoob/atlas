@@ -1,0 +1,83 @@
+@use "./variables.scss" as *;
+
+// 1. Clean, breathable left Explorer sidebar (no crowded multi-line wrapping)
+@media not all and (max-width: 800px) {
+  .page > #quartz-body {
+    grid-template-columns: 330px auto 300px;
+  }
+
+  .page > #quartz-body .sidebar.left {
+    padding: 4.5rem 1.25rem 2rem 1.5rem;
+    gap: 1rem;
+  }
+}
+
+.explorer-content {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  padding-right: 0.25rem;
+
+  ul li {
+    margin: 0.14rem 0;
+  }
+
+  ul li > a {
+    display: block;
+    padding: 0.18rem 0.45rem;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: var(--highlight);
+      opacity: 1;
+    }
+
+    &.active {
+      background-color: var(--highlight);
+      font-weight: 600;
+    }
+  }
+
+  .folder-container {
+    padding: 0.18rem 0.25rem;
+    border-radius: 5px;
+    gap: 0.2rem;
+
+    &:hover {
+      background-color: var(--highlight);
+    }
+
+    div > a,
+    div > button {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .folder-outer > ul {
+    margin-left: 8px;
+    padding-left: 0.65rem;
+  }
+}
+
+// 2. Smooth display math & inline KaTeX polish inside articles and callouts
+.math.math-display {
+  margin: 1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
+}
+
+.math.math-inline {
+  display: inline;
+}
+
+.callout > .callout-content > p {
+  margin: 0.65rem 0;
+}

@@ -1,5 +1,5 @@
 ---
-title: "子列、上下极限与 Bolzano-Weierstrass 定理"
+title: "2.3 子列、上下极限与 BW 定理"
 book: mathematical-analysis
 part: "Part I"
 chapter: "02"
@@ -67,7 +67,11 @@ updated: 2026-12-11
 
 > [!note] 定义 2.3.1（子列 / Subsequence）
 > 设 $(a_n)_{n=1}^\infty$ 是一个实数序列，而 $(n_k)_{k=1}^\infty$ 是一个**严格递增**的正整数序列（$1 \le n_1 < n_2 < n_3 < \dots$）。那么新序列
-> $$(a_{n_k})_{k=1}^\infty = (a_{n_1}, \, a_{n_2}, \, a_{n_3}, \, \dots)$$
+>
+> $$
+> (a_{n_k})_{k=1}^\infty = (a_{n_1}, \, a_{n_2}, \, a_{n_3}, \, \dots)
+> $$
+>
 > 称为原序列 $(a_n)$ 的一个**子列（Subsequence）**。
 > 若存在子列 $(a_{n_k})$ 使得 $\lim_{k\to\infty} a_{n_k} = L$（$L \in \overline{\mathbb{R}}$），则称 $L$ 为 $(a_n)$ 的一个**子列极限（Subsequential Limit）**（又称**聚点值 / Cluster Point**）。记 $(a_n)$ 的全体子列极限构成的集合为 $E$。
 
@@ -96,16 +100,32 @@ updated: 2026-12-11
 * 用一块地板托住尾巴的最低点：**$v_n := \inf_{k \ge n} a_k$**。
 
 当 $n$ 往后推一步变成 $n + 1$ 时，尾巴集合 $\{a_k : k \ge n+1\}$ 只是丢掉了第 $n$ 项，集合**变小**了！集合越小，上确界只能降不能升、下确界只能升不能降：
-$$u_1 \ge u_2 \ge u_3 \ge \dots \quad (\text{单调递减！}), \qquad v_1 \le v_2 \le v_3 \le \dots \quad (\text{单调递增！}).$$
+
+$$
+u_1 \ge u_2 \ge u_3 \ge \dots \quad (\text{单调递减！}), \qquad v_1 \le v_2 \le v_3 \le \dots \quad (\text{单调递增！}).
+$$
+
 **太神奇了！** 无论原序列 $(a_n)$ 跳得有多狂野，它的**上包络 $(u_n)$ 永远单调递减，下包络 $(v_n)$ 永远单调递增**！由单调有界定理（在 $\overline{\mathbb{R}}$ 中），$(u_n)$ 和 $(v_n)$ 的极限**必定永远存在**！
 
 > [!note] 定义 2.3.3（上极限与下极限 / Limit Superior & Limit Inferior）
 > 设 $(a_n)_{n=1}^\infty$ 是任意实数序列。定义它的尾部上包络与下包络：
-> $$u_n = \sup\{a_k : k \ge n\}, \qquad v_n = \inf\{a_k : k \ge n\} \qquad (u_n, v_n \in \overline{\mathbb{R}}).$$
+>
+> $$
+> u_n = \sup\{a_k : k \ge n\}, \qquad v_n = \inf\{a_k : k \ge n\} \qquad (u_n, v_n \in \overline{\mathbb{R}}).
+> $$
+>
 > 1. $(a_n)$ 的**上极限（Limit Superior）**定义为单调递减序列 $(u_n)$ 的极限（即其下确界）：
->    $$\limsup_{n\to\infty} a_n := \lim_{n\to\infty} u_n = \inf_{n \ge 1} \left(\sup_{k \ge n} a_k\right) \in \overline{\mathbb{R}}.$$
+>
+> $$
+> \limsup_{n\to\infty} a_n := \lim_{n\to\infty} u_n = \inf_{n \ge 1} \left(\sup_{k \ge n} a_k\right) \in \overline{\mathbb{R}}.
+> $$
+>
 > 2. $(a_n)$ 的**下极限（Limit Inferior）**定义为单调递增序列 $(v_n)$ 的极限（即其上确界）：
->    $$\liminf_{n\to\infty} a_n := \lim_{n\to\infty} v_n = \sup_{n \ge 1} \left(\inf_{k \ge n} a_k\right) \in \overline{\mathbb{R}}.$$
+>
+> $$
+> \liminf_{n\to\infty} a_n := \lim_{n\to\infty} v_n = \sup_{n \ge 1} \left(\inf_{k \ge n} a_k\right) \in \overline{\mathbb{R}}.
+> $$
+>
 > *(经典记号中也常写作 $\varlimsup_{n\to\infty} a_n$ 与 $\varliminf_{n\to\infty} a_n$。若 $(a_n)$ 有界，则 $\liminf a_n$ 与 $\limsup a_n$ 都是有限实数！)*
 
 > [!tip] 几何直觉
@@ -145,7 +165,11 @@ $$u_1 \ge u_2 \ge u_3 \ge \dots \quad (\text{单调递减！}), \qquad v_1 \le v
 > * $a_{n_k} \in I_k$。
 >
 > 取中点 $m_k = \frac{\alpha_k + \beta_k}{2}$，将 $I_k$ 分为左右两个闭半区间 $L_k = [\alpha_k, m_k]$ 与 $R_k = [m_k, \beta_k]$。由于 $I_k = L_k \cup R_k$，故
-> $$S_k = \{n \in \mathbb{N} : a_n \in L_k\} \cup \{n \in \mathbb{N} : a_n \in R_k\}.$$
+>
+> $$
+> S_k = \{n \in \mathbb{N} : a_n \in L_k\} \cup \{n \in \mathbb{N} : a_n \in R_k\}.
+> $$
+>
 > 因为 $S_k$ 是无限集，由无限鸽巢原理，等式右边两个下标集合中至少有一个是无限集：
 > * 若 $\{n \in \mathbb{N} : a_n \in R_k\}$ 为无限集，令 $I_{k+1} = [\alpha_{k+1}, \beta_{k+1}] := R_k$；
 > * 否则 $\{n \in \mathbb{N} : a_n \in L_k\}$ 必为无限集，令 $I_{k+1} = [\alpha_{k+1}, \beta_{k+1}] := L_k$。
@@ -155,7 +179,11 @@ $$u_1 \ge u_2 \ge u_3 \ge \dots \quad (\text{单调递减！}), \qquad v_1 \le v
 > **应用闭区间套定理完成收敛证明**：
 > 如此得到一列闭区间套 $I_1 \supseteq I_2 \supseteq \dots$，其长度 $\beta_k - \alpha_k = \frac{2M}{2^{k-1}} \to 0$（$k \to \infty$）。由定理 2.2.4（闭区间套定理），存在唯一实数 $\xi \in \bigcap_{k=1}^\infty I_k$。
 > 对一切 $k \in \mathbb{N}$，因 $a_{n_k} \in I_k$ 且 $\xi \in I_k$，均有
-> $$0 \le |a_{n_k} - \xi| \le \beta_k - \alpha_k = \frac{2M}{2^{k-1}}.$$
+>
+> $$
+> 0 \le |a_{n_k} - \xi| \le \beta_k - \alpha_k = \frac{2M}{2^{k-1}}.
+> $$
+>
 > 由夹逼定理（定理 2.1.6），$\lim_{k\to\infty} |a_{n_k} - \xi| = 0$，即 $\lim_{k\to\infty} a_{n_k} = \xi$。故 $(a_{n_k})$ 是 $(a_n)$ 的收敛子列。 $\blacksquare$
 
 > [!tip] 彩蛋视角：竟然还有一条不切区间的纯组合证法——“山峰引理”！
@@ -179,10 +207,17 @@ $$u_1 \ge u_2 \ge u_3 \ge \dots \quad (\text{单调递减！}), \qquad v_1 \le v
 >    * **（频繁高于地板线）** 对任意 $N \in \mathbb{N}$，存在 $n \ge N$ 使得 $a_n > L - \varepsilon$（即有无穷多项超过 $L - \varepsilon$）。
 >    *(对称地，$L = \liminf a_n \iff$ 最终高于 $L - \varepsilon$，且频繁低于 $L + \varepsilon$。)*
 > 3. **（最值子列极限）** 存在子列收敛于 $L^*$，也存在子列收敛于 $L_*$；且对任意 $c \in E$ 均有 $L_* \le c \le L^*$。换言之，
->    $$\limsup_{n\to\infty} a_n = \max E, \qquad \liminf_{n\to\infty} a_n = \min E!$$
+>
+> $$
+> \limsup_{n\to\infty} a_n = \max E, \qquad \liminf_{n\to\infty} a_n = \min E!
+> $$
+>
 > 4. **（收敛充要条件）** $\lim_{n\to\infty} a_n = L \iff \liminf_{n\to\infty} a_n = \limsup_{n\to\infty} a_n = L$；
 > 5. **（次可加性与反号律）** $\limsup_{n\to\infty} (-a_n) = -\liminf_{n\to\infty} a_n$，且
->    $$\limsup_{n\to\infty} (a_n + b_n) \le \limsup_{n\to\infty} a_n + \limsup_{n\to\infty} b_n, \qquad \liminf_{n\to\infty} (a_n + b_n) \ge \liminf_{n\to\infty} a_n + \liminf_{n\to\infty} b_n.$$
+>
+> $$
+> \limsup_{n\to\infty} (a_n + b_n) \le \limsup_{n\to\infty} a_n + \limsup_{n\to\infty} b_n, \qquad \liminf_{n\to\infty} (a_n + b_n) \ge \liminf_{n\to\infty} a_n + \liminf_{n\to\infty} b_n.
+> $$
 
 > [!tip] 草稿思维（Scratchwork）
 > * **读懂（2）的“最终 vs 频繁”二重奏**：这正是 $\limsup$ 最好用的实操定义！
@@ -216,7 +251,11 @@ $$u_1 \ge u_2 \ge u_3 \ge \dots \quad (\text{单调递减！}), \qquad v_1 \le v
 > **证明（5）反号律与次可加性**：
 > 反号律直接来自 $\sup_{k \ge n} (-a_k) = -\inf_{k \ge n} a_k$，令 $n \to \infty$ 即得。
 > 对次可加性，注意到对任意 $n \in \mathbb{N}$ 和一切 $k \ge n$，有 $a_k + b_k \le \sup_{j \ge n} a_j + \sup_{j \ge n} b_j$，对左边取 $k \ge n$ 的上确界得
-> $$\sup_{k \ge n} (a_k + b_k) \le \sup_{j \ge n} a_j + \sup_{j \ge n} b_j.$$
+>
+> $$
+> \sup_{k \ge n} (a_k + b_k) \le \sup_{j \ge n} a_j + \sup_{j \ge n} b_j.
+> $$
+>
 > 两边令 $n \to \infty$，利用保序性与极限加法法则即得 $\limsup(a_n + b_n) \le \limsup a_n + \limsup b_n$。对 $(-a_n), (-b_n)$ 用上式结合反号律即得 $\liminf$ 的超可加性。 $\blacksquare$
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "从《九章算术》到现代向量空间：线性代数是怎么诞生的"
+title: "1.1 从《九章算术》到向量空间"
 book: linear-algebra
 part: "Part I"
 chapter: "01"
@@ -73,11 +73,19 @@ updated: 2026-12-10
 
 > [!info]- 背景补给（前置集合与记号速查）：读懂本节公式所需的 4 个基础约定
 > 1. **实数集 $\mathbb{R}$ 与 $n$ 维欧氏空间 $\mathbb{R}^n$**：$\mathbb{R}^n$ 是所有 $n$ 元有序实数组的集合。在线性代数里，我们默认把 $x \in \mathbb{R}^n$ 写成**列向量（Column Vector）**：
->    $$x = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{pmatrix},$$
+>
+> $$
+> x = \begin{pmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{pmatrix},
+> $$
+>
 >    为了节省排版空间，行内有时写作其转置形式 $x = (x_1, x_2, \dots, x_n)^T$。
 > 2. **映射 / 函数记号（Map / Function）**：写 $T : \mathbb{R}^n \to \mathbb{R}^m$ 表示 $T$ 是一台规则确定的“机器”，吃进一个 $n$ 维输入向量 $x \in \mathbb{R}^n$（**定义域 Domain**），吐出一个唯一确定的 $m$ 维输出向量 $T(x) \in \mathbb{R}^m$（**到达域 Codomain**）。
 > 3. **标准基向量（Standard Basis Vectors）**：在 $\mathbb{R}^n$ 中，记 $e_j$ 为“第 $j$ 个分量为 $1$、其余分量全为 $0$”的列向量。例如在 $\mathbb{R}^3$ 中：
->    $$e_1 = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}, \qquad e_2 = \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}, \qquad e_3 = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}.$$
+>
+> $$
+> e_1 = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}, \qquad e_2 = \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}, \qquad e_3 = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}.
+> $$
+>
 >    任何向量 $x = (x_1, \dots, x_n)^T$ 都可以唯一拆成 $x = x_1 e_1 + x_2 e_2 + \dots + x_n e_n$。
 > 4. **齐次 vs 非齐次方程组（Homogeneous vs Inhomogeneous）**：对于线性方程组 $Ax = b$，当右侧 $b = 0$（即 $Ax = 0$）时称为**齐次线性方程组**（它永远至少有平凡解 $x = 0$）；当 $b \ne 0$ 时称为**非齐次线性方程组**。
 
@@ -92,12 +100,22 @@ updated: 2026-12-10
 > [!note] 定义 1.1.1（线性映射 / Linear Map）
 > 称一个映射 $T : \mathbb{R}^n \to \mathbb{R}^m$ 是**线性的（Linear）**，如果它同时满足以下两条性质：
 > 1. **可加性（Additivity）**：对任意 $x, y \in \mathbb{R}^n$，都有
->    $$T(x + y) = T(x) + T(y);$$
+>
+> $$
+> T(x + y) = T(x) + T(y);
+> $$
+>
 > 2. **齐次性 / 比例性（Homogeneity）**：对任意标量 $c \in \mathbb{R}$ 与任意 $x \in \mathbb{R}^n$，都有
->    $$T(cx) = c\,T(x).$$
+>
+> $$
+> T(cx) = c\,T(x).
+> $$
 
 把这两条合并成一句话，就是物理学与工程学中赫赫有名的**叠加原理（Superposition Principle）**：对任意标量 $a, b \in \mathbb{R}$ 和任意向量 $x, y \in \mathbb{R}^n$，
-$$T(ax + by) = a\,T(x) + b\,T(y).$$
+
+$$
+T(ax + by) = a\,T(x) + b\,T(y).
+$$
 
 用大白话说：**“先混合输入再过机器”**，和**“分别过机器再按同样比例混合输出”**，结果分毫不差！
 * **几何直觉**：线性映射把直线映成直线（或缩成一个点），把平行四边形映成平行四边形，并且**必须死死钉住原点不动**：$T(0) = 0$。
@@ -125,9 +143,16 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
 > [!tip] 跨书深层桥梁：微积分的终极秘密 = 局部线性化（Linearization）
 > 把《数学分析》和《线性代数》放在一起看，你会瞬间打通任督二脉：
 > * 在一元微积分中（[[ma-ch05-s01-derivative-and-linear-approximation|《数学分析》第 5.1 节：导数与局部线性逼近]] 与 [[ma-ch05-s03-lhopital-and-taylor-expansions|第 5.3 节：Taylor 展开]]），在 $x_0$ 附近把光滑非线性函数展开：
->   $$f(x_0 + h) = f(x_0) + \underbrace{f'(x_0)\,h}_{\text{线性映射}} + o(h).$$
+>
+> $$
+> f(x_0 + h) = f(x_0) + \underbrace{f'(x_0)\,h}_{\text{线性映射}} + o(h).
+> $$
+>
 > * 在多元微积分中（[[ma-ch10-s02-total-derivative-and-jacobian|《数学分析》第 10.2 节：Fréchet 全微分与 Jacobian 矩阵]]），对于任意光滑非线性映射 $F : \mathbb{R}^n \to \mathbb{R}^m$，它在 $x_0$ 处的最佳局部逼近恰好就是一个矩阵乘向量：
->   $$F(x_0 + h) = F(x_0) + \underbrace{J_F(x_0)\,h}_{\text{Jacobian 矩阵线性映射}} + o(\|h\|).$$
+>
+> $$
+> F(x_0 + h) = F(x_0) + \underbrace{J_F(x_0)\,h}_{\text{Jacobian 矩阵线性映射}} + o(\|h\|).
+> $$
 >
 > **人类几乎解不出一般的非线性方程，但我们彻底驯服了线性方程！** 所以整个现代科学与工程的通用战术就是：**用微积分把非线性问题在局部“拍平”成线性代数问题，用线性代数解决它，再一步步迭代逼近真实解**（牛顿法、梯度下降、有限元仿真、卡尔曼滤波、神经网络反向传播，莫不如此！）。
 
@@ -139,7 +164,11 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
   把每一行看作一个约束条件。在 $\mathbb{R}^2$ 里，每行是一条直线，解是两直线的交点；在 $\mathbb{R}^3$ 里，每行是一个平面，解是三个平面的交点。
 * **列视图（Column Picture）——向量合成视角**：
   把方程组按列打包。例如 $3 \times 3$ 方程组等价于
-  $$x_1 \underbrace{\begin{pmatrix} a_{11} \\ a_{21} \\ a_{31} \end{pmatrix}}_{a_1} + x_2 \underbrace{\begin{pmatrix} a_{12} \\ a_{22} \\ a_{32} \end{pmatrix}}_{a_2} + x_3 \underbrace{\begin{pmatrix} a_{13} \\ a_{23} \\ a_{33} \end{pmatrix}}_{a_3} = \underbrace{\begin{pmatrix} b_1 \\ b_2 \\ b_3 \end{pmatrix}}_{b}.$$
+
+$$
+x_1 \underbrace{\begin{pmatrix} a_{11} \\ a_{21} \\ a_{31} \end{pmatrix}}_{a_1} + x_2 \underbrace{\begin{pmatrix} a_{12} \\ a_{22} \\ a_{32} \end{pmatrix}}_{a_2} + x_3 \underbrace{\begin{pmatrix} a_{13} \\ a_{23} \\ a_{33} \end{pmatrix}}_{a_3} = \underbrace{\begin{pmatrix} b_1 \\ b_2 \\ b_3 \end{pmatrix}}_{b}.
+$$
+
   此时解方程组不再是“找三个平面的交点”，而是回答一个极其清晰的问题：**“我该分别取多少倍的列向量 $a_1, a_2, a_3$，才能把它们首尾相加，恰好拼出目标向量 $b$？”**
 
 到了 1000 维空间，没人画得出 1000 个超平面的交点（行视图彻底失灵），但列视图——**“用一组基本原材料（列向量）按配比 $x_j$ 调配出目标产物 $b$”**——无论维度多高都依然清澈见底！
@@ -154,10 +183,17 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
 
 > [!abstract] 定理 1.1.2（叠加原理等价刻画与标准矩阵表示 / Superposition & Matrix Representation on $\mathbb{R}^n$）
 > 1. 映射 $T : \mathbb{R}^n \to \mathbb{R}^m$ 是线性的（满足可加性与齐次性），**当且仅当**对一切 $a, b \in \mathbb{R}$ 及 $x, y \in \mathbb{R}^n$，满足叠加原理
->    $$T(ax + by) = a\,T(x) + b\,T(y).$$
+>
+> $$
+> T(ax + by) = a\,T(x) + b\,T(y).
+> $$
+>
 >    特别地，任何线性映射必满足 $T(0) = 0$。
 > 2. 若 $T : \mathbb{R}^n \to \mathbb{R}^m$ 是线性映射，则存在**唯一**的 $m \times n$ 矩阵 $A = [T(e_1),\, T(e_2),\, \dots,\, T(e_n)]$（其第 $j$ 列恰好是 $T(e_j)$），使得对一切 $x = (x_1, \dots, x_n)^T \in \mathbb{R}^n$ 均有：
->    $$T(x) = x_1 T(e_1) + x_2 T(e_2) + \dots + x_n T(e_n) = Ax.$$
+>
+> $$
+> T(x) = x_1 T(e_1) + x_2 T(e_2) + \dots + x_n T(e_n) = Ax.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：怎么证明有限个点锁死整个空间？）
 > * 第一部分几乎是双向翻译：若已知可加和齐次，直接分两步拆 $T(ax + by) = T(ax) + T(by) = aT(x) + bT(y)$；反过来若已知叠加原理，令 $a = b = 1$ 就拿回可加性，令 $b = 0$ 就拿回齐次性！而 $T(0) = 0$ 只要在齐次性里取标量 $c = 0$ 即可。
@@ -167,23 +203,42 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
 > [!example]- 正式证明（点击展开自测）
 > **第一部分的证明**：
 > * （$\Rightarrow$）若 $T$ 满足可加性与齐次性，则对任意 $a, b \in \mathbb{R}$ 与 $x, y \in \mathbb{R}^n$：
->   $$T(ax + by) = T(ax) + T(by) = a\,T(x) + b\,T(y).$$
+>
+> $$
+> T(ax + by) = T(ax) + T(by) = a\,T(x) + b\,T(y).
+> $$
+>
 > * （$\Leftarrow$）若 $T(ax + by) = aT(x) + bT(y)$ 恒成立，取 $a = b = 1$ 得 $T(x + y) = T(x) + T(y)$（可加性）；取 $a = c, b = 0$ 得 $T(cx) = c\,T(x)$（齐次性）。
 > * 令齐次性中的 $c = 0$，立即得 $T(0) = T(0 \cdot x) = 0 \cdot T(x) = 0$。
 >
 > **第二部分的证明**：
 > 先对项数 $k \ge 1$ 用数学归纳法证明有限叠加公式：
-> $$T\!\left(\sum_{j=1}^k c_j v_j\right) = \sum_{j=1}^k c_j T(v_j).$$
+>
+> $$
+> T\!\left(\sum_{j=1}^k c_j v_j\right) = \sum_{j=1}^k c_j T(v_j).
+> $$
+>
 > * 当 $k = 1$ 时，$T(c_1 v_1) = c_1 T(v_1)$ 由齐次性成立。
 > * 设对 $k - 1$ 成立。记 $w = \sum_{j=1}^{k-1} c_j v_j$，则由叠加原理与归纳假设：
->   $$T\!\left(\sum_{j=1}^k c_j v_j\right) = T(w + c_k v_k) = T(w) + c_k T(v_k) = \sum_{j=1}^{k-1} c_j T(v_j) + c_k T(v_k) = \sum_{j=1}^k c_j T(v_j).$$
+>
+> $$
+> T\!\left(\sum_{j=1}^k c_j v_j\right) = T(w + c_k v_k) = T(w) + c_k T(v_k) = \sum_{j=1}^{k-1} c_j T(v_j) + c_k T(v_k) = \sum_{j=1}^k c_j T(v_j).
+> $$
 >
 > 现在对任意 $x = (x_1, \dots, x_n)^T \in \mathbb{R}^n$，写成 $x = \sum_{j=1}^n x_j e_j$，代入上述有限叠加公式：
-> $$T(x) = T\!\left(\sum_{j=1}^n x_j e_j\right) = \sum_{j=1}^n x_j T(e_j) = Ax,$$
+>
+> $$
+> T(x) = T\!\left(\sum_{j=1}^n x_j e_j\right) = \sum_{j=1}^n x_j T(e_j) = Ax,
+> $$
+>
 > 其中 $A \in \mathbb{R}^{m \times n}$ 的第 $j$ 列定义为 $a_j = T(e_j)$。
 >
 > **唯一性**：若存在另一矩阵 $B = [b_1, \dots, b_n] \in \mathbb{R}^{m \times n}$ 使对所有 $x \in \mathbb{R}^n$ 均有 $Bx = T(x)$，则对每个 $j \in \{1, \dots, n\}$ 代入 $x = e_j$，得
-> $$b_j = B e_j = T(e_j) = a_j.$$
+>
+> $$
+> b_j = B e_j = T(e_j) = a_j.
+> $$
+>
 > 于是 $B$ 与 $A$ 的每一列完全相同，故 $B = A$。 $\blacksquare$
 
 ---
@@ -196,7 +251,10 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
 > 设 $A \in \mathbb{R}^{m \times n}$，$b \in \mathbb{R}^m$。
 > 1. **（齐次解的封闭性）** 若 $u, v$ 是齐次方程 $Ax = 0$ 的解，则对任意 $c_1, c_2 \in \mathbb{R}$，$c_1 u + c_2 v$ 仍是 $Ax = 0$ 的解。
 > 2. **（非齐次通解 = 特解 + 齐次通解）** 假设 $x_p$ 是非齐次方程 $Ax = b$ 的一个**特解（Particular Solution）**（即 $Ax_p = b$）。则 $x \in \mathbb{R}^n$ 是 $Ax = b$ 的解，**当且仅当**存在齐次方程 $Ax_h = 0$ 的解 $x_h$，使得
->    $$x = x_p + x_h.$$
+>
+> $$
+> x = x_p + x_h.
+> $$
 
 > [!tip] 草稿思维（Scratchwork）
 > 这一条定理几乎就是“作差消掉 $b$”的瞬间顿悟！
@@ -206,13 +264,25 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
 
 > [!example]- 正式证明（点击展开自测）
 > 1. 设 $Au = 0$ 且 $Av = 0$。由映射 $x \mapsto Ax$ 的线性性，对任意 $c_1, c_2 \in \mathbb{R}$ 有
->    $$A(c_1 u + c_2 v) = c_1(Au) + c_2(Av) = c_1 \cdot 0 + c_2 \cdot 0 = 0.$$
+>
+> $$
+> A(c_1 u + c_2 v) = c_1(Au) + c_2(Av) = c_1 \cdot 0 + c_2 \cdot 0 = 0.
+> $$
+>
 >    故 $c_1 u + c_2 v$ 仍是 $Ax = 0$ 的解。
 > 2. *（$\Rightarrow$）* 设 $x$ 满足 $Ax = b$。令 $x_h = x - x_p$，则
->    $$A x_h = A(x - x_p) = Ax - Ax_p = b - b = 0,$$
+>
+> $$
+> A x_h = A(x - x_p) = Ax - Ax_p = b - b = 0,
+> $$
+>
 >    故 $x_h$ 是齐次方程 $Ax = 0$ 的解，且 $x = x_p + x_h$。
 >    *（$\Leftarrow$）* 若 $x = x_p + x_h$ 且 $A x_h = 0$，则
->    $$Ax = A(x_p + x_h) = Ax_p + Ax_h = b + 0 = b,$$
+>
+> $$
+> Ax = A(x_p + x_h) = Ax_p + Ax_h = b + 0 = b,
+> $$
+>
 >    故 $x$ 是 $Ax = b$ 的解。 $\blacksquare$
 
 ---
@@ -224,13 +294,18 @@ $$T(ax + by) = a\,T(x) + b\,T(y).$$
 > “今有上禾三秉，中禾二秉，下禾一秉，实三十九斗；上禾二秉，中禾三秉，下禾一秉，实三十四斗；上禾一秉，中禾二秉，下禾三秉，实二十六斗。问上、中、下禾实一秉各几何？”
 
 设上禾、中禾、下禾每秉出谷分别为 $x, y, z$ 斗，写成现代方程组就是：
-$$\begin{cases} 3x + 2y + z = 39, \\ 2x + 3y + z = 34, \\ x + 2y + 3z = 26. \end{cases}$$
+
+$$
+\begin{cases} 3x + 2y + z = 39, \\ 2x + 3y + z = 34, \\ x + 2y + 3z = 26. \end{cases}
+$$
 
 ### 5.1 汉代筹算矩阵 vs 现代增广矩阵手算
 
 古人在地上摆算筹时，按**从右向左竖排**（左列为第三方程，中列为第二方程，右列为第一方程，最底行为“实”即常数项）：
 
-$$\text{汉代筹算阵（右起为方程 1）}：\begin{array}{|c|c|c|} \hline 1 & 2 & 3 \\ 2 & 3 & 2 \\ 3 & 1 & 1 \\ \hline 26 & 34 & 39 \\ \hline \end{array} \qquad \Longleftrightarrow \qquad \text{现代增广矩阵 } [A \mid b] = \left[\begin{array}{ccc|c} 3 & 2 & 1 & 39 \\ 2 & 3 & 1 & 34 \\ 1 & 2 & 3 & 26 \end{array}\right].$$
+$$
+\text{汉代筹算阵（右起为方程 1）}:\ \begin{array}{|c|c|c|} \hline 1 & 2 & 3 \\ 2 & 3 & 2 \\ 3 & 1 & 1 \\ \hline 26 & 34 & 39 \\ \hline \end{array} \qquad \Longleftrightarrow \qquad \text{现代增广矩阵 } [A \mid b] = \left[\begin{array}{ccc|c} 3 & 2 & 1 & 39 \\ 2 & 3 & 1 & 34 \\ 1 & 2 & 3 & 26 \end{array}\right].
+$$
 
 看两者仅仅是转置镜像关系！下面用现代增广矩阵一步步模拟汉代“遍乘直除”消元（全程保持整数，最后一步才作除法，避免中间出现分数）：
 
@@ -240,7 +315,11 @@ $$\text{汉代筹算阵（右起为方程 1）}：\begin{array}{|c|c|c|} \hline 
 2. **用新的第 2 行消去第 3 行的 $y$**：
    * $5R_3 - 4R_2 \to R_3$：$[0,\; 0,\; 36 \mid 99]$，约去公因子 $9$ 得 $[0,\; 0,\; 4 \mid 11]$！
    此时增广矩阵已经化为上三角：
-   $$\left[\begin{array}{ccc|c} 3 & 2 & 1 & 39 \\ 0 & 5 & 1 & 24 \\ 0 & 0 & 4 & 11 \end{array}\right].$$
+
+$$
+\left[\begin{array}{ccc|c} 3 & 2 & 1 & 39 \\ 0 & 5 & 1 & 24 \\ 0 & 0 & 4 & 11 \end{array}\right].
+$$
+
 3. **从下往上回代**：
    * $4z = 11 \implies z = \dfrac{11}{4} = 2.75$ 斗（二斗四分斗之三）；
    * $5y = 24 - \dfrac{11}{4} = \dfrac{85}{4} \implies y = \dfrac{17}{4} = 4.25$ 斗（四斗四分斗之一）；
@@ -250,7 +329,10 @@ $$\text{汉代筹算阵（右起为方程 1）}：\begin{array}{|c|c|c|} \hline 
 
 * **在行视图中**：$(9.25, 4.25, 2.75)$ 是 $\mathbb{R}^3$ 中三张不平行的平面相交出的**唯一交点**；
 * **在列视图中**：它表示把三根列向量按 $(9.25, 4.25, 2.75)$ 的权重拉伸后首尾相接，精确抵达目标向量 $b$：
-  $$9.25\begin{pmatrix} 3 \\ 2 \\ 1 \end{pmatrix} + 4.25\begin{pmatrix} 2 \\ 3 \\ 2 \end{pmatrix} + 2.75\begin{pmatrix} 1 \\ 1 \\ 3 \end{pmatrix} = \begin{pmatrix} 27.75 \\ 18.50 \\ 9.25 \end{pmatrix} + \begin{pmatrix} 8.50 \\ 12.75 \\ 8.50 \end{pmatrix} + \begin{pmatrix} 2.75 \\ 2.75 \\ 8.25 \end{pmatrix} = \begin{pmatrix} 39 \\ 34 \\ 26 \end{pmatrix}.$$
+
+$$
+9.25\begin{pmatrix} 3 \\ 2 \\ 1 \end{pmatrix} + 4.25\begin{pmatrix} 2 \\ 3 \\ 2 \end{pmatrix} + 2.75\begin{pmatrix} 1 \\ 1 \\ 3 \end{pmatrix} = \begin{pmatrix} 27.75 \\ 18.50 \\ 9.25 \end{pmatrix} + \begin{pmatrix} 8.50 \\ 12.75 \\ 8.50 \end{pmatrix} + \begin{pmatrix} 2.75 \\ 2.75 \\ 8.25 \end{pmatrix} = \begin{pmatrix} 39 \\ 34 \\ 26 \end{pmatrix}.
+$$
 
 ### 5.2 Python 实战：数值求解 + 三维行视图与列视图同屏对比
 
@@ -357,7 +439,11 @@ plt.show()
    * (c) $T_3(x_1, x_2) = (x_1 x_2,\; x_1 + x_2)$；
    * (d) 作用在光滑函数上的求导算子 $D(f) = f'$ 与定积分算子 $I(f) = \int_0^1 f(t)\,dt$（提前感受：微积分里的两大核心运算居然都是线性的！）。
 2. **（2D 行视图 vs 列视图的“奇异崩溃”）** 考虑方程组
-   $$\begin{cases} 2x - y = 0, \\ -x + 2y = 3. \end{cases}$$
+
+$$
+\begin{cases} 2x - y = 0, \\ -x + 2y = 3. \end{cases}
+$$
+
    先手绘它的**行视图**（两条直线交点）和**列视图**（向量合成）。然后把第二个方程改成 $-4x + 2y = 3$，分别在行视图和列视图里描述此时发生了什么几何异常？如果右侧改成 $0$（即 $-4x + 2y = 0$），又会发生什么？
    > [!tip]- 思路提示
    > 修改后两根列向量 $(2, -4)^T$ 和 $(-1, 2)^T$ 落在同一条过原点的直线上（共线）！在列视图里，无论怎么线性组合都逃不出这条直线：如果 $b$ 不在这条直线上就**无解**（对应行视图两直线平行）；如果 $b$ 刚好在这条直线上就有**无穷多解**（对应行视图两直线重合）。

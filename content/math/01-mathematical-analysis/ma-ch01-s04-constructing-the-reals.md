@@ -1,5 +1,5 @@
 ---
-title: "实数的两种严格构造：Dedekind 分割与 Cantor 柯西等价类"
+title: "1.4 实数的两种严格构造"
 book: mathematical-analysis
 part: "Part I"
 chapter: "01"
@@ -58,7 +58,11 @@ updated: 2026-12-10
 >    * **你其实早就用过商集构造数系！** 有理数 $\mathbb{Q}$ 本身就是整数对 $\mathbb{Z} \times (\mathbb{Z} \setminus \{0\})$ 模去等价关系 $(p, q) \sim (p', q') \iff pq' = p'q$ 得到的商集——分数 $\frac{1}{2}$ 其实就是等价类 $\{(1, 2), (2, 4), (-1, -2), \dots\}$！（在《线性代数》[[la-ch04-s04-quotient-spaces-and-isomorphism-theorems|第 4.4 节：商空间与同构定理]] 中，商结构还会再次扮演主角。）
 > 2. **良定义性（Well-definedness）**：当我们在商集 $X/{\sim}$ 上定义运算（比如 $[x] + [y] := [x + y]$）时，必须验证结果**不依赖于等价类代表元的选择**：若 $x \sim x'$ 且 $y \sim y'$，必须保证 $x + y \sim x' + y'$。
 > 3. **有序域同构（Order-Preserving Field Isomorphism）**：设 $(F_1, +, \cdot, <)$ 与 $(F_2, +, \cdot, <)$ 是两个有序域。若存在双射 $\Phi: F_1 \to F_2$ 满足对一切 $x, y \in F_1$：
->    $$\Phi(x + y) = \Phi(x) + \Phi(y), \qquad \Phi(xy) = \Phi(x)\Phi(y), \qquad x < y \iff \Phi(x) < \Phi(y),$$
+>
+> $$
+> \Phi(x + y) = \Phi(x) + \Phi(y), \qquad \Phi(xy) = \Phi(x)\Phi(y), \qquad x < y \iff \Phi(x) < \Phi(y),
+> $$
+>
 >    则称 $F_1$ 与 $F_2$ **序保持同构**，记作 $F_1 \cong F_2$。从数学结构上看，两个同构的有序域只是给同一个对象换了一套不同的“马甲”。
 
 ---
@@ -81,10 +85,18 @@ updated: 2026-12-10
 
 让我们立刻检阅两个最具代表性的“居民”：
 * **有理分割（Rational Cut）**：对每个有理数 $q \in \mathbb{Q}$，集合
-  $$q^* := \{ x \in \mathbb{Q} : x < q \}$$
+
+$$
+q^* := \{ x \in \mathbb{Q} : x < q \}
+$$
+
   显然是戴德金分割（验证无最大元：若 $p < q$，取中点 $r = \frac{p+q}{2} \in \mathbb{Q}$，则 $p < r < q$，故 $r \in q^*$）。这把 $\mathbb{Q}$ 无损嵌入了 $\mathbb{R}_D$。
 * **无理分割（Irrational Cut）**：代表 $\sqrt{2}$ 的集合
-  $$\alpha_{\sqrt{2}} := \{ x \in \mathbb{Q} : x \le 0 \text{ 或 } x^2 < 2 \}.$$
+
+$$
+\alpha_{\sqrt{2}} := \{ x \in \mathbb{Q} : x \le 0 \text{ 或 } x^2 < 2 \}.
+$$
+
   *(务必注意加上 $x \le 0$！如果漏掉所有负有理数，那么 $-2$ 就不在集合里，会违反第 2 条向下封闭性！)*
 
 现在给 $\mathbb{R}_D$ 装上**大小顺序**与**四则运算**——你会惊讶地发现，“小于等于”居然就是最朴素的**集合包含**！
@@ -93,13 +105,25 @@ updated: 2026-12-10
 > 设 $\alpha, \beta \in \mathbb{R}_D$：
 > 1. **序关系**：定义 $\alpha \le \beta \iff \alpha \subseteq \beta$；严格小于 $\alpha < \beta \iff \alpha \subsetneq \beta$。
 > 2. **加法**：定义
->    $$\alpha + \beta := \{ p + q : p \in \alpha, \, q \in \beta \}.$$
+>
+> $$
+> \alpha + \beta := \{ p + q : p \in \alpha, \, q \in \beta \}.
+> $$
+>
 >    加法单位元为有理分割 $0^* = \{x \in \mathbb{Q} : x < 0\}$。
 > 3. **加法逆元（相反数）**：定义
->    $$-\alpha := \{ q \in \mathbb{Q} : \exists r \in \mathbb{Q}, \; r > 0 \text{ 使得 } -q - r \notin \alpha \}.$$
+>
+> $$
+> -\alpha := \{ q \in \mathbb{Q} : \exists r \in \mathbb{Q}, \; r > 0 \text{ 使得 } -q - r \notin \alpha \}.
+> $$
+>
 >    *(思考：为什么不能偷懒写成 $\{-p : p \notin \alpha\}$？因为当 $\alpha = 2^* = \{x < 2\}$ 时，补集 $\mathbb{Q} \setminus 2^*$ 有最小元 $2$，直接取负会产生最大元 $-2$，破坏分割的第 3 条定义！加上“留出正缓冲 $r > 0$”恰好把端点精确剃掉！)*
 > 4. **乘法**：先对正分割 $\alpha > 0^*, \, \beta > 0^*$ 定义
->    $$\alpha \cdot \beta := \{ p \in \mathbb{Q} : p \le 0 \} \cup \{ qr : q \in \alpha, \, r \in \beta, \, q > 0, \, r > 0 \},$$
+>
+> $$
+> \alpha \cdot \beta := \{ p \in \mathbb{Q} : p \le 0 \} \cup \{ qr : q \in \alpha, \, r \in \beta, \, q > 0, \, r > 0 \},
+> $$
+>
 >    规定 $\alpha \cdot 0^* = 0^* \cdot \alpha = 0^*$，其余负号情形按中学符号法则（如 $\alpha < 0^*, \beta > 0^*$ 时 $\alpha \cdot \beta := -((-\alpha) \cdot \beta)$）自然延拓，乘法单位元为 $1^*$。
 
 ---
@@ -112,7 +136,10 @@ updated: 2026-12-10
 
 > [!abstract] 定理 1.4.3（Dedekind 分割加法逆元的合法性）
 > 对任意戴德金分割 $\alpha \in \mathbb{R}_D$，集合 $-\alpha = \{q \in \mathbb{Q} : \exists r \in \mathbb{Q}_{>0}, \, -q - r \notin \alpha\}$ 也是一个戴德金分割，且满足
-> $$\alpha + (-\alpha) = 0^*.$$
+>
+> $$
+> \alpha + (-\alpha) = 0^*.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：纯用有理数“等步长跨栏”证明 $\alpha + (-\alpha) \supseteq 0^*$！）
 > 要证两个集合相等 $\alpha + (-\alpha) = 0^*$，分双向包含：
@@ -121,7 +148,11 @@ updated: 2026-12-10
 >   怎么确保 $a$ 落在 $\alpha$ 里，同时 $w - a$ 落在 $-\alpha$ 里？
 >   翻译一下 $w - a \in -\alpha$ 的条件：存在 $r > 0$ 使 $-(w - a) - r = a - w - r \notin \alpha$！
 >   因为 $-w > 0$，把正数 $-w$ **对半劈开**，令步长 $d = \frac{-w}{2} > 0$，并取缓冲 $r = d$！此时条件神奇地化简为：
->   $$a \in \alpha \quad \text{且} \quad a + d \notin \alpha！$$
+>
+> $$
+> a \in \alpha \quad \text{且} \quad a + d \notin \alpha\text{!}
+> $$
+>
 >   怎么一定能找到这样一个“左脚踩在 $\alpha$ 里、右脚迈出 $d$ 就跨出 $\alpha$”的点 $a$？太简单了！从 $\alpha$ 里随便选个起点 $p$，每次往前跳一小步 $d$：因为 $\mathbb{Q}$ 自身满足有理阿基米德性（通分比整数即可，完全不依赖实数完备性！），跳有限步后必然跳出 $\alpha$。记**第一次跳出 $\alpha$ 的那一步**为 $m$，那么它的前一步 $a = p + (m-1)d$ 就精准地卡在裂缝边缘：$a \in \alpha$ 而 $a + d \notin \alpha$！简直神来之笔！
 
 > [!example]- 正式证明（点击展开自测）
@@ -139,7 +170,11 @@ updated: 2026-12-10
 > 取 $p \in \alpha$ 及 $t \in \mathbb{Q} \setminus \alpha$，显然 $p < t$。因为 $t - p > 0$ 且 $d > 0$ 都是有理数，存在正整数 $N$ 使得 $Nd > t - p$（只需令 $N$ 大于分母通分后的整数商即可），从而 $p + Nd > t$，由向下封闭性的逆否命题得 $p + Nd \notin \alpha$。
 > 记集合 $K = \{k \in \mathbb{N} : p + kd \notin \alpha\}$，则 $K$ 非空，由自然数良序性取其最小元素 $m \in K$。于是 $a := p + (m - 1)d \in \alpha$，且 $a + d = p + md \notin \alpha$。
 > 现在令 $b := w - a = -a - 2d \in \mathbb{Q}$。取正有理数 $r = d > 0$，计算得：
-> $$-b - r = (a + 2d) - d = a + d \notin \alpha,$$
+>
+> $$
+> -b - r = (a + 2d) - d = a + d \notin \alpha,
+> $$
+>
 > 从而 $b \in -\alpha$！于是 $w = a + b \in \alpha + (-\alpha)$。综上，$\alpha + (-\alpha) = 0^*$。 $\blacksquare$
 
 ---
@@ -150,9 +185,16 @@ updated: 2026-12-10
 
 > [!abstract] 定理 1.4.4（$\mathbb{R}_D$ 的完备性定理 / Completeness of Dedekind Cuts）
 > 设 $\mathcal{A} \subseteq \mathbb{R}_D$ 是任意非空且有上界的戴德金分割族。令这些分割的**集合并集**为
-> $$\gamma := \bigcup_{\alpha \in \mathcal{A}} \alpha = \{ p \in \mathbb{Q} : \exists \alpha \in \mathcal{A} \text{ 使得 } p \in \alpha \}.$$
+>
+> $$
+> \gamma := \bigcup_{\alpha \in \mathcal{A}} \alpha = \{ p \in \mathbb{Q} : \exists \alpha \in \mathcal{A} \text{ 使得 } p \in \alpha \}.
+> $$
+>
 > 则 $\gamma$ 本身是一个戴德金分割（$\gamma \in \mathbb{R}_D$），并且它就是 $\mathcal{A}$ 在 $\mathbb{R}_D$ 中的**上确界**：
-> $$\gamma = \sup \mathcal{A}.$$
+>
+> $$
+> \gamma = \sup \mathcal{A}.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：为什么“并集”天经地义就是上确界？）
 > 回头看定义 1.4.2：分割之间的“$\alpha \le \beta$”就是集合包含“$\alpha \subseteq \beta$”！
@@ -185,17 +227,29 @@ updated: 2026-12-10
 
 例如，对于 $\sqrt{2}$，序列 $(1, 1.4, 1.41, 1.414, 1.4142, \dots)$ 与巴比伦迭代序列 $\left(1, \frac{3}{2}, \frac{17}{12}, \frac{577}{408}, \dots\right)$ 虽然长相不同，但它们有两大共同特征：
 1. 各自内部越往后项与项挤得越紧——这就是**有理柯西序列（Cauchy Sequence in $\mathbb{Q}$）**：
-   $$\forall \varepsilon \in \mathbb{Q}_{>0}, \quad \exists N \in \mathbb{N} \text{ 使得 } \forall m, n \ge N, \quad |a_m - a_n| < \varepsilon.$$
+
+$$
+\forall \varepsilon \in \mathbb{Q}_{>0}, \quad \exists N \in \mathbb{N} \text{ 使得 } \forall m, n \ge N, \quad |a_m - a_n| < \varepsilon.
+$$
+
    *(注意：这个定义全程只用到了有理数减法和绝对值，根本不需要提前知道极限 $\sqrt{2}$ 存不存在！)*
 2. 两者之间的差趋于 $0$——于是它们指向的是有理数轴上的**同一个洞**！
 
 康托尔据此四步建成实数系 $\mathbb{R}_C$：
 1. **收集原料**：记全体有理柯西序列构成的集合为 $\mathcal{C}$。
 2. **合并等价代表（造商集）**：在 $\mathcal{C}$ 上定义等价关系
-   $$(a_n) \sim (b_n) \iff \forall \varepsilon \in \mathbb{Q}_{>0}, \; \exists N \in \mathbb{N} \text{ 使得 } \forall n \ge N, \; |a_n - b_n| < \varepsilon \quad (\text{即 } a_n - b_n \to 0).$$
+
+$$
+(a_n) \sim (b_n) \iff \forall \varepsilon \in \mathbb{Q}_{>0}, \; \exists N \in \mathbb{N} \text{ 使得 } \forall n \ge N, \; |a_n - b_n| < \varepsilon \quad (\text{即 } a_n - b_n \to 0).
+$$
+
    容易验证 $\sim$ 是等价关系；定义实数集合为商集 $\mathbb{R}_C := \mathcal{C} / {\sim}$。每个有理数 $q \in \mathbb{Q}$ 对应常数序列等价类 $[(q, q, q, \dots)]$。
 3. **代数运算（比 Dedekind 分割清爽十倍！）**：直接逐项相加、相乘——完全不需要分正负号讨论：
-   $$[(a_n)] + [(b_n)] := [(a_n + b_n)], \qquad [(a_n)] \cdot [(b_n)] := [(a_n b_n)].$$
+
+$$
+[(a_n)] + [(b_n)] := [(a_n + b_n)], \qquad [(a_n)] \cdot [(b_n)] := [(a_n b_n)].
+$$
+
    *(关键检验：证明每个柯西序列必有界，由此可证 $(a_n + b_n)$ 与 $(a_n b_n)$ 仍为柯西序列，且结果不依赖代表元选择；非零等价类必从某项起远离 $0$，从而可逐项取倒数得到乘法逆元！)*
 4. **序关系与完备性**：定义严格正性 $[(a_n)] > 0 \iff \exists \delta \in \mathbb{Q}_{>0}, \, \exists N \in \mathbb{N}$ 使得 $\forall n \ge N, \, a_n > \delta$，由此令 $x < y \iff y - x > 0$。最后可证 $\mathbb{R}_C$ 中任意柯西序列都收敛到 $\mathbb{R}_C$ 内某个元素（通过从第 $k$ 个实数代表的序列里抽一个精度 $\frac{1}{k}$ 的有理数拼成对角线序列！），从而满足实数完备性（详见 [[ma-ch02-s04-cauchy-sequences-and-equivalences|第 2.4 节：柯西准则与完备性等价定理]]）。
 
@@ -213,7 +267,11 @@ updated: 2026-12-10
 > 任给一个完备有序域 $F$：
 > 1. $F$ 里有乘法单位元 $1_F$ 与加法单位元 $0_F$，把 $1_F$ 反复相加、取负、作商，就唯一地在 $F$ 内部嵌出了一份有理数副本 $\mathbb{Q}_F \subseteq F$；
 > 2. 现在给每个 $x \in F$ 贴上一个 Dedekind 分割标签：
->    $$\Phi(x) := \{ q \in \mathbb{Q} : q_F < x \} \subseteq \mathbb{Q}.$$
+>
+> $$
+> \Phi(x) := \{ q \in \mathbb{Q} : q_F < x \} \subseteq \mathbb{Q}.
+> $$
+>
 > 3. 由 $F$ 的完备性可推出 $F$ 满足阿基米德性与 $\mathbb{Q}_F$ 稠密性（正是第 1.3 节定理 1.3.4！）：
 >    * **单射**：若 $x < y$，由稠密性中间必夹着有理数 $q_F$，它属于 $\Phi(y)$ 却不属于 $\Phi(x)$，故 $\Phi(x) \subsetneq \Phi(y)$（自动保序且单射！）；
 >    * **满射**：任给分割 $\alpha \in \mathbb{R}_D$，把 $\alpha$ 看成 $F$ 的非空有上界子集，由 $F$ 的完备性公理取 $x = \sup_F \alpha \in F$，立即有 $\Phi(x) = \alpha$！
@@ -237,7 +295,11 @@ updated: 2026-12-10
 在 [[ma-ch01-s03-completeness-and-supremum|第 1.3 节]] 中，我们亲眼看到 64 位浮点数在第 53 步就撞上了 $2.22 \times 10^{-16}$ 的精度天花板。而在计算机代数系统（CAS，如 SymPy、Mathematica）与任意精度算术中，我们完全可以**抛弃浮点数**，像 1872 年的戴德金与康托尔一样，**只用精确有理数 `fractions.Fraction`**，分别通过：
 1. **Dedekind 二分下切逼近**：维护精确有理区间 $[l_n, u_n]$ 满足 $l_n \in \alpha_{\sqrt{2}}, \, u_n \notin \alpha_{\sqrt{2}}$，每步把区间长度砍半（线性收敛，每步增加 1 bit 精度）；
 2. **Cantor 柯西序列（Babylonian / Heron 迭代）**：从 $q_0 = 1$ 出发，反复执行纯有理数递推
-   $$q_{n+1} = \frac{1}{2}\left(q_n + \frac{2}{q_n}\right),$$
+
+$$
+q_{n+1} = \frac{1}{2}\left(q_n + \frac{2}{q_n}\right),
+$$
+
    它在每一步都能让有效数字**直接翻倍（二次收敛）**（详见 [[ma-ch02-s07-modeling-convergence-rates|第 2.7 节：收敛阶与牛顿法]]）！
 
 ### Python 实战：纯 `fractions.Fraction` 对比两种实数构造的收敛速度

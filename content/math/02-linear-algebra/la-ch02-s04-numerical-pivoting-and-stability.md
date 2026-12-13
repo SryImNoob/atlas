@@ -1,5 +1,5 @@
 ---
-title: "数值线代初探：浮点崩溃、选主元与向后稳定性"
+title: "2.4 数值选主元与向后稳定性"
 book: linear-algebra
 part: "Part I"
 chapter: "02"
@@ -61,7 +61,11 @@ updated: 2026-12-11
 > [!info]- 背景补给（浮点算术与误差度量速查）：阅读本节前确认这 4 条工具
 > 1. **IEEE-754 双精度浮点数（`float64`）与机器精度（衔接 [[ma-ch01-s03-completeness-and-supremum|《数学分析》第 1.3 节]]）**：
 >    现代 64 位计算机默认使用 IEEE-754 `float64`，仅用 **53 位二进制有效尾数**（约 15～17 位十进制有效数字）近似实数。比 $1.0$ 大的最小可表示浮点数是 $1 + 2^{-52}$，因此定义**机器精度（Machine Epsilon）**：
->    $$\varepsilon_{\text{mach}} = 2^{-52} \approx 2.2204 \times 10^{-16}, \qquad \text{单位舍入误差 } \mathbf{u} = \frac{1}{2}\varepsilon_{\text{mach}} = 2^{-53} \approx 1.1102 \times 10^{-16}.$$
+>
+> $$
+> \varepsilon_{\text{mach}} = 2^{-52} \approx 2.2204 \times 10^{-16}, \qquad \text{单位舍入误差 } \mathbf{u} = \frac{1}{2}\varepsilon_{\text{mach}} = 2^{-53} \approx 1.1102 \times 10^{-16}.
+> $$
+>
 > 2. **浮点基本公理与“大数吞小数”**：
 >    任意一次基本四则运算 $\circ \in \{+, -, \times, /\}$ 的浮点计算结果满足 $\operatorname{fl}(a \circ b) = (a \circ b)(1 + \delta)$（$|\delta| \le \mathbf{u}$）。它的直接致命后果是**大数吞小数（Swamping）**：当两个数相差超过 $10^{16}$ 倍时，例如计算 $\operatorname{fl}(1 + 10^{17})$，小数 $1$ 完全掉进尾数第 53 位之后的截断深渊，结果精准等于 $10^{17}$——$1$ 的全部信息永久蒸发！
 > 3. **向量与矩阵的 $\infty$-范数（预告 [[la-ch12-s01-operator-norms-and-schatten-norms|第 12.1 节]]）**：
@@ -77,22 +81,39 @@ updated: 2026-12-11
 ### 3.1 尸检现场：为什么 $2 \times 2$ 良态矩阵在无主元消元下错出 100%？
 
 盯着下面这个平平无奇的 $2 \times 2$ 线性方程组，其中 $\varepsilon$ 是一个很小的正数（比如 $10^{-16}$ 或 $10^{-17}$）：
-$$\begin{pmatrix} \varepsilon & 1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.$$
+
+$$
+\begin{pmatrix} \varepsilon & 1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}.
+$$
 
 **第一步：先检查矩阵是不是“病态怪胎”？**
 绝不是！它的两根列向量 $(\varepsilon, 1)^T \approx (0, 1)^T$ 和 $(1, 1)^T$ 之间夹着整整 $45^\circ$ 大角，2-范数条件数只有区区 $\kappa_2(A) \approx 2.62$——**它是一个无比健康、极其良态的模范矩阵！** 它的精确解析解随手就能算出来：
-$$x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon}{1 - \varepsilon} \approx 1.$$
+
+$$
+x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon}{1 - \varepsilon} \approx 1.
+$$
 
 **第二步：严格照搬“教科书版无主元高斯消元”（只判断主元 $\varepsilon \ne 0$ 就开除！）：**
 * 算乘数：$\ell_{21} = \frac{1}{\varepsilon} = \varepsilon^{-1}$！（当 $\varepsilon = 10^{-17}$ 时，乘数暴涨为恐怖的 **$10^{17}$**！）
 * 用第 1 行的 $\varepsilon^{-1}$ 倍去减第 2 行：
-  $$u_{22} = \operatorname{fl}\bigl(1 - \varepsilon^{-1} \cdot 1\bigr), \qquad y_2 = \operatorname{fl}\bigl(2 - \varepsilon^{-1} \cdot 1\bigr).$$
+
+$$
+u_{22} = \operatorname{fl}\bigl(1 - \varepsilon^{-1} \cdot 1\bigr), \qquad y_2 = \operatorname{fl}\bigl(2 - \varepsilon^{-1} \cdot 1\bigr).
+$$
+
 * **灾变降临！** 当 $\varepsilon = 10^{-17}$ 时，$1$ 和 $2$ 在 $10^{17}$ 面前都比单个最小精度步长（ULP）还要小，**被 $10^{17}$ 活生生吞噬得一干二净**：
-  $$u_{22} = -10^{17}, \qquad y_2 = -10^{17}!$$
+
+$$
+u_{22} = -10^{17}, \qquad y_2 = -10^{17}!
+$$
+
 * 开始回代：
   1. $x_2 = \frac{y_2}{u_{22}} = \frac{-10^{17}}{-10^{17}} = 1.0$（看似侥幸猜对了 $x_2$！）；
   2. 把 $x_2 = 1.0$ 代回第 1 行 $\varepsilon x_1 + x_2 = 1$：
-     $$x_1 = \frac{1 - x_2}{\varepsilon} = \frac{1.0 - 1.0}{10^{-17}} = \mathbf{0.0}!!$$
+
+$$
+x_1 = \frac{1 - x_2}{\varepsilon} = \frac{1.0 - 1.0}{10^{-17}} = \mathbf{0.0}!!
+$$
 
 **惨案复盘**：真解明明是 $(1, 1)^T$，程序既没除以零、也没报任何警告，却面不改色地给出了 $(0, 1)^T$——**相对误差高达 $100\%$！**
 *(更微妙的二进制彩蛋：当 $\varepsilon = 10^{-16}$ 时，在 `float64` 里 $10^{16}$ 介于 $2^{53} \approx 9.01 \times 10^{15}$ 与 $2^{54}$ 之间，此时相邻两个浮点数的步长恰好是 $\text{ULP} = 2.0$！所以 `1.0 - 1e16` 偶舍入成了 `-1e16`，而 `2.0 - 1e16` 竟然正好能精确存下 `-1e16 + 2.0`！结果算出 $x_2 = 1 - 2.22 \times 10^{-16}$，回代 $(1 - x_2)/10^{-16}$ 竟然吐出 **$x_1 = 2.220446$**——**误差高达 $122\%$**！第 5 节的 Python 实验将亲自抓拍到这个惊人的细节！)*
@@ -125,7 +146,11 @@ $$x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon
 
 > [!note] 定义 2.4.2（增长因子 / Growth Factor）
 > 设 $A = A^{(0)}, A^{(1)}, \dots, A^{(n-1)} = U$ 为高斯消元每一步之后得到的矩阵。定义该消元过程的**增长因子（Growth Factor）**为：
-> $$\rho := \frac{\max_{i, j, k} \bigl|a_{ij}^{(k)}\bigr|}{\max_{i, j} |a_{ij}|} \ge 1.$$
+>
+> $$
+> \rho := \frac{\max_{i, j, k} \bigl|a_{ij}^{(k)}\bigr|}{\max_{i, j} |a_{ij}|} \ge 1.
+> $$
+>
 > 在实践中也常监测其简化版本——最终上三角因子 $U$ 相对于原矩阵的增长率 $\rho_U := \frac{\max_{i,j} |U_{ij}|}{\max_{i,j} |A_{ij}|} \le \rho$。
 
 * 若 $\rho = O(1)$（例如 $\rho \approx 2 \sim 10$），说明消元全程风平浪静，没有任何中间数字暴涨吞噬低位信息；
@@ -146,7 +171,11 @@ $$x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon
 > 当你拿着一个超级病态的矩阵（比如 $\kappa(A) = 10^{12}$）去解方程，哪怕用全世界最顶级的算法，向前误差也注定高达 $10^{12} \times 10^{-16} = 10^{-4}$——这能怪算法写得烂吗？**不能！那是问题本身太脆弱了！**
 >
 > **向后稳定性**完美地把**“算法的责任”**与**“问题本身的难度”**一刀切开：
-> $$\underbrace{\text{向前误差 } \frac{\|\hat{x} - x\|}{\|x\|}}_{\text{最终答案错多少}} \;\lesssim\; \underbrace{\text{条件数 } \kappa(A)}_{\text{问题自己的锅}} \;\times\; \underbrace{\text{向后误差 } \frac{\|\Delta A\|}{\|A\|}}_{\text{算法的锅}}!$$
+>
+> $$
+> \underbrace{\text{向前误差 } \frac{\|\hat{x} - x\|}{\|x\|}}_{\text{最终答案错多少}} \;\lesssim\; \underbrace{\text{条件数 } \kappa(A)}_{\text{问题自己的锅}} \;\times\; \underbrace{\text{向后误差 } \frac{\|\Delta A\|}{\|A\|}}_{\text{算法的锅}}!
+> $$
+>
 > 一个向后稳定的算法保证“算法的锅”永远被压死在机器精度 $O(\varepsilon_{\text{mach}})$ 级别——它把问题能达到的理论最高精度一分不少地交给了你！
 
 ---
@@ -159,14 +188,26 @@ $$x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon
 
 > [!abstract] 定理 2.4.4（GEPP 增长因子紧上界与 Wilkinson 极端矩阵）
 > 1. 对任意 $n \times n$ 矩阵 $A \ne 0$，在部分选主元（GEPP）下，其增长因子严格满足：
->    $$\rho \le 2^{n-1}.$$
+>
+> $$
+> \rho \le 2^{n-1}.
+> $$
+>
 > 2. 而且这个指数上界是**精确紧的（Sharp）**！构造 $n \times n$ **Wilkinson 矩阵**：
->    $$W_n = \begin{pmatrix} 1 & 0 & 0 & \cdots & 0 & 1 \\ -1 & 1 & 0 & \cdots & 0 & 1 \\ -1 & -1 & 1 & \cdots & 0 & 1 \\ \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ -1 & -1 & -1 & \cdots & 1 & 1 \\ -1 & -1 & -1 & \cdots & -1 & 1 \end{pmatrix}$$
+>
+> $$
+> W_n = \begin{pmatrix} 1 & 0 & 0 & \cdots & 0 & 1 \\ -1 & 1 & 0 & \cdots & 0 & 1 \\ -1 & -1 & 1 & \cdots & 0 & 1 \\ \vdots & \vdots & \vdots & \ddots & \vdots & \vdots \\ -1 & -1 & -1 & \cdots & 1 & 1 \\ -1 & -1 & -1 & \cdots & -1 & 1 \end{pmatrix}
+> $$
+>
 >    （主对角全为 $1$、最后一列全为 $1$、严格下三角全为 $-1$、其余全为 $0$）。对 $W_n$ 执行 GEPP 时全程无需任何行交换，且最终上三角矩阵的右下角元素精确达到 $U_{nn} = 2^{n-1}$，从而 $\rho(W_n) = 2^{n-1}$！
 
 > [!tip] 草稿思维（Scratchwork：为什么每步最多翻倍？Wilkinson 怎么故意让它每步都翻倍？）
 > * **上界太直观了**：在第 $k$ 步消元，每个新元素都是 $a_{ij}^{(k)} = a_{ij}^{(k-1)} - \ell_{ik} a_{kj}^{(k-1)}$。因为选了部分主元，$|\ell_{ik}| \le 1$！套上三角不等式：
->   $$\bigl|a_{ij}^{(k)}\bigr| \le \bigl|a_{ij}^{(k-1)}\bigr| + 1 \cdot \bigl|a_{kj}^{(k-1)}\bigr| \le 2 \max_{r, c} \bigl|a_{rc}^{(k-1)}\bigr|!$$
+>
+> $$
+> \bigl|a_{ij}^{(k)}\bigr| \le \bigl|a_{ij}^{(k-1)}\bigr| + 1 \cdot \bigl|a_{kj}^{(k-1)}\bigr| \le 2 \max_{r, c} \bigl|a_{rc}^{(k-1)}\bigr|!
+> $$
+>
 >   每步至多翻 2 倍，一共 $n - 1$ 步，所以至多翻 $2^{n-1}$ 倍！
 > * **怎么构造一个“魔鬼矩阵”，让每一步都正好卡着等号翻满 2 倍？**
 >   要让减法 $a_{ij} - \ell_{ik} a_{kj}$ 变成**同号相加翻倍**，只要让所有乘数正好是 $\ell_{ik} = -1$（于是减法变加法：`+1 - (-1)*(+1) = 2`！），同时让主元对角线等于 $1$、下方等于 $-1$（因为 $|{-1}| = |1| = 1$，部分选主元平手时不换行！），再在最后一列放一竖排全 $1$ 作为“倍增蓄水池”！第 1 步后最后一列下方全变成 $1 - (-1)\cdot 1 = 2$；第 2 步全变成 $2 - (-1)\cdot 2 = 4$；一路滚雪球滚到第 $n$ 行变成 $2^{n-1}$！
@@ -175,11 +216,19 @@ $$x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon
 > **第 1 部分（证明 $\rho \le 2^{n-1}$）**：
 > 记 $M_k := \max_{1 \le i, j \le n} \bigl|a_{ij}^{(k)}\bigr|$（$k = 0, 1, \dots, n-1$），其中 $A^{(0)} = A$（$M_0 > 0$）。
 > 在第 $k$ 步（$1 \le k \le n-1$），行交换仅重排矩阵元素而不改变全局最大绝对值 $M_{k-1}$。对换完行后的矩阵记为 $\tilde{A}^{(k-1)}$，由部分选主元规则，对一切 $i > k$ 均有乘数
-> $$\bigl|\ell_{ik}\bigr| = \frac{\bigl|\tilde{a}_{ik}^{(k-1)}\bigr|}{\bigl|\tilde{a}_{kk}^{(k-1)}\bigr|} \le 1.$$
+>
+> $$
+> \bigl|\ell_{ik}\bigr| = \frac{\bigl|\tilde{a}_{ik}^{(k-1)}\bigr|}{\bigl|\tilde{a}_{kk}^{(k-1)}\bigr|} \le 1.
+> $$
+>
 > 考察更新后的矩阵 $A^{(k)}$：
 > * 对前 $k$ 行（$i \le k$），元素不变，故 $\bigl|a_{ij}^{(k)}\bigr| \le M_{k-1} \le 2 M_{k-1}$；
 > * 对后 $n - k$ 行（$i > k$）与任意列 $j$，若 $j \le k$ 则 $a_{ij}^{(k)} = 0$；若 $j > k$ 则由三角不等式得
->   $$\bigl|a_{ij}^{(k)}\bigr| = \bigl|\tilde{a}_{ij}^{(k-1)} - \ell_{ik} \tilde{a}_{kj}^{(k-1)}\bigr| \le \bigl|\tilde{a}_{ij}^{(k-1)}\bigr| + \bigl|\ell_{ik}\bigr|\,\bigl|\tilde{a}_{kj}^{(k-1)}\bigr| \le M_{k-1} + 1 \cdot M_{k-1} = 2 M_{k-1}.$$
+>
+> $$
+> \bigl|a_{ij}^{(k)}\bigr| = \bigl|\tilde{a}_{ij}^{(k-1)} - \ell_{ik} \tilde{a}_{kj}^{(k-1)}\bigr| \le \bigl|\tilde{a}_{ij}^{(k-1)}\bigr| + \bigl|\ell_{ik}\bigr|\,\bigl|\tilde{a}_{kj}^{(k-1)}\bigr| \le M_{k-1} + 1 \cdot M_{k-1} = 2 M_{k-1}.
+> $$
+>
 > 故对一切 $1 \le k \le n - 1$ 有 $M_k \le 2 M_{k-1}$。递推即得 $M_k \le 2^k M_0 \le 2^{n-1} M_0$，因此 $\rho = \frac{\max_k M_k}{M_0} \le 2^{n-1}$。
 >
 > **第 2 部分（归纳证明 Wilkinson 矩阵精确达到 $\rho = 2^{n-1}$）**：
@@ -210,31 +259,66 @@ $$x_1 = \frac{1}{1 - \varepsilon} \approx 1, \qquad x_2 = \frac{1 - 2\varepsilon
 
 > [!abstract] 定理 2.4.5（向后误差到向前误差的基本扰动界 & Wilkinson 定理）
 > 1. **（扰动放大定理）** 设可逆方阵 $A \in \mathbb{R}^{n \times n}$ 满足 $Ax = b$（$b \ne 0$），近似解 $\hat{x}$ 满足扰动方程 $(A + \Delta A)\hat{x} = b$。对任意诱导矩阵范数 $\|\cdot\|$（如 $\|\cdot\|_\infty$ 或 $\|\cdot\|_2$），记条件数 $\kappa(A) = \|A\|\|A^{-1}\|$。若 $\kappa(A)\frac{\|\Delta A\|}{\|A\|} < 1$，则相对向前误差受控于：
->    $$\frac{\|\hat{x} - x\|}{\|x\|} \le \frac{\kappa(A)}{1 - \kappa(A)\frac{\|\Delta A\|}{\|A\|}} \cdot \frac{\|\Delta A\|}{\|A\|}.$$
+>
+> $$
+> \frac{\|\hat{x} - x\|}{\|x\|} \le \frac{\kappa(A)}{1 - \kappa(A)\frac{\|\Delta A\|}{\|A\|}} \cdot \frac{\|\Delta A\|}{\|A\|}.
+> $$
+>
 >    此外，即使不做小扰动假设，也恒有简洁精确的不等式：
->    $$\frac{\|\hat{x} - x\|}{\|\hat{x}\|} \le \kappa(A) \cdot \frac{\|\Delta A\|}{\|A\|}!$$
+>
+> $$
+> \frac{\|\hat{x} - x\|}{\|\hat{x}\|} \le \kappa(A) \cdot \frac{\|\Delta A\|}{\|A\|}!
+> $$
+>
 > 2. **（Wilkinson 1961 向后稳定性定理）** 在 IEEE-754 浮点算术下，使用部分选主元高斯消元（GEPP）对 $A \in \mathbb{R}^{n \times n}$ 算出的因子 $\hat{L}, \hat{U}$ 满足：
->    $$\hat{L}\hat{U} = PA + \Delta A, \qquad \frac{\|\Delta A\|_\infty}{\|A\|_\infty} \le c_n \cdot \rho \cdot \mathbf{u},$$
+>
+> $$
+> \hat{L}\hat{U} = PA + \Delta A, \qquad \frac{\|\Delta A\|_\infty}{\|A\|_\infty} \le c_n \cdot \rho \cdot \mathbf{u},
+> $$
+>
 >    其中 $\mathbf{u} = \frac{1}{2}\varepsilon_{\text{mach}}$，系数 $c_n$ 仅为 $n$ 的低次多项式（实际统计表现常呈 $O(\sqrt{n})$）。
 
 > [!tip] 草稿思维（Scratchwork：3 行证出扰动界！）
 > 已知两条方程：$Ax = b$ 和 $(A + \Delta A)\hat{x} = b$。把它们相减消掉 $b$！
-> $$A(\hat{x} - x) = -\Delta A \, \hat{x} \implies \hat{x} - x = -A^{-1} (\Delta A) \hat{x}!$$
+>
+> $$
+> A(\hat{x} - x) = -\Delta A \, \hat{x} \implies \hat{x} - x = -A^{-1} (\Delta A) \hat{x}!
+> $$
+>
 > 两边直接取范数，用相容不等式 $\|MN\| \le \|M\|\|N\|$，瞬间出来：
-> $$\|\hat{x} - x\| \le \|A^{-1}\| \|\Delta A\| \|\hat{x}\| = \underbrace{\|A\|\|A^{-1}\|}_{\kappa(A)} \cdot \frac{\|\Delta A\|}{\|A\|} \cdot \|\hat{x}\|!$$
+>
+> $$
+> \|\hat{x} - x\| \le \|A^{-1}\| \|\Delta A\| \|\hat{x}\| = \underbrace{\|A\|\|A^{-1}\|}_{\kappa(A)} \cdot \frac{\|\Delta A\|}{\|A\|} \cdot \|\hat{x}\|!
+> $$
+>
 > 把 $\|\hat{x}\|$ 除到左边，第二条不等式**一秒证完**！再把右边的 $\|\hat{x}\| \le \|x\| + \|\hat{x} - x\|$ 拆开移项，第一条不等式也跟着瓜熟蒂落！
 
 > [!example]- 正式证明（扰动放大定理严格证明，点击展开自测）
 > 由 $Ax = b$ 与 $(A + \Delta A)\hat{x} = b$ 两式相减得：
-> $$A\hat{x} - Ax = -\Delta A\,\hat{x} \implies A(\hat{x} - x) = -\Delta A\,\hat{x}.$$
+>
+> $$
+> A\hat{x} - Ax = -\Delta A\,\hat{x} \implies A(\hat{x} - x) = -\Delta A\,\hat{x}.
+> $$
+>
 > 因 $A$ 可逆，左乘 $A^{-1}$ 得 $\hat{x} - x = -A^{-1} \Delta A\,\hat{x}$。对两边取相容向量/诱导矩阵范数：
-> $$\|\hat{x} - x\| = \|A^{-1} \Delta A\,\hat{x}\| \le \|A^{-1}\| \cdot \|\Delta A\| \cdot \|\hat{x}\| = \bigl(\|A\|\|A^{-1}\|\bigr) \frac{\|\Delta A\|}{\|A\|} \|\hat{x}\| = \kappa(A) \frac{\|\Delta A\|}{\|A\|} \|\hat{x}\|.$$
+>
+> $$
+> \|\hat{x} - x\| = \|A^{-1} \Delta A\,\hat{x}\| \le \|A^{-1}\| \cdot \|\Delta A\| \cdot \|\hat{x}\| = \bigl(\|A\|\|A^{-1}\|\bigr) \frac{\|\Delta A\|}{\|A\|} \|\hat{x}\| = \kappa(A) \frac{\|\Delta A\|}{\|A\|} \|\hat{x}\|.
+> $$
+>
 > （若 $\hat{x} \ne 0$，两边同除以 $\|\hat{x}\|$ 即得第二条不等式 $\frac{\|\hat{x} - x\|}{\|\hat{x}\|} \le \kappa(A) \frac{\|\Delta A\|}{\|A\|}$。）
 >
 > 为将分母换回 $\|x\|$，记 $\eta := \kappa(A) \frac{\|\Delta A\|}{\|A\|} < 1$，并对上式右端的 $\|\hat{x}\|$ 应用三角不等式 $\|\hat{x}\| = \|x + (\hat{x} - x)\| \le \|x\| + \|\hat{x} - x\|$：
-> $$\|\hat{x} - x\| \le \eta \bigl(\|x\| + \|\hat{x} - x\|\bigr) \implies (1 - \eta)\|\hat{x} - x\| \le \eta \|x\|.$$
+>
+> $$
+> \|\hat{x} - x\| \le \eta \bigl(\|x\| + \|\hat{x} - x\|\bigr) \implies (1 - \eta)\|\hat{x} - x\| \le \eta \|x\|.
+> $$
+>
 > 因 $1 - \eta > 0$ 且 $x \ne 0$（因为 $b \ne 0$），两边同除以 $(1 - \eta)\|x\|$ 即得：
-> $$\frac{\|\hat{x} - x\|}{\|x\|} \le \frac{\eta}{1 - \eta} = \frac{\kappa(A)}{1 - \kappa(A)\frac{\|\Delta A\|}{\|A\|}} \cdot \frac{\|\Delta A\|}{\|A\|}. \qquad \blacksquare$$
+>
+> $$
+> \frac{\|\hat{x} - x\|}{\|x\|} \le \frac{\eta}{1 - \eta} = \frac{\kappa(A)}{1 - \kappa(A)\frac{\|\Delta A\|}{\|A\|}} \cdot \frac{\|\Delta A\|}{\|A\|}. \qquad \blacksquare
+> $$
 
 *(关于 Wilkinson 定理的细节：在每一步浮点消元 $a_{ij}^{(k)} = \operatorname{fl}(a_{ij}^{(k-1)} - \hat{\ell}_{ik} a_{kj}^{(k-1)})$ 中，每一次舍入产生的局部误差项 $|\delta_{ij}^{(k)}| \le 2\mathbf{u} \max_k |a_{ij}^{(k)}| = 2\mathbf{u} \rho \max |a_{ij}|$ 都能直接累加进矩阵扰动 $\Delta A$ 的 $(i, j)$ 位置！完整逐步追踪详见 [[la-ch12-s02-condition-number-and-backward-stability|第 12.2 节]]。)*
 
@@ -448,14 +532,22 @@ GEPP (加 1e-8 微扰后)     : rho = 2.000                    | 向前相对误
 ### A. 概念与手算训练
 
 1. **（模拟 3 位有效数字浮点计算机！）** 设有一台古老的袖珍计算器，每次加减乘除后只保留 **3 位十进制有效数字**（四舍五入），用来解方程组
-   $$\begin{pmatrix} 0.001 & 1.00 \\ 1.00 & 1.00 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} 1.00 \\ 2.00 \end{pmatrix}.$$
+
+$$
+\begin{pmatrix} 0.001 & 1.00 \\ 1.00 & 1.00 \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = \begin{pmatrix} 1.00 \\ 2.00 \end{pmatrix}.
+$$
+
    * (a) 不做行交换，严格按每一步运算后舍入到 3 位有效数字，手算得出 $\hat{x}_1, \hat{x}_2$，并计算它与真解 $(1.001\dots, 0.999\dots)^T$ 的相对误差；
    * (b) 先做部分选主元（交换两行），再按同样 3 位有效数字舍入规则手算 $\hat{x}_1, \hat{x}_2$，体会天地之别！
    > [!tip]- 思路提示
    > (a) 乘数 $\ell_{21} = 1000$，$u_{22} = \operatorname{fl}(1.00 - 1000) = -1000$（3 位有效数字吃掉了 $1.00$！），$y_2 = \operatorname{fl}(2.00 - 1000) = -1000$，算出 $\hat{x}_2 = 1.00$，$\hat{x}_1 = (1.00 - 1.00)/0.001 = 0.00$！
 
 2. **（行缩放陷阱：缩放部分选主元 / Scaled Partial Pivoting！）** 考虑把经典 $2 \times 2$ 矩阵的第一行整体乘以 $10^{16}$（方程组的解集当然一丝不变！）：
-   $$\tilde{A} = \begin{pmatrix} 1 & 10^{16} \\ 1 & 1 \end{pmatrix}, \qquad \tilde{b} = \begin{pmatrix} 10^{16} \\ 2 \end{pmatrix}.$$
+
+$$
+\tilde{A} = \begin{pmatrix} 1 & 10^{16} \\ 1 & 1 \end{pmatrix}, \qquad \tilde{b} = \begin{pmatrix} 10^{16} \\ 2 \end{pmatrix}.
+$$
+
    请问：直接对 $\tilde{A}$ 应用标准部分选主元（GEPP）时，第 1 列两个候选主元都是 $1$——如果不换行，会发生什么可怕的事情？如果先按每行的最大元素把各行均衡缩放（即**带缩放的部分选主元 Scaled Partial Pivoting**：比较 $|a_{ik}| / \max_j |a_{ij}|$），结果又会怎样？
    > [!tip]- 思路提示
    > 第 1 行的行最大元是 $10^{16}$，所以相对主元尺寸只有 $1 / 10^{16} = 10^{-16}$；第 2 行的相对主元尺寸是 $1 / 1 = 1$！所以行单位量纲严重悬殊（比如一个方程用毫米、另一个方程用光年！）会直接骗过未经缩放的 GEPP——物理建模时先做**无量纲化 / 行列均衡（Equilibration）**至关重要！
@@ -463,18 +555,30 @@ GEPP (加 1e-8 微扰后)     : rho = 2.000                    | 向前相对误
 ### B. 严格证明
 
 3. **（什么矩阵天生不需要选主元？严格对角占优矩阵的稳定奇迹！）** 称方阵 $A \in \mathbb{R}^{n \times n}$ 为**严格列对角占优（Strictly Column Diagonally Dominant）**，如果对每一列 $j = 1, \dots, n$ 都有
-   $$|a_{jj}| > \sum_{i \ne j} |a_{ij}|.$$
+
+$$
+|a_{jj}| > \sum_{i \ne j} |a_{ij}|.
+$$
+
    * (a) 证明：对 $A$ 执行第 1 步高斯消元时，主元 $a_{11}$ 自动是第 1 列绝对值最大者（无需行交换），所有乘数满足 $|\ell_{i1}| < 1$，并且**第 1 步消元后剩下的 $(n-1) \times (n-1)$ 舒尔补子矩阵依然保持严格列对角占优！**
    * (b) 由此用归纳法证明：任何严格列对角占优矩阵不仅必然可逆且存在唯一无行交换 $A = LU$，而且**无选主元高斯消元与 GEPP 路径完全一致，且增长因子严格有界 $\rho \le 2$**！
    > [!tip]- 思路提示
    > 对第 1 步后的右下角 $(n-1) \times (n-1)$ 子阵 $S$（元素 $s_{ij} = a_{ij} - \frac{a_{i1}}{a_{11}} a_{1j}$，$i, j \ge 2$），用三角不等式把第 $j$ 列非对角元素绝对值加起来：
-   > $$\sum_{i \ge 2,\, i \ne j} |s_{ij}| \le \sum_{i \ge 2,\, i \ne j} |a_{ij}| + \frac{|a_{1j}|}{|a_{11}|} \sum_{i \ge 2,\, i \ne j} |a_{i1}| = \sum_{i \ge 2,\, i \ne j} |a_{ij}| + \frac{|a_{1j}|}{|a_{11}|}\left(\sum_{i \ge 2}|a_{i1}| - |a_{j1}|\right)!$$
+>
+> $$
+> \sum_{i \ge 2,\, i \ne j} |s_{ij}| \le \sum_{i \ge 2,\, i \ne j} |a_{ij}| + \frac{|a_{1j}|}{|a_{11}|} \sum_{i \ge 2,\, i \ne j} |a_{i1}| = \sum_{i \ge 2,\, i \ne j} |a_{ij}| + \frac{|a_{1j}|}{|a_{11}|}\left(\sum_{i \ge 2}|a_{i1}| - |a_{j1}|\right)!
+> $$
+>
    > 再利用第 1 列严格对角占优 $\sum_{i \ge 2} |a_{i1}| < |a_{11}|$ 和第 $j$ 列严格对角占优，立刻得出 $|s_{jj}| > \sum_{i \ge 2, i \ne j} |s_{ij}|$！
 
 4. **（残差小不代表解就准，但它精准等价于向后误差小！）** 设 $Ax = b$，近似解 $\hat{x} \ne 0$ 的残差为 $r = b - A\hat{x}$。
    * (a) 构造显式的秩一矩阵扰动 $\Delta A = \dfrac{r \hat{x}^T}{\|\hat{x}\|_2^2}$，验证 $(A + \Delta A)\hat{x} = b$ 精确成立！
    * (b) 计算该扰动的 2-范数相对大小 $\dfrac{\|\Delta A\|_2}{\|A\|_2}$，证明：
-     $$\min_{(A + \Delta A)\hat{x} = b} \frac{\|\Delta A\|_2}{\|A\|_2} = \frac{\|r\|_2}{\|A\|_2 \|\hat{x}\|_2}!$$
+
+$$
+\min_{(A + \Delta A)\hat{x} = b} \frac{\|\Delta A\|_2}{\|A\|_2} = \frac{\|r\|_2}{\|A\|_2 \|\hat{x}\|_2}!
+$$
+
    *(这就是著名的 **Rigal-Gaches 定理**：相对残差 $\frac{\|b - A\hat{x}\|_2}{\|A\|_2 \|\hat{x}\|_2}$ 恰好等于**最优相对向后误差**！所以实验 4 里测到相对残差 $3.29 \times 10^{-16}$，就是 GEPP 向后稳定性的铁证！)*
    > [!tip]- 思路提示
    > (b) 上界由 (a) 的显式秩一矩阵直接给出（因为 $\|r \hat{x}^T\|_2 = \|r\|_2 \|\hat{x}\|_2$）；下界只需注意到任何满足 $(A + \Delta A)\hat{x} = b$ 的 $\Delta A$ 都满足 $\Delta A \hat{x} = r \implies \|r\|_2 \le \|\Delta A\|_2 \|\hat{x}\|_2$！两行锁定精确等号！

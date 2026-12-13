@@ -1,5 +1,5 @@
 ---
-title: "弱对偶、强对偶与互补松弛：从冯·诺依曼的顿悟到影子价格"
+title: "4.2 强对偶定理与影子价格"
 book: continuous-optimization
 part: "Part I"
 chapter: "04"
@@ -113,7 +113,10 @@ $$\begin{aligned}
 
 > [!abstract] 定理 4.2.1（弱对偶定理 / Weak Duality Theorem）
 > 设 $x$ 是原问题 $(P)$ 的任意可行解，$y$ 是对偶问题 $(D)$ 的任意可行解，则必有：
-> $$c^T x \le b^T y.$$
+>
+> $$
+> c^T x \le b^T y.
+> $$
 
 > [!tip] 经济学直觉
 > 既然收购商的定价保证了“卖原料永远比自己加工划算”，那么他买断你全部原料的总出价 $b^T y$，当然**不可能低于**你用这些原料能赚到的利润 $c^T x$！
@@ -121,7 +124,11 @@ $$\begin{aligned}
 > [!example]- 正式证明（点击展开自测——短到令人拍案叫绝）
 > 因为 $x$ 对 $(P)$ 可行，有 $Ax \le b$ 且 $x \ge 0$；因为 $y$ 对 $(D)$ 可行，有 $A^T y \ge c$ 且 $y \ge 0$。
 > 直接连用两次“非负向量内积保序”：
-> $$c^T x \overset{(A^T y \ge c, \, x \ge 0)}{\le} (A^T y)^T x = y^T A x \overset{(Ax \le b, \, y \ge 0)}{\le} y^T b = b^T y.$$
+>
+> $$
+> c^T x \overset{(A^T y \ge c, \, x \ge 0)}{\le} (A^T y)^T x = y^T A x \overset{(Ax \le b, \, y \ge 0)}{\le} y^T b = b^T y.
+> $$
+>
 > 证毕。 $\blacksquare$
 
 **弱对偶立刻送出 3 条极其实用的免费推论**：
@@ -140,18 +147,33 @@ $$\begin{aligned}
 
 > [!abstract] 定理 4.2.2（强对偶定理 / Strong Duality Theorem）
 > 如果原问题 $(P)$ 存在有限最优解 $x^*$，那么对偶问题 $(D)$ 也必然存在有限最优解 $y^*$，并且两者的最优目标值**严格相等**：
-> $$c^T x^* = b^T y^*.$$
+>
+> $$
+> c^T x^* = b^T y^*.
+> $$
 
 > [!tip] 草稿思维（Scratchwork：对偶最优解藏在单纯形表的哪里？）
 > 怎样凭空“变”出一个满足 $A^T y^* \ge c$、$y^* \ge 0$ 且 $b^T y^* = c^T x^*$ 的向量 $y^*$？
 >
 > 回想我们在 [[co-ch03-s02-simplex-tableau-and-pivoting|第 3.2 节：单纯形法]] 里学过的东西！把原问题引入松弛变量 $s \ge 0$ 变成标准等式形式：
-> $$\max \; \tilde{c}^T \tilde{x} \quad \text{s.t.} \quad \tilde{A} \tilde{x} = b, \; \tilde{x} \ge 0, \qquad \text{其中 } \tilde{A} = [A \;\; I], \;\; \tilde{c} = \begin{pmatrix} c \\ 0 \end{pmatrix}.$$
+>
+> $$
+> \max \; \tilde{c}^T \tilde{x} \quad \text{s.t.} \quad \tilde{A} \tilde{x} = b, \; \tilde{x} \ge 0, \qquad \text{其中 } \tilde{A} = [A \;\; I], \;\; \tilde{c} = \begin{pmatrix} c \\ 0 \end{pmatrix}.
+> $$
+>
 > 既然原问题有有限最优解，用带 Bland 防循环规则的单纯形法（[[co-ch03-s03-cycling-and-anti-cycling-rules|第 3.3 节]]），它一定会在有限步内停在某个最优基 $B$ 上！
 > 单纯形法在最优基 $B$ 停机的**充要条件**是什么？所有变量的检验数（Reduced Costs，对于最大化问题）都**非正**：
-> $$\tilde{c}^T - c_B^T B^{-1} \tilde{A} \le 0^T \iff (c_B^T B^{-1}) \tilde{A} \ge \tilde{c}^T.$$
+>
+> $$
+> \tilde{c}^T - c_B^T B^{-1} \tilde{A} \le 0^T \iff (c_B^T B^{-1}) \tilde{A} \ge \tilde{c}^T.
+> $$
+>
 > **屏住呼吸看括号里那个向量**：令
-> $$(y^*)^T = c_B^T B^{-1}, \quad \text{即 } y^* = (B^{-1})^T c_B.$$
+>
+> $$
+> (y^*)^T = c_B^T B^{-1}, \quad \text{即 } y^* = (B^{-1})^T c_B.
+> $$
+>
 > 把 $\tilde{A} = [A \;\; I]$ 和 $\tilde{c}^T = [c^T \;\; 0^T]$ 拆开代回上面那个不等式：
 > * 前半段（对应 $A$）：$(y^*)^T A \ge c^T \iff A^T y^* \ge c$！
 > * 后半段（对应单位阵 $I$）：$(y^*)^T I \ge 0^T \iff y^* \ge 0$！
@@ -161,19 +183,35 @@ $$\begin{aligned}
 
 > [!example]- 正式证明（基于最优单纯形基的构造性证明，点击展开自测）
 > 为原问题 $(P)$ 引入松弛变量 $s \in \mathbb{R}^m_{\ge 0}$，改写为等价的标准等式型线性规划：
-> $$\max \; \tilde{c}^T \tilde{x} \quad \text{s.t.} \quad \tilde{A}\tilde{x} = b, \;\; \tilde{x} \ge 0,$$
+>
+> $$
+> \max \; \tilde{c}^T \tilde{x} \quad \text{s.t.} \quad \tilde{A}\tilde{x} = b, \;\; \tilde{x} \ge 0,
+> $$
+>
 > 其中 $\tilde{x} = \begin{pmatrix} x \\ s \end{pmatrix} \in \mathbb{R}^{n+m}$，$\tilde{A} = [A \;\; I_m] \in \mathbb{R}^{m \times (n+m)}$，$\tilde{c} = \begin{pmatrix} c \\ 0 \end{pmatrix} \in \mathbb{R}^{n+m}$。注意 $\tilde{A}$ 因含 $I_m$ 自动行满秩（$\operatorname{rank}(\tilde{A}) = m$）。
 >
 > 由于 $(P)$ 存在有限最优解，由 [[co-ch02-s04-fundamental-theorem-and-minkowski-weyl|线性规划基本定理]] 与 [[co-ch03-s03-cycling-and-anti-cycling-rules|Bland 规则有限终止定理]]，单纯形法必终止于某个最优基 $B \in \mathbb{R}^{m \times m}$（可逆），对应的最优基本可行解满足 $\tilde{x}_B^* = B^{-1}b \ge 0$、$\tilde{x}_N^* = 0$，最优值为 $z^* = c_B^T \tilde{x}_B^* = c_B^T B^{-1} b$。
 >
 > 根据最大化型单纯形法的最优性条件，对所有列均有检验数 $\bar{c}^T = \tilde{c}^T - c_B^T B^{-1} \tilde{A} \le 0^T$，即：
-> $$c_B^T B^{-1} \tilde{A} \ge \tilde{c}^T.$$
+>
+> $$
+> c_B^T B^{-1} \tilde{A} \ge \tilde{c}^T.
+> $$
+>
 > 现在定义向量 $y^* = (B^{-1})^T c_B \in \mathbb{R}^m$（即 $(y^*)^T = c_B^T B^{-1}$）。将 $\tilde{A} = [A \;\; I_m]$ 与 $\tilde{c}^T = [c^T \;\; 0^T]$ 分块代入上式，立刻得到：
-> $$\begin{bmatrix} (y^*)^T A & (y^*)^T I_m \end{bmatrix} \ge \begin{bmatrix} c^T & 0^T \end{bmatrix} \implies \begin{cases} A^T y^* \ge c, \\ y^* \ge 0. \end{cases}$$
+>
+> $$
+> \begin{bmatrix} (y^*)^T A & (y^*)^T I_m \end{bmatrix} \ge \begin{bmatrix} c^T & 0^T \end{bmatrix} \implies \begin{cases} A^T y^* \ge c, \\ y^* \ge 0. \end{cases}
+> $$
+>
 > 这证明了 **$y^*$ 是对偶问题 $(D)$ 的可行解**。
 >
 > 接着计算 $y^*$ 的对偶目标值：
-> $$b^T y^* = (y^*)^T b = c_B^T B^{-1} b = c_B^T \tilde{x}_B^* = \tilde{c}^T \tilde{x}^* = c^T x^*.$$
+>
+> $$
+> b^T y^* = (y^*)^T b = c_B^T B^{-1} b = c_B^T \tilde{x}_B^* = \tilde{c}^T \tilde{x}^* = c^T x^*.
+> $$
+>
 > 结合定理 4.2.1（弱对偶定理），对 $(D)$ 的任意可行解 $y$ 都有 $b^T y \ge c^T x^* = b^T y^*$，因此 $y^*$ 必是 $(D)$ 的最优解，且两者的最优值严格相等。 $\blacksquare$
 
 > [!tip] 跨书深层视角：还有一条不依赖单纯形法的纯几何证明！
@@ -182,9 +220,17 @@ $$\begin{aligned}
 **手算验证我们的 AI 算力集群例子**：
 在 $(P)$ 里，GPU 约束 $2x_1 + x_2 = 100$ 与带宽约束 $x_1 + x_2 = 80$ 相交于 $x^* = (20, 60)$，此时机架松弛量 $s_3^* = 40 - 20 = 20 > 0$，最优利润 $z^* = 5(20) + 4(60) = 340$。
 此时基变量为 $(x_1, x_2, s_3)$，对应基矩阵与逆矩阵为：
-$$B = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 1 & 0 \\ 1 & 0 & 1 \end{pmatrix}, \qquad B^{-1} = \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & 0 \\ -1 & 1 & 1 \end{pmatrix}, \qquad c_B = \begin{pmatrix} 5 \\ 4 \\ 0 \end{pmatrix}.$$
+
+$$
+B = \begin{pmatrix} 2 & 1 & 0 \\ 1 & 1 & 0 \\ 1 & 0 & 1 \end{pmatrix}, \qquad B^{-1} = \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & 0 \\ -1 & 1 & 1 \end{pmatrix}, \qquad c_B = \begin{pmatrix} 5 \\ 4 \\ 0 \end{pmatrix}.
+$$
+
 立刻算出对偶最优解：
-$$(y^*)^T = c_B^T B^{-1} = \begin{pmatrix} 5 & 4 & 0 \end{pmatrix} \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & 0 \\ -1 & 1 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 3 & 0 \end{pmatrix}.$$
+
+$$
+(y^*)^T = c_B^T B^{-1} = \begin{pmatrix} 5 & 4 & 0 \end{pmatrix} \begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & 0 \\ -1 & 1 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 3 & 0 \end{pmatrix}.
+$$
+
 验证对偶最优值：$w^* = 100(1) + 80(3) + 40(0) = 340 = z^*$！严丝合缝！
 
 ---
@@ -196,15 +242,30 @@ $$(y^*)^T = c_B^T B^{-1} = \begin{pmatrix} 5 & 4 & 0 \end{pmatrix} \begin{pmatri
 > [!abstract] 定理 4.2.3（互补松弛定理 / Complementary Slackness）
 > 设 $x^*$ 是 $(P)$ 的可行解，$y^*$ 是 $(D)$ 的可行解。那么 $x^*$ 与 $y^*$ **同时达到最优**，当且仅当以下两组互补条件同时成立：
 > 1. **原约束与对偶变量互补**：对每个资源 $i = 1, \dots, m$，
->    $$y_i^* \bigl(b_i - (Ax^*)_i\bigr) = 0.$$
+>
+> $$
+> y_i^* \bigl(b_i - (Ax^*)_i\bigr) = 0.
+> $$
+>
 > 2. **对偶约束与原变量互补**：对每个产品 $j = 1, \dots, n$，
->    $$x_j^* \bigl((A^T y^*)_j - c_j\bigr) = 0.$$
+>
+> $$
+> x_j^* \bigl((A^T y^*)_j - c_j\bigr) = 0.
+> $$
 
 > [!example]- 正式证明（点击展开自测）
 > 回看弱对偶的不等式链：
-> $$c^T x^* \le (A^T y^*)^T x^* = (y^*)^T A x^* \le (y^*)^T b.$$
+>
+> $$
+> c^T x^* \le (A^T y^*)^T x^* = (y^*)^T A x^* \le (y^*)^T b.
+> $$
+>
 > 由强对偶定理，$x^*, y^*$ 同为最优 $\iff c^T x^* = b^T y^*$ $\iff$ 上式两个不等号**同时取等**，即：
-> $$(y^*)^T (b - Ax^*) = 0 \quad \text{且} \quad (x^*)^T (A^T y^* - c) = 0.$$
+>
+> $$
+> (y^*)^T (b - Ax^*) = 0 \quad \text{且} \quad (x^*)^T (A^T y^* - c) = 0.
+> $$
+>
 > 注意由可行性，向量 $y^* \ge 0$、$b - Ax^* \ge 0$、$x^* \ge 0$、$A^T y^* - c \ge 0$。**一串非负数之和等于 $0$，当且仅当每一项都等于 $0$**！由此即得两式逐分量成立。 $\blacksquare$
 
 **把它翻译成人话（经济学与运维决策金律）**：
@@ -335,7 +396,11 @@ GPU +1 张          -> 新利润 = 341.00  (变化量 =  +1.00)
 
 ### B. 严格证明
 3. **（利用互补松弛快速验证最优性）** 给定线性规划：
-   $$\max \; 2x_1 + 4x_2 + 3x_3 \quad \text{s.t.} \quad \begin{cases} x_1 + 2x_2 + x_3 \le 10, \\ 2x_1 + x_2 + 2x_3 \le 12, \end{cases} \quad x_1, x_2, x_3 \ge 0.$$
+
+$$
+\max \; 2x_1 + 4x_2 + 3x_3 \quad \text{s.t.} \quad \begin{cases} x_1 + 2x_2 + x_3 \le 10, \\ 2x_1 + x_2 + 2x_3 \le 12, \end{cases} \quad x_1, x_2, x_3 \ge 0.
+$$
+
    有人声称 $x^* = (0, 4, 2)$ 是最优解。请写出它的对偶问题，并利用定理 4.2.3（互补松弛定理）**不跑单纯形法**直接判定他说的对不对。
 4. **（无约束 / 等式型对偶的强对偶）** 对于标准等式型原问题 $\min \; c^T x \; \text{s.t.} \; Ax = b, \; x \ge 0$，其对偶问题是 $\max \; b^T y \; \text{s.t.} \; A^T y \le c$（$y$ 无符号限制）。请直接证明此形式下的弱对偶定理与互补松弛条件。
 5. **（思考：退化陷阱）** 如果原问题的最优解 $x^*$ 处发生**退化（Degeneracy）**（即某个基变量取值恰好为 $0$），对偶最优解 $y^*$ 一定唯一吗？如果不唯一，“影子价格”在右端项增加和减少两个方向上会发生什么现象？

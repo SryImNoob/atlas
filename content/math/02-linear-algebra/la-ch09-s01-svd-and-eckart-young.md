@@ -1,5 +1,5 @@
 ---
-title: "奇异值分解与最佳低秩逼近：线性代数的皇冠明珠"
+title: "9.1 奇异值分解与低秩逼近"
 book: linear-algebra
 part: "Part IV"
 chapter: "09"
@@ -62,10 +62,18 @@ updated: 2026-12-10
 > 3. **维数公式 / 秩-零化度定理（[[la-ch03-s03-rank-nullity-and-four-subspaces|第 3.3 节]]）**：对任意 $B \in \mathbb{R}^{m \times n}$，$\operatorname{rank}(B) + \dim \mathcal{N}(B) = n$。如果两个子空间 $W_1, W_2 \subseteq \mathbb{R}^n$ 满足 $\dim W_1 + \dim W_2 > n$，它们的交集 $W_1 \cap W_2$ 必包含**非零向量**！（这正是下面证明 Eckart-Young 定理的神来之笔。）
 > 4. **两种最常用的矩阵范数（[[la-ch12-s01-operator-norms-and-schatten-norms|第 12.1 节]]）**：
 >    * **谱范数（算子 2-范数 / Spectral Norm）**：矩阵对单位向量的最大拉伸倍数
->      $$\|A\|_2 = \max_{\|x\|_2 = 1} \|Ax\|_2.$$
+>
+> $$
+> \|A\|_2 = \max_{\|x\|_2 = 1} \|Ax\|_2.
+> $$
+>
 >      *(跨书衔接：为什么“最大值”一定能取到？因为单位球面 $S^{n-1} = \{x : \|x\|_2 = 1\}$ 是有界闭集即紧集，连续函数 $x \mapsto \|Ax\|_2$ 在紧集上必达最大值——这正是《数学分析》[[ma-ch04-s03-continuous-functions-on-compact-sets|Weierstrass 极值定理]]！)*
 >    * **Frobenius 范数（能量范数）**：把矩阵拉成一条长向量后的欧氏长度
->      $$\|A\|_F = \sqrt{\sum_{i=1}^m \sum_{j=1}^n A_{ij}^2} = \sqrt{\operatorname{tr}(A^T A)}.$$
+>
+> $$
+> \|A\|_F = \sqrt{\sum_{i=1}^m \sum_{j=1}^n A_{ij}^2} = \sqrt{\operatorname{tr}(A^T A)}.
+> $$
+>
 >    **关键不变性**：左乘或右乘正交矩阵**不改变**这两种范数：$\|U A V^T\|_2 = \|A\|_2$ 且 $\|U A V^T\|_F = \|A\|_F$。
 
 ---
@@ -81,10 +89,16 @@ updated: 2026-12-10
 * 它们被映射到输出空间超椭球的各条**半主轴**，方向单位向量是**左奇异向量（Left Singular Vectors）** $u_1, u_2, \dots, u_r$，而半主轴的长度就是**奇异值（Singular Values）** $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$！
 
 用一句方程写出来，就是整节最核心的关系：
-$$A v_i = \sigma_i u_i \quad (i = 1, \dots, r), \qquad A v_i = 0 \quad (i = r+1, \dots, n).$$
+
+$$
+A v_i = \sigma_i u_i \quad (i = 1, \dots, r), \qquad A v_i = 0 \quad (i = r+1, \dots, n).
+$$
 
 把它拼成矩阵，就是 $A V = U \Sigma$；由于 $V$ 正交（$V^{-1} = V^T$），立刻得到：
-$$A = U \Sigma V^T.$$
+
+$$
+A = U \Sigma V^T.
+$$
 
 看它的动作拆解，对任意输入向量 $x$：
 1. **$V^T x$**：在输入空间做一次**旋转/反射**，把坐标对齐到主轴基 $\{v_i\}$；
@@ -104,12 +118,20 @@ $$A = U \Sigma V^T.$$
 > * 对角形矩阵 $\Sigma \in \mathbb{R}^{m \times n}$，其主对角线前 $r$ 个元素为严格正实数 $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0$，其余位置全为 $0$，
 >
 > 使得：
-> $$A = U \Sigma V^T = \sum_{i=1}^r \sigma_i u_i v_i^T.$$
+>
+> $$
+> A = U \Sigma V^T = \sum_{i=1}^r \sigma_i u_i v_i^T.
+> $$
+>
 > 其中 $\sigma_1, \dots, \sigma_r$ 由 $A$ **唯一确定**，称为 $A$ 的非零**奇异值（Singular Values）**。
 
 > [!tip] 草稿思维（Scratchwork：怎么从零构造出 $U, \Sigma, V$？）
 > 假装我们已经有了 $A = U \Sigma V^T$，把它两边做个“自乘”来倒推 $V$ 和 $\Sigma$：
-> $$A^T A = (V \Sigma^T U^T)(U \Sigma V^T) = V (\Sigma^T \Sigma) V^T.$$
+>
+> $$
+> A^T A = (V \Sigma^T U^T)(U \Sigma V^T) = V (\Sigma^T \Sigma) V^T.
+> $$
+>
 > 看见了吗？！$U^T U = I_m$ 自动消掉了！剩下的 $A^T A = V (\Sigma^T \Sigma) V^T$ 正是实对称半正定矩阵 $A^T A$ 的**正交谱分解**！
 > * 这直接暴露了构造秘诀：
 >   1. 先对实对称半正定矩阵 $A^T A$ 用谱定理，拿到非负特征值 $\lambda_1 \ge \dots \ge \lambda_r > 0 = \lambda_{r+1} = \dots = \lambda_n$ 和标准正交特征向量 $v_1, \dots, v_n$；
@@ -119,16 +141,27 @@ $$A = U \Sigma V^T.$$
 
 > [!example]- 正式证明（点击展开自测）
 > 矩阵 $A^T A \in \mathbb{R}^{n \times n}$ 实对称且半正定。由实对称谱定理（[[la-ch08-s05-spectral-theorem-and-quadratic-forms|第 8.5 节]]），存在 $\mathbb{R}^n$ 的标准正交基 $\{v_1, \dots, v_n\}$ 及降序排列的非负实特征值 $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n \ge 0$，使得
-> $$A^T A v_i = \lambda_i v_i \quad (i = 1, \dots, n).$$
+>
+> $$
+> A^T A v_i = \lambda_i v_i \quad (i = 1, \dots, n).
+> $$
 >
 > **步骤 1：确认正特征值个数恰好等于 $r = \operatorname{rank}(A)$。**
 > 对任意 $x \in \mathbb{R}^n$，有 $A^T A x = 0 \iff x^T A^T A x = \|Ax\|_2^2 = 0 \iff Ax = 0$。故 $\mathcal{N}(A^T A) = \mathcal{N}(A)$，由秩-零化度定理得 $\operatorname{rank}(A^T A) = \operatorname{rank}(A) = r$。因此恰好有 $r$ 个严格正特征值：
-> $$\lambda_1 \ge \dots \ge \lambda_r > 0, \qquad \lambda_{r+1} = \dots = \lambda_n = 0.$$
+>
+> $$
+> \lambda_1 \ge \dots \ge \lambda_r > 0, \qquad \lambda_{r+1} = \dots = \lambda_n = 0.
+> $$
+>
 > 令 $\sigma_i = \sqrt{\lambda_i} > 0$（$1 \le i \le r$）。当 $i > r$ 时，$\|A v_i\|_2^2 = v_i^T A^T A v_i = \lambda_i = 0$，故 $A v_i = 0$。
 >
 > **步骤 2：构造标准正交组 $\{u_1, \dots, u_r\}$。**
 > 对 $i = 1, \dots, r$，定义 $u_i = \frac{1}{\sigma_i} A v_i \in \mathbb{R}^m$。对任意 $1 \le i, j \le r$，计算内积：
-> $$u_i^T u_j = \frac{1}{\sigma_i \sigma_j} (A v_i)^T (A v_j) = \frac{1}{\sigma_i \sigma_j} v_i^T (A^T A v_j) = \frac{\lambda_j}{\sigma_i \sigma_j} (v_i^T v_j) = \frac{\sigma_j^2}{\sigma_i \sigma_j} \delta_{ij} = \delta_{ij}.$$
+>
+> $$
+> u_i^T u_j = \frac{1}{\sigma_i \sigma_j} (A v_i)^T (A v_j) = \frac{1}{\sigma_i \sigma_j} v_i^T (A^T A v_j) = \frac{\lambda_j}{\sigma_i \sigma_j} (v_i^T v_j) = \frac{\sigma_j^2}{\sigma_i \sigma_j} \delta_{ij} = \delta_{ij}.
+> $$
+>
 > 因此 $\{u_1, \dots, u_r\}$ 恰好是 $\mathbb{R}^m$ 中的**标准正交向量组**！
 >
 > **步骤 3：扩充为 $\mathbb{R}^m$ 的标准正交基并验证分解。**
@@ -138,7 +171,11 @@ $$A = U \Sigma V^T.$$
 > * 前 $r$ 列：$(AV)_i = A v_i = \sigma_i u_i = (U\Sigma)_i$；
 > * 后 $n - r$ 列：$(AV)_i = A v_i = 0 = (U\Sigma)_i$。
 > 故 $AV = U\Sigma$。右乘 $V^T$（因 $V$ 正交，$V V^T = I_n$）得
-> $$A = U \Sigma V^T = \sum_{i=1}^r \sigma_i u_i v_i^T.$$
+>
+> $$
+> A = U \Sigma V^T = \sum_{i=1}^r \sigma_i u_i v_i^T.
+> $$
+>
 > 最后，若 $A = \tilde{U}\tilde{\Sigma}\tilde{V}^T$ 是任意 SVD，则 $A^T A = \tilde{V}(\tilde{\Sigma}^T \tilde{\Sigma})\tilde{V}^T$，说明 $\tilde{\sigma}_i^2$ 必为 $A^T A$ 的非零特征值，故奇异值 $\sigma_1 \ge \dots \ge \sigma_r$ 唯一确定。 $\blacksquare$
 
 ### SVD 与 Strang 四个基本子空间的完美大一统
@@ -157,15 +194,31 @@ $$A = U \Sigma V^T.$$
 求非方阵 $A = \begin{pmatrix} 3 & 2 \\ 2 & 3 \\ 2 & -2 \end{pmatrix}$ 的完整奇异值分解：
 
 1. **算 $A^T A$**：
-   $$A^T A = \begin{pmatrix} 3 & 2 & 2 \\ 2 & 3 & -2 \end{pmatrix}\begin{pmatrix} 3 & 2 \\ 2 & 3 \\ 2 & -2 \end{pmatrix} = \begin{pmatrix} 17 & 8 \\ 8 & 17 \end{pmatrix}.$$
+
+$$
+A^T A = \begin{pmatrix} 3 & 2 & 2 \\ 2 & 3 & -2 \end{pmatrix}\begin{pmatrix} 3 & 2 \\ 2 & 3 \\ 2 & -2 \end{pmatrix} = \begin{pmatrix} 17 & 8 \\ 8 & 17 \end{pmatrix}.
+$$
+
 2. **求特征值与右奇异向量**：特征方程 $(17 - \lambda)^2 - 64 = 0 \implies \lambda_1 = 25, \; \lambda_2 = 9$。
    于是奇异值 $\sigma_1 = 5, \; \sigma_2 = 3$；对应单位特征向量为：
-   $$v_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad v_2 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ -1 \end{pmatrix}.$$
+
+$$
+v_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad v_2 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ -1 \end{pmatrix}.
+$$
+
 3. **算左奇异向量并补全 $\mathcal{N}(A^T)$**：
-   $$u_1 = \frac{1}{5} A v_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ 1 \\ 0 \end{pmatrix}, \qquad u_2 = \frac{1}{3} A v_2 = \frac{1}{3\sqrt{2}}\begin{pmatrix} 1 \\ -1 \\ 4 \end{pmatrix}.$$
+
+$$
+u_1 = \frac{1}{5} A v_1 = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 \\ 1 \\ 0 \end{pmatrix}, \qquad u_2 = \frac{1}{3} A v_2 = \frac{1}{3\sqrt{2}}\begin{pmatrix} 1 \\ -1 \\ 4 \end{pmatrix}.
+$$
+
    再找一个与 $u_1, u_2$ 都正交的单位向量（即左零空间基）：解 $x_1 + x_2 = 0$ 且 $x_1 - x_2 + 4x_3 = 0$，取 $(2, -2, -1)^T$ 归一化得 $u_3 = \frac{1}{3}\begin{pmatrix} 2 \\ -2 \\ -1 \end{pmatrix}$。
 4. **写出完整分解**：
-   $$A = \underbrace{\begin{pmatrix} \frac{1}{\sqrt{2}} & \frac{1}{3\sqrt{2}} & \frac{2}{3} \\ \frac{1}{\sqrt{2}} & -\frac{1}{3\sqrt{2}} & -\frac{2}{3} \\ 0 & \frac{4}{3\sqrt{2}} & -\frac{1}{3} \end{pmatrix}}_{U} \underbrace{\begin{pmatrix} 5 & 0 \\ 0 & 3 \\ 0 & 0 \end{pmatrix}}_{\Sigma} \underbrace{\begin{pmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{pmatrix}}_{V^T} = 5 u_1 v_1^T + 3 u_2 v_2^T.$$
+
+$$
+A = \underbrace{\begin{pmatrix} \frac{1}{\sqrt{2}} & \frac{1}{3\sqrt{2}} & \frac{2}{3} \\ \frac{1}{\sqrt{2}} & -\frac{1}{3\sqrt{2}} & -\frac{2}{3} \\ 0 & \frac{4}{3\sqrt{2}} & -\frac{1}{3} \end{pmatrix}}_{U} \underbrace{\begin{pmatrix} 5 & 0 \\ 0 & 3 \\ 0 & 0 \end{pmatrix}}_{\Sigma} \underbrace{\begin{pmatrix} \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{2}} \\ \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} \end{pmatrix}}_{V^T} = 5 u_1 v_1^T + 3 u_2 v_2^T.
+$$
+
    你可以心算验证：只保留第一项 $A_1 = 5 u_1 v_1^T = \begin{pmatrix} 2.5 & 2.5 \\ 2.5 & 2.5 \\ 0 & 0 \end{pmatrix}$ 时，残差 $A - A_1 = 3 u_2 v_2^T$ 的谱范数正好是 $\sigma_2 = 3$！
 
 ---
@@ -196,17 +249,29 @@ $$A = U \Sigma V^T.$$
 > [!example]- 正式证明（谱范数版严格证明，点击展开自测）
 > **第一步：计算截断 SVD 的误差 $\|A - A_k\|_2$。**
 > 由于 $A - A_k = \sum_{i=k+1}^r \sigma_i u_i v_i^T = U \Sigma_{\text{tail}} V^T$（其中 $\Sigma_{\text{tail}}$ 对角元为 $0, \dots, 0, \sigma_{k+1}, \dots, \sigma_r$）。由谱范数的正交不变性，
-> $$\|A - A_k\|_2 = \|\Sigma_{\text{tail}}\|_2 = \max_{\|y\|_2 = 1} \sqrt{\sum_{i=k+1}^r \sigma_i^2 y_i^2} = \sigma_{k+1}$$
+>
+> $$
+> \|A - A_k\|_2 = \|\Sigma_{\text{tail}}\|_2 = \max_{\|y\|_2 = 1} \sqrt{\sum_{i=k+1}^r \sigma_i^2 y_i^2} = \sigma_{k+1}
+> $$
+>
 > （当 $y = e_{k+1}$，即原空间 $x = v_{k+1}$ 时取到等号）。
 >
 > **第二步：证明任意 $\operatorname{rank}(B) \le k$ 均有 $\|A - B\|_2 \ge \sigma_{k+1}$。**
 > 考虑两个子空间：$W = \operatorname{span}\{v_1, \dots, v_{k+1}\} \subseteq \mathbb{R}^n$ 与 $\mathcal{N}(B) \subseteq \mathbb{R}^n$。
 > 因 $\{v_1, \dots, v_{k+1}\}$ 标准正交，故 $\dim W = k + 1$。由秩-零化度定理，$\dim \mathcal{N}(B) = n - \operatorname{rank}(B) \ge n - k$。因此：
-> $$\dim W + \dim \mathcal{N}(B) \ge (k + 1) + (n - k) = n + 1 > n.$$
+>
+> $$
+> \dim W + \dim \mathcal{N}(B) \ge (k + 1) + (n - k) = n + 1 > n.
+> $$
+>
 > 由子空间维数公式 $\dim(W \cap \mathcal{N}(B)) = \dim W + \dim \mathcal{N}(B) - \dim(W + \mathcal{N}(B)) \ge (n+1) - n = 1$，必存在**单位向量** $x \in W \cap \mathcal{N}(B)$（$\|x\|_2 = 1$）。
 >
 > 因为 $x \in W$，可写成 $x = \sum_{i=1}^{k+1} \alpha_i v_i$，且 $\sum_{i=1}^{k+1} \alpha_i^2 = \|x\|_2^2 = 1$。又因为 $x \in \mathcal{N}(B)$ 有 $Bx = 0$，于是：
-> $$\|A - B\|_2^2 \ge \|(A - B)x\|_2^2 = \|Ax\|_2^2 = \left\|\sum_{i=1}^{k+1} \alpha_i \sigma_i u_i\right\|_2^2 = \sum_{i=1}^{k+1} \alpha_i^2 \sigma_i^2 \ge \sigma_{k+1}^2 \sum_{i=1}^{k+1} \alpha_i^2 = \sigma_{k+1}^2,$$
+>
+> $$
+> \|A - B\|_2^2 \ge \|(A - B)x\|_2^2 = \|Ax\|_2^2 = \left\|\sum_{i=1}^{k+1} \alpha_i \sigma_i u_i\right\|_2^2 = \sum_{i=1}^{k+1} \alpha_i^2 \sigma_i^2 \ge \sigma_{k+1}^2 \sum_{i=1}^{k+1} \alpha_i^2 = \sigma_{k+1}^2,
+> $$
+>
 > 其中倒数第二步利用了 $\{u_1, \dots, u_{k+1}\}$ 标准正交（勾股定理）以及 $\sigma_1 \ge \dots \ge \sigma_{k+1}$。两边开方即得 $\|A - B\|_2 \ge \sigma_{k+1} = \|A - A_k\|_2$。 $\blacksquare$
 >
 > *(注：Frobenius 范数版的完整证明利用 Weyl 奇异值不等式 $\sigma_{i+j-1}(X+Y) \le \sigma_i(X) + \sigma_j(Y)$，留作思考题第 4 题，并在 [[la-ch08-s06-rayleigh-quotient-and-courant-fischer|第 8.6 节：Courant-Fischer 定理]] 提供配套工具。)*
@@ -332,7 +397,11 @@ k=25 | ||A-Ak||_2=0.461308  (σ_26=0.461308)  | ||A-Ak||_F=2.490992  (理论=2.4
 
 ### B. 严格证明
 3. **（最小奇异值与矩阵可逆的距离）** 设 $A \in \mathbb{R}^{n \times n}$ 是可逆方阵，奇异值为 $\sigma_1 \ge \dots \ge \sigma_n > 0$。利用 Eckart-Young 定理（取 $k = n - 1$）证明：
-   $$\min_{\det(B) = 0} \|A - B\|_2 = \sigma_n.$$
+
+$$
+\min_{\det(B) = 0} \|A - B\|_2 = \sigma_n.
+$$
+
    *(极其深刻的几何含义：最小奇异值 $\sigma_n$ 恰好等于 $A$ 到“奇异（不可逆）矩阵集合”的精确距离！)*
 4. **（能量守恒与 Frobenius 范数）** 证明对任意矩阵 $A \in \mathbb{R}^{m \times n}$，都有 $\|A\|_F^2 = \sum_{i=1}^r \sigma_i^2$，且若 $A$ 为方阵，有 $|\det(A)| = \prod_{i=1}^n \sigma_i$（用几何“超椭球体积”解释这个等式！）。
 5. **（为什么不能用 $A^T A$ 做高精度数值计算？）** 虽然定理 9.1.1 的证明从 $A^T A$ 出发非常优美，但在数值计算中直接算 $A^T A$ 求特征值往往是大忌。请结合条件数证明 $\kappa_2(A^T A) = \kappa_2(A)^2$，并说明当 $\kappa_2(A) = 10^9$ 时，在 `float64`（精度约 $10^{-16}$）下显式构造 $A^T A$ 会发生什么灾难？（提示：对比 [[ma-ch01-s03-completeness-and-supremum|《数学分析》第 1.3 节]] 的 `float64` 机器精度！）
