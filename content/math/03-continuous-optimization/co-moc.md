@@ -9,7 +9,7 @@ tags:
   - math/continuous-optimization
   - math/optimization
   - math/moc
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # 📈 《连续优化：从线性规划、凸分析到现代算法》全书总目录
@@ -21,7 +21,7 @@ updated: 2026-12-11
 >
 > 每节采用统一的 **6 模块美式教材结构**：历史与现实引子 → 折叠背景补给站 → 直觉与核心定义 → 核心定理（草稿思维 + 折叠正式证明）→ 现实应用与 Python 实战（`scipy.optimize` / `cvxpy` / `numpy` / `matplotlib`）→ 分层思考题。
 >
-> **编写进度图例**：`✅` 已完稿（共 **5** 节：第 1 章全章 `1.1`–`1.4` 与强对偶样章 `4.2`）｜ `⬜` 规划待撰（全书共 5 篇 / 15 章 / 52 节）。
+> **编写进度图例**：`✅` 已完稿（共 **9** 节：第 1 章全章 `1.1`–`1.4`、第 2 章全章 `2.1`–`2.4` 与强对偶样章 `4.2`）｜ `⬜` 规划待撰（全书共 5 篇 / 15 章 / 52 节）。
 
 ---
 
@@ -54,10 +54,10 @@ flowchart LR
 - ✅ [[co-ch01-s04-industrial-and-ml-lp-models|1.4 全域经典建模实战：炼油混配、多期排产、金融现金流匹配、电力 DC-OPF 与广告预算分配]]
 
 ### Chapter 02：多面体几何与线性规划基本定理（Polyhedral Geometry and Fundamental Theorem of LP）
-- ⬜ [[co-ch02-s01-polyhedra-halfspaces-and-convex-hulls|2.1 超平面、半空间、多面体（Polyhedra）、多胞体（Polytopes）与凸组合]]
-- ⬜ [[co-ch02-s02-extreme-points-vertices-and-bfs|2.2 几何与代数的奇迹：极点（Extreme Point）↔ 顶点（Vertex）↔ 基本可行解（BFS）等价性证明]]
-- ⬜ [[co-ch02-s03-degeneracy-and-polyhedral-dimension|2.3 退化（Degeneracy）的几何与代数本质、冗余约束与多面体有效维数]]
-- ⬜ [[co-ch02-s04-fundamental-theorem-and-minkowski-weyl|2.4 线性规划基本定理（最优解必在极点取到）与 Minkowski-Weyl 表示定理]]
+- ✅ [[co-ch02-s01-polyhedra-halfspaces-and-convex-hulls|2.1 超平面、半空间、多面体（Polyhedra）、多胞体（Polytopes）与凸组合]]
+- ✅ [[co-ch02-s02-extreme-points-vertices-and-bfs|2.2 几何与代数的奇迹：极点（Extreme Point）↔ 顶点（Vertex）↔ 基本可行解（BFS）等价性证明]]
+- ✅ [[co-ch02-s03-degeneracy-and-polyhedral-dimension|2.3 退化（Degeneracy）的几何与代数本质、冗余约束与多面体有效维数]]
+- ✅ [[co-ch02-s04-fundamental-theorem-and-minkowski-weyl|2.4 线性规划基本定理（最优解必在极点取到）与 Minkowski-Weyl 表示定理]]
 
 ### Chapter 03：单纯形法与计算线性代数引擎（The Simplex Method and Computational Linear Algebra）
 - ⬜ [[co-ch03-s01-simplex-geometry-and-reduced-costs|3.1 沿多面体棱爬坡：基方向、比值检验与检验数（Reduced Costs）推导]]

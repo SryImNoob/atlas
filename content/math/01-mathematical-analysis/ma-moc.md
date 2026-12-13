@@ -7,7 +7,7 @@ aliases:
 tags:
   - math/analysis
   - math/moc
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # 📘 《数学分析：严谨、历史与计算》全书总目录
@@ -19,7 +19,7 @@ updated: 2026-12-11
 >
 > 每节均采用固定的 **6 模块结构**：历史与现实引子 → 折叠背景补给站 → 直觉与核心定义 → 核心定理（草稿思维 + 折叠正式证明）→ 现实应用与 Python 计算实战 → 分层思考题。
 >
-> **编写进度图例**：`✅` 已完稿（第 1–2 章全章共 11 节已完成）｜ `⬜` 规划中（共 5 篇 / 14 章 / 63 节）。
+> **编写进度图例**：`✅` 已完稿（第 1–3 章 / Part I 全篇共 16 节已完成）｜ `⬜` 规划中（共 5 篇 / 14 章 / 63 节）。
 
 ---
 
@@ -59,11 +59,11 @@ flowchart LR
 - ✅ [[ma-ch02-s07-modeling-convergence-rates|2.7 计算建模：收敛阶（线性/超线性/二次）、牛顿法迭代与 Aitken 加速]]
 
 ### Chapter 03：实直线与度量空间拓扑（Topology of $\mathbb{R}$ and Metric Spaces）
-- ⬜ [[ma-ch03-s01-metric-spaces-and-norms|3.1 从绝对值到一般度量与范数空间（ℓ₁, ℓ₂, ℓ∞ 单位球几何与有限维等价性）]]
-- ⬜ [[ma-ch03-s02-open-closed-and-limit-points|3.2 开集、闭集、聚点、闭包、内部与边界]]
-- ⬜ [[ma-ch03-s03-compactness-and-heine-borel|3.3 紧致性：开覆盖（Heine-Borel 定理）与序列紧致的等价性]]
-- ⬜ [[ma-ch03-s04-connectedness-and-cantor-set|3.4 连通性、道路连通性与测度为零却不可数的 Cantor 集]]
-- ⬜ [[ma-ch03-s05-complete-metric-spaces-and-baire|3.5 完备度量空间、Banach 压缩映射定理与 Baire 纲定理]]
+- ✅ [[ma-ch03-s01-metric-spaces-and-norms|3.1 从绝对值到一般度量与范数空间（ℓ₁, ℓ₂, ℓ∞ 单位球几何与有限维等价性）]]
+- ✅ [[ma-ch03-s02-open-closed-and-limit-points|3.2 开集、闭集、聚点、闭包、内部与边界]]
+- ✅ [[ma-ch03-s03-compactness-and-heine-borel|3.3 紧致性：开覆盖（Heine-Borel 定理）与序列紧致的等价性]]
+- ✅ [[ma-ch03-s04-connectedness-and-cantor-set|3.4 连通性、道路连通性与测度为零却不可数的 Cantor 集]]
+- ✅ [[ma-ch03-s05-complete-metric-spaces-and-baire|3.5 完备度量空间、Banach 压缩映射定理与 Baire 纲定理]]
 
 ---
 

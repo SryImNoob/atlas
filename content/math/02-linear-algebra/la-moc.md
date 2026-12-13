@@ -8,7 +8,7 @@ aliases:
 tags:
   - math/linear-algebra
   - math/moc
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # 🧊 《线性代数：几何、结构、证明与计算》全书总目录
@@ -18,7 +18,7 @@ updated: 2026-12-11
 >
 > * 🏠 返回总入口：[[math-home|HanVault 数学知识库总入口]]
 > * 📘 姊妹教材：[[ma-moc|《数学分析：严谨、历史与计算》全书总目录]]
-> * 📊 编纂进度：共 5 卷 / 14 章 / 50 节（`✅` 已成稿 **8** 节；`⬜` 规划待撰）
+> * 📊 编纂进度：共 5 卷 / 14 章 / 50 节（`✅` 已成稿 **12** 节；`⬜` 规划待撰）
 
 ---
 
@@ -39,10 +39,10 @@ updated: 2026-12-11
 
 ### Chapter 03：向量空间、基与四个基本子空间（Vector Spaces, Basis, and the Four Fundamental Subspaces）
 
-* ⬜ [[la-ch03-s01-abstract-vector-spaces-and-subspaces|3.1 抽象向量空间公理与子空间]] — 多项式空间、连续函数空间 $C([a,b])$ 与微分方程解空间
-* ⬜ [[la-ch03-s02-independence-span-and-basis|3.2 线性无关、张成、基与维数（Steinitz 替换定理与基扩充定理）]]
-* ⬜ [[la-ch03-s03-rank-nullity-and-four-subspaces|3.3 Strang 线性代数基本定理：四个基本子空间的维数、秩-零化度定理与正交关系]]
-* ⬜ [[la-ch03-s04-graphs-incidence-matrices-and-kirchhoff|3.4 现实建模：图论关联矩阵、电路基尔霍夫定律与网络守恒方程]]
+* ✅ [[la-ch03-s01-abstract-vector-spaces-and-subspaces|3.1 抽象向量空间公理与子空间]] — 多项式空间、连续函数空间 $C([a,b])$ 与微分方程解空间
+* ✅ [[la-ch03-s02-independence-span-and-basis|3.2 线性无关、张成、基与维数（Steinitz 替换定理与基扩充定理）]]
+* ✅ [[la-ch03-s03-rank-nullity-and-four-subspaces|3.3 Strang 线性代数基本定理：四个基本子空间的维数、秩-零化度定理与正交关系]]
+* ✅ [[la-ch03-s04-graphs-incidence-matrices-and-kirchhoff|3.4 现实建模：图论关联矩阵、电路基尔霍夫定律与网络守恒方程]]
 
 ---
 

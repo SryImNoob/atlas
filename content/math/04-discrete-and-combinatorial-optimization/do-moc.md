@@ -9,7 +9,7 @@ aliases:
 tags:
   - math/discrete-optimization
   - math/moc
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # 🧩 《离散与组合优化：网络、多面体、整数规划与算法》全书总目录
@@ -21,7 +21,7 @@ updated: 2026-12-11
 >
 > * **与《连续优化》的零冗余分工**：线性规划几何、单纯形法、LP 强对偶、灵敏度与连续凸/锥优化归 [[co-moc|《连续优化》]]；网络流、匹配、全幺模性、整数规划建模、分支定界、割平面、分支定价、拟阵、次模与近似算法归本书，两者通过双向链接无缝衔接。
 > * **统一 6 模块美式体例**：历史与现实引子 → 折叠背景补给站 → 直觉与核心定义 → 核心定理（草稿思维 + 折叠正式证明）→ 现实应用与 Python 计算实战（`networkx` / `scipy.optimize.milp` / `cvxpy`）→ 分层思考题。
-> * **编纂进度图例**：`✅` 已完稿（第 1 章全章共 **3** 节已完成）｜ `⬜` 规划待撰（全书共 5 篇 / 14 章 / 42 节蓝图条目）。
+> * **编纂进度图例**：`✅` 已完稿（第 1–2 章全章共 **7 节** 已完成）｜ `⬜` 规划待撰（全书共 5 篇 / 14 章 / 42 节蓝图条目）。
 
 ---
 
@@ -53,10 +53,10 @@ flowchart LR
 
 ### Chapter 02：网络流与最大流-最小割（Network Flows and Max-Flow Min-Cut）
 
-* ⬜ [[do-ch02-s01-max-flow-min-cut-and-ford-fulkerson|2.1 残量网络、增广路与最大流-最小割定理（图论组合证明 × LP 强对偶双重视角）]]
-* ⬜ [[do-ch02-s02-edmonds-karp-dinic-and-push-relabel|2.2 多项式最大流算法演进：Edmonds-Karp、Dinic 分层图阻塞流与预流推进（Push-Relabel）]]
-* ⬜ [[do-ch02-s03-min-cost-flow-and-network-simplex|2.3 最小费用流统一模型、负圈消去法、原始-对偶与网络单纯形法]]
-* ⬜ [[do-ch02-s04-flow-modeling-magic|2.4 网络流神级建模术：项目选择（最小割）、棒球淘汰问题、图像分割（Graph Cut）与航空机队排班]]
+* ✅ [[do-ch02-s01-max-flow-min-cut-and-ford-fulkerson|2.1 残量网络、增广路与最大流-最小割定理（图论组合证明 × LP 强对偶双重视角）]]
+* ✅ [[do-ch02-s02-edmonds-karp-dinic-and-push-relabel|2.2 多项式最大流算法演进：Edmonds-Karp、Dinic 分层图阻塞流与预流推进（Push-Relabel）]]
+* ✅ [[do-ch02-s03-min-cost-flow-and-network-simplex|2.3 最小费用流统一模型、负圈消去法、原始-对偶与网络单纯形法]]
+* ✅ [[do-ch02-s04-flow-modeling-magic|2.4 网络流神级建模术：项目选择（最小割）、棒球淘汰问题、图像分割（Graph Cut）与航空机队排班]]
 
 ### Chapter 03：匹配、指派与市场机制（Matchings, Assignment, and Market Design）
 
