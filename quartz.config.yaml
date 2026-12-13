@@ -1,0 +1,82 @@
+extends: default
+configuration:
+  pageTitle: Atlas
+  pageTitleSuffix: " · Atlas"
+  enableSPA: true
+  enablePopovers: true
+  prefetch: viewport
+  analytics:
+    provider: null
+  locale: zh-CN
+  baseUrl: sryimnoob.github.io/atlas
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+  theme:
+    fontOrigin: googleFonts
+    cdnCaching: true
+    typography:
+      header: Schibsted Grotesk
+      body: Noto Sans SC
+      code: JetBrains Mono
+    colors:
+      lightMode:
+        light: "#fafaf8"
+        lightgray: "#e6e4df"
+        gray: "#7a7872"
+        darkgray: "#3f3e3b"
+        dark: "#1f1e1c"
+        secondary: "#1e4e68"
+        tertiary: "#4a7c6f"
+        highlight: rgba(30, 78, 104, 0.10)
+        textHighlight: "#fff23688"
+      darkMode:
+        light: "#151618"
+        lightgray: "#2e3035"
+        gray: "#82858e"
+        darkgray: "#d4d6dc"
+        dark: "#f0f1f4"
+        secondary: "#7cb2d0"
+        tertiary: "#7cb5a5"
+        highlight: rgba(124, 178, 208, 0.14)
+        textHighlight: "#b3aa0288"
+  links:
+    markdownLinkResolution: shortest
+  contentIndex:
+    enableSiteMap: true
+    enableRSS: true
+plugins:
+  - source: "@quartz-community/latex"
+    enabled: true
+    options:
+      renderEngine: katex
+    order: 80
+  - source: "@quartz-community/note-properties"
+    enabled: true
+    options:
+      includeAll: false
+      includedProperties:
+        - book
+        - part
+        - chapter
+        - section
+        - mastery
+        - tags
+        - aliases
+      excludedProperties: []
+      hidePropertiesView: false
+    order: 5
+    layout:
+      position: beforeBody
+      priority: 15
+      display: all
+  - source: "@quartz-community/footer"
+    enabled: true
+    options:
+      links:
+        GitHub: https://github.com/SryImNoob/atlas
+        数学总览: https://sryimnoob.github.io/atlas/math/
+    layout:
+      position: footer
+      priority: 50

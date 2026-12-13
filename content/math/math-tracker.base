@@ -1,0 +1,116 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - or:
+        - 'book == "mathematical-analysis"'
+        - 'book == "linear-algebra"'
+        - 'book == "continuous-optimization"'
+        - 'book == "discrete-optimization"'
+        - 'book == "probability-stochastic"'
+
+formulas:
+  chapter_code: 'if(chapter && section, "Ch" + chapter + "." + section, if(chapter, "Ch" + chapter, "—"))'
+  book_label: 'if(book == "mathematical-analysis", "📘 数学分析", if(book == "linear-algebra", "🧊 线性代数", if(book == "continuous-optimization", "📈 连续优化", if(book == "discrete-optimization", "🧩 离散优化", "🎲 概率随机"))))'
+
+properties:
+  formula.book_label:
+    displayName: "教材"
+  formula.chapter_code:
+    displayName: "章节"
+  note.title:
+    displayName: "标题"
+  note.type:
+    displayName: "类型"
+  note.mastery:
+    displayName: "掌握度"
+
+views:
+  - type: kanban
+    name: "复习看板"
+    groupBy:
+      property: note.mastery
+      direction: ASC
+    groupOrder:
+      - todo
+      - reading
+      - learning
+      - solid
+    order:
+      - formula.book_label
+      - formula.chapter_code
+      - note.title
+      - file.name
+
+  - type: table
+    name: "📘 数学分析"
+    filters: 'book == "mathematical-analysis"'
+    sort:
+      - property: chapter
+        direction: ASC
+      - property: section
+        direction: ASC
+    order:
+      - formula.chapter_code
+      - note.title
+      - file.name
+      - note.type
+      - note.mastery
+
+  - type: table
+    name: "🧊 线性代数"
+    filters: 'book == "linear-algebra"'
+    sort:
+      - property: chapter
+        direction: ASC
+      - property: section
+        direction: ASC
+    order:
+      - formula.chapter_code
+      - note.title
+      - file.name
+      - note.type
+      - note.mastery
+
+  - type: table
+    name: "📈 连续优化"
+    filters: 'book == "continuous-optimization"'
+    sort:
+      - property: chapter
+        direction: ASC
+      - property: section
+        direction: ASC
+    order:
+      - formula.chapter_code
+      - note.title
+      - file.name
+      - note.type
+      - note.mastery
+
+  - type: table
+    name: "🧩 离散优化"
+    filters: 'book == "discrete-optimization"'
+    sort:
+      - property: chapter
+        direction: ASC
+      - property: section
+        direction: ASC
+    order:
+      - formula.chapter_code
+      - note.title
+      - file.name
+      - note.type
+      - note.mastery
+
+  - type: table
+    name: "待攻克清单"
+    filters: 'mastery != "solid"'
+    sort:
+      - property: book
+        direction: ASC
+      - property: chapter
+        direction: ASC
+    order:
+      - formula.book_label
+      - formula.chapter_code
+      - note.title
+      - note.mastery
